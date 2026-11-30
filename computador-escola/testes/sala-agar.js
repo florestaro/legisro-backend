@@ -5,6 +5,8 @@
 //  • a bolinha da Ana anda atrás do mouse (a arena anda no computador da instrutora) e o Espaço chega no jogo;
 //  • a instrutora assiste à arena inteira da Manhã e vê os dois; desliga os robôs (só gente na arena);
 //  • a instrutora fecha a arena: os dois saem e veem "fechada" (o botão Jogar apaga); abre de novo e o botão acende;
+//  • rodadas valendo moedas: a faixa com o tempo e o quadro do fim da rodada; o Restaurante do Digão paga o ano
+//    fechado e o pódio do dia (a instrutora premia no Placar dos jogos) e as moedas chegam na carteira dos alunos;
 //  • quem fecha a janela sai da arena; nada fica guardado nos computadores dos alunos; sem erros nas telas.
 //
 //   npm run teste:agar
@@ -121,6 +123,37 @@ const estadoDe = (p) => p.evaluate(() => CE.api.chamar('agar:estado'));
   await p1.focus(G('canvas.ag-tela')); await p1.keyboard.press('Space');
   ok(await ate(async () => (await p1.evaluate(() => window.__agarTeclas.length)) > 0, 3000), 'a tecla Espaço (dividir) chega no jogo');
   await p1.screenshot({ path: foto('agar-02-ana-jogando.png') });
+
+  // ================= Rodadas valendo moedas e o placar dos jogos =================
+  ok(await ate(async () => /Rodada 1 valendo moedas/.test(await p1.textContent(G('[data-rodada]'))) && p1.isVisible(G('[data-rodada] [data-tempo]')), 8000),
+    'na arena, a faixa "🏆 Rodada 1 valendo moedas" aparece com o tempo que falta');
+  await A.evaluate(() => CE.api.chamar('agar:configurar', { rodadaSeg: 6 }));
+  ok(await ate(async () => (await p1.isVisible(G('[data-podio]'))) && /Fim da rodada 1/.test(await p1.textContent(G('[data-podio]'))), 15000),
+    'a rodada acaba: a Ana vê o quadro "Fim da rodada" (com o pódio ou o porquê de não ter)');
+  await p1.screenshot({ path: foto('agar-02b-fim-da-rodada.png') });
+  await A.evaluate(() => CE.api.chamar('agar:configurar', { rodadaMin: 5 }));
+  // Restaurante do Digão: a Ana e o Bruno fecham um ano com lucro; as moedas chegam na carteira de cada um.
+  const digao = (p, saldo) => p.evaluate((s) => CE.api.chamar('placar:digao', { saldo: s, ano: 0, mes: 12 }), saldo);
+  const saldo = (p) => p.evaluate(async () => { await CE.premios.buscar(); return CE.carteira.saldo(); });
+  const [s1, s2] = [await saldo(p1), await saldo(p2)]; // (a Ana já pode ter uma medalha da Praça)
+  const r = await digao(p1, 61000); await digao(p2, 52000);
+  ok(r.fechou && r.premio === 5, 'Restaurante do Digão: a Ana fecha o 1º ano com lucro e ganha 5 moedas');
+  ok(await ate(async () => (await saldo(p1)) === s1 + 5, 8000), 'as 5 moedas chegam na carteira da Ana (💰)');
+  await A.evaluate(() => CE.janelas.abrir('placar'));
+  const L = (s) => J('placar', s);
+  await A.waitForSelector(L('[data-campo="turma-placar"]'), { timeout: 15000 });
+  await A.selectOption(L('[data-campo="turma-placar"]'), 'Manhã');
+  ok(await ate(async () => /Ana[\s\S]*Bruno/.test(await A.textContent(L('[data-placar="digao"]'))), 8000), 'no Placar dos jogos, a instrutora vê o ranking do Digão: Ana e depois Bruno');
+  await A.click(L('[data-acao="premiar-digao"]'));
+  ok(await ate(async () => /já foi premiado/.test(await A.textContent(L('[data-placar="digao"]'))), 8000), 'a instrutora premia o pódio de hoje do Digão');
+  await A.screenshot({ path: foto('agar-02c-placar-instrutora.png') });
+  ok(await ate(async () => (await saldo(p1)) === s1 + 25 && (await saldo(p2)) === s2 + 15, 10000), 'o pódio paga: a Ana (1º) ganha mais 20 moedas (25 hoje no Digão) e o Bruno (2º) 10 (15 hoje)');
+  await A.evaluate(() => CE.janelas.fechar('placar'));
+  await p1.evaluate(() => CE.janelas.abrir('placar'));
+  ok(await ate(async () => /já premiou/.test(await p1.textContent(L('[data-placar="digao"]'))) && /25 de 35/.test(await p1.textContent(L('[data-placar="meus"]'))), 8000),
+    'a Ana abre o Placar dos jogos: vê o pódio premiado e quanto já ganhou hoje no Digão');
+  await p1.screenshot({ path: foto('agar-02d-placar-ana.png') });
+  await p1.evaluate(() => CE.janelas.fechar('placar'));
 
   // ================= A instrutora assiste, desliga os robôs, fecha e abre a arena =================
   await A.evaluate(() => CE.janelas.abrir('agar'));

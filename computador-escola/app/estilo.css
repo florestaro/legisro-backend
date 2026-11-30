@@ -2802,6 +2802,8 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .rd-app { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: #1b1b1b; }
 .rd-quadro { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: #1b1b1b; }
 .rd-recado { margin: 0; padding: 8px 12px; background: #fff4ce; color: #4a3500; font-size: 14px; text-align: center; }
+.rd-barra { display: flex; align-items: center; gap: 10px; padding: 4px 10px; background: #26211a; color: #ffe08a; font-size: 13px; }
+.rd-barra .rd-placar { flex: 1; }
 .rd-creditos { margin: 0; padding: 4px 10px; font-size: 11px; line-height: 1.3; color: #bdbdbd; background: #111; text-align: center; }
 .ag-app { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: #f2f5f7; color: var(--texto); }
 .ag-topo { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #fff; border-bottom: 1px solid #dde3ea; flex-wrap: wrap; }
@@ -2852,3 +2854,34 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .ag-rosto { font-size: 56px; line-height: 1; }
 /* Janela pequena: o ranking encolhe e mostra só os 5 primeiros */
 @container (max-width: 720px) { .ag-ranking { width: 158px; font-size: 12.5px; padding: 6px 9px; } .ag-ranking li:nth-child(n+6) { display: none; } .ag-ranking .ag-rk-nome { max-width: 92px; } }
+/* Rodadas valendo moedas (js/rodada-moedas.js): a faixa no alto, o pódio no meio e a regra na entrada. */
+.rm-faixa { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 250px); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; background: rgba(20, 24, 32, .62); color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13.5px; pointer-events: none; z-index: 2; }
+.rm-faixa .rm-tempo { font-variant-numeric: tabular-nums; font-weight: 700; color: #ffe08a; }
+.rm-faixa .rm-lider.eu { color: #9ff0b4; font-weight: 700; }
+.rm-podio { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 280px; max-width: 90%; background: var(--fundo-janela, #fff); color: var(--texto, #1d2330); border-radius: 14px; padding: 16px 22px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); text-align: center; z-index: 4; pointer-events: none; }
+.rm-podio > strong { display: block; font-size: 20px; margin-bottom: 8px; }
+.rm-podio ol { list-style: none; margin: 0; padding: 0; text-align: left; }
+.rm-podio li { padding: 4px 0; font-size: 16px; }
+.rm-podio li.eu { font-weight: 700; }
+.rm-podio li b { color: #1c8a3d; }
+.rm-podio .rm-voce { margin: 10px 0 0; font-weight: 700; color: #1c8a3d; }
+.rm-entrada { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
+.rm-entrada .rm-regra { margin: 0; flex: 1 1 260px; font-size: 14px; }
+@container (max-width: 720px) { .rm-faixa { max-width: calc(100% - 190px); font-size: 12px; } }
+
+/* Placar dos jogos (js/apps/placar.js) */
+.placar-app { overflow: auto; padding: 16px 20px; }
+.placar-app h2 { margin: 0 0 8px; }
+.pl-bloco { border: 1px solid var(--borda, #d9dde3); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+.pl-bloco h3 { margin: 0 0 4px; }
+.pl-regra, .pl-nota { font-size: 13.5px; color: var(--texto-suave, #5b6270); margin: 4px 0 8px; }
+.pl-lista { margin: 0; padding-left: 0; list-style: none; }
+.pl-lista li, .pl-meus li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed var(--borda, #e3e6ea); }
+.pl-meus { list-style: none; padding: 0; margin: 6px 0; }
+.pl-lista li.eu, .pl-rodadas .eu { font-weight: 700; }
+.pl-rodadas { list-style: none; padding: 0; margin: 0; }
+.pl-rodadas li { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 0; border-bottom: 1px dashed var(--borda, #e3e6ea); }
+.pl-rodadas small { color: var(--texto-suave, #5b6270); min-width: 110px; }
+.pl-vazio { color: var(--texto-suave, #5b6270); font-style: italic; }
+.pl-ok { color: #1c8a3d; font-weight: 600; }
+.pl-turma { display: inline-flex; gap: 6px; align-items: center; }

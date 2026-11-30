@@ -30,8 +30,9 @@
   // Pontos por segundo: a bolinha grande anda mais devagar.
   const velocidade = (m) => 364 * Math.pow(Math.max(1, m), -0.12);
 
-  return function criarAgar(relogio = () => Date.now(), acaso = Math.random) {
-    const config = { aberta: true, robos: true };
+  return function criarAgar(relogio = () => Date.now(), acaso = Math.random, opcoes = {}) {
+    const JOGO = 'agar';
+    const config = { aberta: true, robos: true, rodadas: true, rodadaMs: 5 * 60000 };
     const salas = new Map();     // turma -> arena
     const ondeEsta = new Map();  // id do usuário -> turma da arena em que ele está
     let ultimoId = 0;
@@ -297,6 +298,7 @@
         }
         const m = massaDe(p);
         if (m > p.melhor) p.melhor = m;
+        marcarPontos(s, p, m, agora);
         const ctr = centro(p); p.ultimoX = ctr.x; p.ultimoY = ctr.y;
         if (!p.robo && (!s.recorde || m > s.recorde.massa)) s.recorde = { nome: p.nome, avatar: p.avatar, massa: Math.round(m) };
       }
@@ -306,6 +308,48 @@
       while (s.virus.length < VIRUS) s.virus.push(virusNovo());
     }
 
+    // ---------- Rodadas valendo moedas: a arena conta o tempo; no fim, o pódio (o maior tamanho de cada aluno na
+    // rodada) vai para o placar (app/js/placar-regras.js), que anota as moedas. Robôs e o professor não entram. ----------
+    const VALORES = (opcoes && opcoes.valores) || [15, 10, 5];
+    const MIN_ALUNOS = 2, MIN_PONTOS = MASSA_INICIAL * 2;
+    const alunosJogando = (s) => jogando(s).filter((p) => !p.instrutor);
+    function marcarPontos(s, p, m, agora) {
+      const r = s.rodada;
+      if (!r || p.robo || p.instrutor || p.espectador) return;
+      const a = r.pontos.get(p.usuarioId);
+      if (!a || m > a.pontos) r.pontos.set(p.usuarioId, { id: p.usuarioId, nome: p.nome, avatar: p.avatar, pontos: m, em: agora });
+    }
+    function encerrarRodada(s, agora) {
+      const r = s.rodada;
+      s.rodada = null;
+      if (!r) return;
+      const lista = [...r.pontos.values()].filter((x) => x.pontos >= MIN_PONTOS).sort((a, b) => b.pontos - a.pontos || a.em - b.em);
+      let podio = [];
+      if (lista.length >= MIN_ALUNOS) {
+        podio = lista.slice(0, 3);
+        let moedas = null;
+        try { moedas = opcoes && opcoes.premiar ? opcoes.premiar(JOGO, s.turma, `${JOGO}:${s.turma}:${r.inicio}`, podio) : null; } catch (erro) { moedas = null; }
+        podio = podio.map((x, i) => ({ id: x.id, nome: x.nome, avatar: x.avatar, pontos: Math.round(x.pontos), lugar: i + 1, moedas: moedas ? moedas[i] : null }));
+      }
+      s.ultimoPodio = { n: r.n, em: agora, gente: r.pontos.size, podio };
+    }
+    // A rodada da arena: termina na hora marcada e a próxima começa assim que tiver aluno jogando.
+    function rodada(s, agora) {
+      if (!config.rodadas) { s.rodada = null; return; }
+      if (s.rodada && agora >= s.rodada.fim) encerrarRodada(s, agora);
+      if (!s.rodada && alunosJogando(s).length) s.rodada = { n: (s.nRodadas = (s.nRodadas || 0) + 1), inicio: agora, fim: agora + config.rodadaMs, pontos: new Map() };
+    }
+    function infoRodada(s, p, agora) {
+      if (!config.rodadas) return null;
+      const r = s.rodada, eu = (x) => (x.id === p.usuarioId ? 1 : 0);
+      const lideres = r ? [...r.pontos.values()].sort((a, b) => b.pontos - a.pontos || a.em - b.em).slice(0, 3) : [];
+      const u = s.ultimoPodio;
+      return {
+        n: r ? r.n : null, resta: r ? Math.max(0, r.fim - agora) : null, duracao: config.rodadaMs, valores: VALORES, minimo: MIN_ALUNOS, minPontos: MIN_PONTOS,
+        lideres: lideres.map((x) => [x.nome, x.avatar, Math.round(x.pontos), eu(x)]),
+        podio: u ? { n: u.n, em: u.em, gente: u.gente, lista: u.podio.map((x) => [x.nome, x.avatar, x.pontos, x.lugar, x.moedas, eu(x)]) } : null,
+      };
+    }
     // A arena anda até agora (em passos de 40 ms).
     function avancar(s, agora) {
       completarRobos(s, agora);
@@ -313,11 +357,13 @@
       if (n <= 0) return;
       if (n > PASSOS_MAX) { s.ultimo = agora - PASSOS_MAX * PASSO; n = PASSOS_MAX; }
       for (let i = 0; i < n; i++) { s.ultimo += PASSO; passo(s, s.ultimo); }
+      rodada(s, agora);
     }
     // Quem sumiu sai; a arena sem ninguém some depois de 1 minuto.
     function limpar(agora) {
       for (const [turma, s] of salas) {
         for (const p of [...s.jogadores.values()]) if (!p.robo && agora - p.vistoEm > SUMIU) tirar(s, p);
+        if (s.rodada && agora >= s.rodada.fim) rodada(s, agora);
         if (humanos(s).length) s.vazioDesde = null;
         else if (s.vazioDesde == null) s.vazioDesde = agora;
         else if (agora - s.vazioDesde > VAZIA) salas.delete(turma);
@@ -353,6 +399,7 @@
         eu: { vivo: p.vivo, espectador: esp, massa: Math.round(massaDe(p)), melhor: Math.round(p.melhor), comeu: p.comeu, comidoPor: p.comidoPor, x: Math.round(cx), y: Math.round(cy) },
         p: pessoas, f: comida, v: virus,
         rk: lista.slice(0, 10).map((x) => [x.p.nome, x.p.avatar, Math.round(x.m), x.p.robo ? 1 : 0, x.p === p ? 1 : 0]),
+        rodada: infoRodada(s, p, agora),
         pos: pos >= 0 ? pos + 1 : null, total: lista.length, gente: jogando(s).length, robosVivos: lista.filter((x) => x.p.robo).length, recorde: s.recorde,
       };
     }
@@ -368,11 +415,12 @@
         const s = salas.get(turma);
         return {
           aberta: config.aberta, robos: config.robos, mundo: MUNDO, turma, dentro: ondeEsta.has(usuario.id),
+          rodadas: config.rodadas, rodadaMin: Math.round(config.rodadaMs / 6000) / 10, valores: VALORES,
           gente: s ? jogando(s).map((p) => ({ nome: p.nome, avatar: p.avatar })) : [],
           robosNaArena: s ? [...s.jogadores.values()].filter((p) => p.robo).length : 0,
           recorde: s ? s.recorde : null,
           salas: ehInstrutor(usuario)
-            ? [...salas.values()].map((x) => ({ turma: x.turma, gente: jogando(x).length, robos: [...x.jogadores.values()].filter((p) => p.robo).length, recorde: x.recorde }))
+            ? [...salas.values()].map((x) => ({ turma: x.turma, gente: jogando(x).length, robos: [...x.jogadores.values()].filter((p) => p.robo).length, recorde: x.recorde, podio: x.ultimoPodio ? x.ultimoPodio.podio.map((q) => ({ nome: q.nome, avatar: q.avatar, pontos: q.pontos, lugar: q.lugar, moedas: q.moedas })) : null }))
             : undefined,
         };
       },
@@ -394,6 +442,7 @@
         p.espectador = instrutor && !!d.assistir;
         if (p.espectador) { p.celulas = []; p.vivo = false; p.comidoPor = null; } else if (!p.vivo) nascer(s, p, agora);
         completarRobos(s, agora);
+        rodada(s, agora); // quem entra já começa a rodada (se não tinha uma)
         return visao(s, p, agora);
       },
       // A janela do jogo manda o mouse (onde a bolinha deve ir), o tamanho da tela e os botões; recebe a arena.
@@ -427,7 +476,14 @@
       configurar(usuario, d = {}) {
         exigir(usuario);
         if (!ehInstrutor(usuario)) throw new Error('Apenas o instrutor pode fazer isso.');
+        if (typeof d.rodadas === 'boolean') { config.rodadas = d.rodadas; if (!d.rodadas) for (const s of salas.values()) s.rodada = null; }
+        const dur = Number.isFinite(d.rodadaSeg) ? d.rodadaSeg * 1000 : Number.isFinite(d.rodadaMin) ? d.rodadaMin * 60000 : null;
+        if (dur) {
+          config.rodadaMs = Math.max(5000, Math.min(60 * 60000, Math.round(dur)));
+          for (const s of salas.values()) if (s.rodada) s.rodada.fim = s.rodada.inicio + config.rodadaMs;
+        }
         if (typeof d.aberta === 'boolean') {
+          if (!d.aberta && config.aberta) for (const s of salas.values()) encerrarRodada(s, relogio());
           config.aberta = d.aberta;
           if (!d.aberta) for (const s of salas.values()) for (const p of [...s.jogadores.values()]) if (!p.robo && !p.instrutor) tirar(s, p);
         }

@@ -449,10 +449,11 @@ marca. Clicando no prédio, o boneco vai até a porta e aparece **🍔 Jogar**; 
 - A tradução veio do repositório `florestaro/restaurante-do-digao`, que já trocou o nome, o logotipo e o palhaço pelo
   Digão. Ainda tinham sobrado o "M" dourado (no botão da sede e no esquema do tutorial) e o palhaço numa cena da
   diretoria: as ferramentas de `scripts/restaurante-do-digao` trocaram o "M" pelo "D" e recoloriram o palhaço direto no
-  arquivo do jogo, sem mudar mais nada.
+  arquivo do jogo; e `avisar-placar.py` pôs no jogo o aviso do saldo de cada mês (um fscommand), para o placar.
 - O jogo é um Flash e roda com o **Ruffle** (emulador de código aberto, licenças MIT ou Apache 2.0), **sem internet**, num
   quadro à parte com regra de segurança própria: só ali o WebAssembly do Ruffle é liberado, e o jogo não abre links nem
-  acessa a rede. Os dois motores do Ruffle vão juntos: o comum e o de computadores antigos, sem as instruções mais novas
+  acessa a rede (a regra da página só deixa o jogo falar com a própria janela). O jogo avisa a janela do saldo de cada
+  mês, para o placar dos jogos pagar moedas a quem fecha o ano com lucro (veja "Placar dos jogos"). Os dois motores do Ruffle vão juntos: o comum e o de computadores antigos, sem as instruções mais novas
   do processador. Minimizada, a janela **pausa** o jogo; fechada, o jogo some. Os textos das barras ficam sem acento,
   porque a fonte do jogo não tem.
 - Na versão de navegador (`node scripts/gerar-demo-web.js saida.html`), a pasta `jogos` vai ao lado do HTML: publique os
@@ -560,11 +561,31 @@ Cobrinha na Praça Escola (🐍, entre a horta e a estação): clicando nele, o 
   **assiste à arena inteira** (cada aluno aparece com o nome), ou joga junto.
 - Ranking dos maiores ao vivo, recorde da arena, mapinha e, quando alguém bate, em quem bateu, o maior tamanho e uma dica.
 
+### 🥇 Placar dos jogos: moedas para quem vence
+Os jogos da turma pagam **moedas** (💰) a quem vence, cada um com a sua regra. Quem anota é o computador do instrutor
+(`app/js/placar-regras.js`); o computador do aluno busca o que ele ganhou (ao entrar, a cada 20 segundos e logo depois de
+uma vitória), paga na carteira dele e avisa. Cada prêmio tem a sua chave, então nunca paga duas vezes.
+- **Agar da Turma e Cobrinha da Turma**: rodadas de **5 minutos valendo moedas**. A faixa no alto da arena mostra o
+  tempo que falta e os três primeiros; no fim, aparece o pódio e quem ficou nele ganha 🥇 **15**, 🥈 **10** e 🥉 **5**
+  moedas. Conta o maior tamanho que cada aluno chegou na rodada (robôs e o professor não entram). Para valer, precisa de
+  pelo menos **2 alunos** que cresceram na rodada (o dobro do tamanho do começo ou mais). No máximo **45 moedas por dia** em
+  cada jogo. O professor liga ou desliga as rodadas e escolhe a duração (3, 5, 10 ou 15 minutos) na entrada do jogo;
+  fechar a arena termina a rodada na hora (e premia).
+- **Restaurante do Digão**: o jogo avisa o programa a cada mês do jogo (o saldo, o ano e o mês). Cada ano que a rede
+  fecha **com lucro** (mais dinheiro do que no começo do ano, sem falir) vale **+5 moedas**, até 3 anos por dia: quem só
+  deixa o jogo correr, sem fazer nada, não ganha. No **pódio do dia** de cada turma (o maior saldo ao fechar um ano com
+  lucro), o 🥇 ganha **20**, o 🥈 **10** e o 🥉 **5**. O professor premia o pódio na janela do placar; se esquecer, o
+  pódio sai sozinho no dia seguinte. No máximo **35 moedas por dia** no Digão.
+- A janela **🥇 Placar dos jogos** (botão "Placar de hoje" na entrada de cada jogo) mostra os pódios das rodadas de hoje,
+  o ranking do Digão e, para o aluno, quanto ele já ganhou hoje em cada jogo. O instrutor escolhe a turma e premia o
+  pódio do Digão. O placar fica guardado no computador do instrutor (`placar-jogos`, os últimos 14 dias).
+
 ### 💰 Moedas de cada aluno
 Todo aluno começa com **zero moedas** e ganha com o que faz: aula concluída (10), prova de nível (50), missão da semana
 (30), exercício de digitação aprovado (5), medalha nova (10), ajudar um colega como monitor (15), gincana (10, e o
 pódio ganha mais), e na Praça Escola: tarefa do dia (5), pista da novela (10), capítulo desvendado (20) e evento urgente
-vencido (15; quem ajudou e a turma não venceu leva 5), baú da caça ao tesouro (5) e bingo (30). Cada coisa paga uma vez
+vencido (15; quem ajudou e a turma não venceu leva 5), baú da caça ao tesouro (5) e bingo (30); e nos jogos da turma, o pódio das rodadas do Agar e da Cobrinha e os anos com lucro
+do Restaurante do Digão (veja "Placar dos jogos"). Cada coisa paga uma vez
 só (a mesma aula refeita não paga de novo). **Para que servem:** na Praça Escola, a turma junta moedas para comprar os
 eventos especiais (festa, caça ao tesouro, bingo, treino de brigada), que o Professor Virtual conduz. O saldo aparece no **💰 da barra de tarefas** e, clicando, abre "Minhas moedas", com o extrato e a lista de como
 ganhar. As moedas ficam no progresso do aluno (no modo sala de aula, no computador do instrutor), e o instrutor vê as
@@ -667,11 +688,12 @@ npm run teste:sala -- 5       # o mesmo com 5 alunos
 npm run teste:fase2           # novidades da fase 2: o aluno troca de computador e encontra tudo (uns 3 minutos)
 npm run teste:fase3           # novidades da fase 3: MEI, anúncio e PDF em outro computador, e a monitoria (uns 3 minutos)
 npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: convite, funções, relógio, pedidos, conversa, caixa, eventos, termômetro, pausa e resultado
-npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, o professor assistindo, robôs e arena fechada
+npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
+npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem rede (1 segundo): pódio das rodadas, limite do dia, anos com lucro do Digão, pódio do dia e prêmios pendentes
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando
 npm run teste:cobrinha        # a Cobrinha da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, virar com o mouse, acelerar, o professor assistindo, robôs e arena fechada
 npm run teste:cobrinha-regras # as regras da Cobrinha, sem tela e sem rede (1 segundo): virar, comer, acelerar, bater no corpo, cabeça com cabeça, robôs, turmas e 20 alunos
-npm run teste:restaurante     # o Restaurante do Digão: o prédio na Praça, o jogo abre (Ruffle, sem internet) e desenha, menu e jogo novo, pausa ao minimizar e fecha
+npm run teste:restaurante     # o Restaurante do Digão: o prédio na Praça, o jogo abre (Ruffle, sem internet) e desenha, menu e jogo novo, o aviso de cada mês e do fim do ano, pausa ao minimizar e fecha
 npm run teste:praca           # a Praça Escola em 3 computadores: a abertura (maquete), a cidade em 3D e em 2D, andar, conversar, a cidade que cresce, tarefas, novela, eventos urgentes e especiais, Hora da Praça, moedas, jogar, mural, votação e comandos do instrutor
 npm run teste:perigos         # os eventos urgentes no mapa, sem tela e sem rede (1 segundo): o fogo pulando e os Bombeiros, a enchente subindo e a areia, as árvores caindo e a Defesa Civil
 npm run teste:emojis          # todos os emojis aparecem direito no Windows 10 (sem tela, segundos)
@@ -824,6 +846,10 @@ app/js/agar-regras.js    as regras do Agar da Turma (a arena de cada turma, os r
 app/js/cobrinha-regras.js as regras da Cobrinha da Turma (a arena de cada turma, o corpo que segue a cabeça,
                          acelerar, bater no corpo e os robôs), usadas pelo servidor da sala e pelo modo navegador;
                          apps/cobrinha.js: a janela do jogo (o mesmo visual do Agar)
+app/js/placar-regras.js  as regras do placar dos jogos (o pódio das rodadas do Agar e da Cobrinha, os anos com lucro
+                         e o pódio do dia do Restaurante do Digão, o limite de moedas por dia e os prêmios a pagar);
+                         rodada-moedas.js: a faixa da rodada e o pódio na arena; premios.js: paga na carteira do aluno;
+                         apps/placar.js: a janela "Placar dos jogos"
 app/jogos/               jogos prontos que rodam num quadro à parte: restaurante-do-digao (o Flash traduzido de "The
                          McDonald's Videogame", o Ruffle e a LICENCA.txt); a janela dele é apps/restaurante.js, e as
                          ferramentas que tiraram as marcas que sobraram ficam em scripts/restaurante-do-digao

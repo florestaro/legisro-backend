@@ -17,5 +17,13 @@ Para gerar o jogo de novo (por exemplo, depois de recompilar a tradução no rep
 python3 -I scripts/restaurante-do-digao/trocar-marcas.py CAMINHO/mcdonalds.swf app/jogos/restaurante-do-digao/restaurante-do-digao.swf
 ```
 
-`swf.py` lê e grava o arquivo SWF (as etiquetas e as formas); `cirurgia.py` apaga, acrescenta e recolore traços de uma
+`avisar-placar.py` faz o jogo avisar o Computador Escola do saldo de cada mês (no começo de `everymonth()`) e da
+falência (no começo de `gameOver()`), com um `fscommand("digao", "saldo|ano|mês")`, para o placar dos jogos pagar moedas
+a quem fecha o ano com lucro. Os saltos e os tamanhos das funções em volta são acertados; rodar de novo não muda nada:
+
+```
+python3 -I scripts/restaurante-do-digao/avisar-placar.py app/jogos/restaurante-do-digao/restaurante-do-digao.swf app/jogos/restaurante-do-digao/restaurante-do-digao.swf
+```
+
+(Depois de `trocar-marcas.py`, rode este também.) `swf.py` lê e grava o arquivo SWF (as etiquetas e as formas); `cirurgia.py` apaga, acrescenta e recolore traços de uma
 forma e desenha a forma em SVG para conferir (`svg_correto`). Só usam a biblioteca padrão do Python.

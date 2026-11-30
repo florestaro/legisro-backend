@@ -49,10 +49,13 @@ window.CE = window.CE || {};
   const soInstrutor = () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); };
   // Agar da Turma no navegador de teste: só este computador, com os robôs completando a arena.
   let agarTeste = null;
-  const agar = () => (agarTeste = agarTeste || CE.agarRegras());
+  const agar = () => (agarTeste = agarTeste || CE.agarRegras(undefined, undefined, { premiar: (...x) => placar().premiarRodada(...x), valores: placar().REGRAS.agar.podio }));
   // Cobrinha da Turma no navegador de teste: igual, com os robôs completando a arena.
   let cobrinhaTeste = null;
-  const cobrinha = () => (cobrinhaTeste = cobrinhaTeste || CE.cobrinhaRegras());
+  const cobrinha = () => (cobrinhaTeste = cobrinhaTeste || CE.cobrinhaRegras(undefined, undefined, { premiar: (...a) => placar().premiarRodada(...a), valores: placar().REGRAS.cobrinha.podio }));
+  // Placar dos jogos: as moedas de quem vence ficam anotadas até o aluno receber (no navegador, no próprio navegador).
+  let placarTeste = null;
+  const placar = () => (placarTeste = placarTeste || CE.placarRegras({ ler: () => ler('placar-jogos', null), salvar: (v) => gravar('placar-jogos', v) }));
   const guardarResumoGincana = (estado) => { if (estado && estado.fase === 'fim') { const r = gincanas().resumo(); if (r && r.participantes) gravar('gincana-ultima', r); } return estado; };
 
   async function simulado(canal, ...a) {
@@ -225,6 +228,12 @@ window.CE = window.CE || {};
         'cobrinha:jogar': () => cobrinha().jogar(atual, a[0] || {}),
         'cobrinha:sair': () => (cobrinhaTeste ? cobrinhaTeste.sair(atual) : true),
         'cobrinha:configurar': () => { soInstrutor(); return cobrinha().configurar(atual, a[0] || {}); },
+        // Placar dos jogos (regras em placar-regras.js)
+        'placar:estado': () => placar().estado(atual, a[0] || {}),
+        'placar:pendentes': () => placar().pendentes(atual),
+        'placar:recebi': () => placar().recebi(atual, a[0]),
+        'placar:digao': () => placar().digao(atual, a[0] || {}),
+        'placar:premiar-digao': () => { soInstrutor(); return placar().premiarDigao(atual, a[0] || {}); },
         // Monitoria (no navegador de teste, os pedidos vêm das presenças guardadas aqui).
         'monitor:definir': () => {
           if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.');

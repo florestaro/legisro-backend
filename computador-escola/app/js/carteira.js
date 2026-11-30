@@ -27,6 +27,9 @@ window.CE = window.CE || {};
     { tipo: 'agenda', icone: '📅', texto: 'Agendar consulta no Posto sem cair no golpe (uma vez por dia)', valor: 5 },
     { tipo: 'entrevista', icone: '💼', texto: 'Fazer a entrevista de emprego (primeira vez na praça)', valor: 20 },
     { tipo: 'golpe', icone: '🛡️', texto: 'Não cair num golpe do banco (SMS, falso gerente ou boleto falso)', valor: 5 },
+    { tipo: 'jogo-agar', icone: '🟢', texto: 'Ficar no pódio de uma rodada do Agar da Turma (🥇 15, 🥈 10, 🥉 5; até 45 por dia)', valor: 15 },
+    { tipo: 'jogo-cobrinha', icone: '🐍', texto: 'Ficar no pódio de uma rodada da Cobrinha da Turma (🥇 15, 🥈 10, 🥉 5; até 45 por dia)', valor: 15 },
+    { tipo: 'jogo-digao', icone: '🍔', texto: 'Restaurante do Digão: fechar um ano com lucro (+5, até 3 por dia); o pódio do dia (maior saldo) ganha 🥇 20, 🥈 10, 🥉 5', valor: 5 },
   ];
   const VALOR = Object.fromEntries(PREMIOS.map((p) => [p.tipo, p.valor]));
   const ICONE = { ...Object.fromEntries(PREMIOS.map((p) => [p.tipo, p.icone])), gasto: '🎟️', estorno: '↩️', saque: '🏦', deposito: '🏦', feira: '🧺', 'feira-venda': '🧺' };

@@ -9,6 +9,7 @@ const criarPraca = require('../app/js/praca-regras');
 const criarNegocio = require('../app/js/negocio-regras');
 const criarAgar = require('../app/js/agar-regras');
 const criarCobrinha = require('../app/js/cobrinha-regras');
+const criarPlacar = require('../app/js/placar-regras');
 
 // Chaves que a tela pode usar: "progresso:<id>", "arquivos:<id>", "email:<id>" (a caixa de e-mail do aluno) e
 // "empresa:<id>" (a empresa de treino do Gestão Fácil).
@@ -90,8 +91,11 @@ function criarCanais(dados) {
   const corridas = criarCorridas(); // corrida de digitação da turma (só na memória, como a sala ao vivo)
   const gincanas = criarGincanas(); // gincana ao vivo (na memória; o resultado final fica guardado para o jornal)
   const negocio = criarNegocio(); // Do Campo ao Balcão: o jogo da hamburgueria (na memória; o resultado final fica guardado)
-  const agar = criarAgar(); // Agar da Turma: a arena das bolinhas de cada turma (só na memória)
-  const cobrinha = criarCobrinha(); // Cobrinha da Turma: a arena das cobrinhas de cada turma (só na memória)
+  // O placar dos jogos: anota as moedas de quem vence (o pódio das rodadas, os anos do Restaurante do Digão) até o
+  // computador do aluno receber (fica no disco do instrutor).
+  const placar = criarPlacar({ ler: () => dados.ler('placar-jogos', null), salvar: (v) => dados.salvar('placar-jogos', v) });
+  const agar = criarAgar(undefined, undefined, { premiar: placar.premiarRodada, valores: placar.REGRAS.agar.podio }); // Agar da Turma: a arena das bolinhas de cada turma (só na memória)
+  const cobrinha = criarCobrinha(undefined, undefined, { premiar: placar.premiarRodada, valores: placar.REGRAS.cobrinha.podio }); // Cobrinha da Turma (só na memória)
   const ajudasContadas = new Set(); // monitor > colega : pedido (cada ajuda conta uma vez só)
   const exigirMonitor = (s) => {
     exigirSessao(s);
@@ -446,6 +450,12 @@ function criarCanais(dados) {
     },
     'cobrinha:sair': (s) => { exigirSessao(s); return cobrinha.sair(s.usuario); },
     'cobrinha:configurar': (s, d = {}) => { exigirInstrutor(s); return cobrinha.configurar(s.usuario, d); },
+    // ---------- Placar dos jogos: moedas para quem vence (regras em app/js/placar-regras.js) ----------
+    'placar:estado': (s, d = {}) => { exigirSessao(s); return placar.estado(s.usuario, d); },
+    'placar:pendentes': (s) => { exigirSessao(s); return placar.pendentes(s.usuario); },
+    'placar:recebi': (s, ids) => { exigirSessao(s); return placar.recebi(s.usuario, ids); },
+    'placar:digao': (s, d = {}) => { exigirSessao(s); return placar.digao(s.usuario, d); },
+    'placar:premiar-digao': (s, d = {}) => { exigirInstrutor(s); return placar.premiarDigao(s.usuario, d); },
 
     // ---------- Monitoria: alunos que ajudam os colegas que apertaram "🙋 Não entendi" ----------
     'monitor:definir': (s, ids, ligar) => {
