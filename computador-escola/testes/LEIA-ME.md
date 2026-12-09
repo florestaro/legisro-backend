@@ -261,6 +261,19 @@ crescer, acelerar (anda mais, fica menor e deixa bolinhas; pequena demais não a
 (morre, conta o abate e vira comida), cabeça com cabeça (a menor perde), os robôs (desviam e não perseguem aluno), as
 arenas por turma, a arena fechada, o instrutor assistindo, quem some e 20 alunos grandes jogando.
 
+## A sincronização do progresso (rápido, sem tela; e a janela no programa)
+
+```
+npm run teste:sincronia
+xvfb-run -a npm run teste:sincronia-tela
+```
+
+O primeiro testa sozinho (o servidor de referência sobe numa porta local, sem internet): o código do aluno com
+conferência, a mesclagem (aulas, medalhas, moedas pagas nos dois lados contadas uma vez, liberações do instrutor), o
+cartão de progresso (ida e volta, cartão estragado, importar duas vezes), dois lugares convergindo sem criar moedas,
+ganhos feitos ao mesmo tempo somando, senha errada, desligada por padrão e sem internet (fica pendente, nada se perde).
+O segundo abre o programa de verdade: códigos na janela, cartão gravado em arquivo e importado, configuração sem devolver a senha.
+
 ## As regras do placar dos jogos (rápido, sem tela e sem rede)
 
 ```

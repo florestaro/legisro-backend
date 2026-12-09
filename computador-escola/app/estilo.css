@@ -2885,3 +2885,16 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .pl-vazio { color: var(--texto-suave, #5b6270); font-style: italic; }
 .pl-ok { color: #1c8a3d; font-weight: 600; }
 .pl-turma { display: inline-flex; gap: 6px; align-items: center; }
+
+/* Sincronizar progresso (instrutor) */
+.sincronia-app { padding: 14px 18px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.sincronia-app h3 { margin: 8px 0 2px; font-size: 1.05rem; }
+.sincronia-app .sinc-dica { color: #4a5a6a; font-size: .92rem; margin: 0; }
+.sincronia-app .sinc-linha { display: flex; gap: 8px; flex-wrap: wrap; }
+.sincronia-app .sinc-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.sincronia-app .sinc-campo { display: flex; flex-direction: column; gap: 3px; font-size: .9rem; }
+.sincronia-app .sinc-tabela { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.sincronia-app .sinc-tabela td { padding: 4px 6px; border-bottom: 1px solid #d5dde5; }
+.sincronia-app .sinc-tabela td:last-child { display: flex; gap: 6px; justify-content: flex-end; }
+.sincronia-app .sinc-codigo { font-family: Consolas, monospace; letter-spacing: .04em; }
+.sincronia-app .sinc-estado { margin: 0; padding: 8px 10px; background: #eef4fa; border-radius: 6px; }

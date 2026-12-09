@@ -10,13 +10,15 @@ const criarNegocio = require('../app/js/negocio-regras');
 const criarAgar = require('../app/js/agar-regras');
 const criarCobrinha = require('../app/js/cobrinha-regras');
 const criarPlacar = require('../app/js/placar-regras');
+const { criarSincronia } = require('./sincronia');
 
 // Chaves que a tela pode usar: "progresso:<id>", "arquivos:<id>", "email:<id>" (a caixa de e-mail do aluno) e
 // "empresa:<id>" (a empresa de treino do Gestão Fácil).
 // Cada aluno só lê e grava os próprios dados; o instrutor pode ler e gravar os de todos.
 const TIPOS_DE_DADOS = ['progresso', 'arquivos', 'email', 'empresa'];
 
-function criarCanais(dados) {
+function criarCanais(dados, extras = {}) {
+  const sincronia = extras.sincronia || criarSincronia({ dados });
   // "semSessao": a tela volta para a entrada (a conta foi aberta em outro computador, foi removida, ou a sessão acabou).
   const erroSemSessao = (texto) => Object.assign(new Error(texto), { semSessao: true });
   function exigirSessao(s) {
@@ -451,6 +453,13 @@ function criarCanais(dados) {
     'cobrinha:sair': (s) => { exigirSessao(s); return cobrinha.sair(s.usuario); },
     'cobrinha:configurar': (s, d = {}) => { exigirInstrutor(s); return cobrinha.configurar(s.usuario, d); },
     // ---------- Placar dos jogos: moedas para quem vence (regras em app/js/placar-regras.js) ----------
+    // Sincronização do progresso (só o instrutor; veja src/sincronia.js e docs/SINCRONIZACAO.md)
+    'sincronia:estado': (s) => { exigirInstrutor(s); return { ...sincronia.ver(), alunos: sincronia.alunos() }; },
+    'sincronia:configurar': (s, c) => { exigirInstrutor(s); return sincronia.configurar(c || {}); },
+    'sincronia:agora': async (s) => { exigirInstrutor(s); return sincronia.sincronizarAgora(); },
+    'sincronia:cartao': (s, id) => { exigirInstrutor(s); return sincronia.gerarCartao(id); },
+    'sincronia:importar': (s, texto) => { exigirInstrutor(s); return sincronia.importarCartao(texto); },
+    'sincronia:ligar': (s, id, codigo) => { exigirInstrutor(s); return sincronia.ligar(id, codigo); },
     'placar:estado': (s, d = {}) => { exigirSessao(s); return placar.estado(s.usuario, d); },
     'placar:pendentes': (s) => { exigirSessao(s); return placar.pendentes(s.usuario); },
     'placar:recebi': (s, ids) => { exigirSessao(s); return placar.recebi(s.usuario, ids); },

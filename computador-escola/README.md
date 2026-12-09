@@ -580,6 +580,15 @@ uma vitória), paga na carteira dele e avisa. Cada prêmio tem a sua chave, ent�
   o ranking do Digão e, para o aluno, quanto ele já ganhou hoje em cada jogo. O instrutor escolhe a turma e premia o
   pódio do Digão. O placar fica guardado no computador do instrutor (`placar-jogos`, os últimos 14 dias).
 
+### 🔄 Sincronizar progresso: PC da igreja ↔ link público (pronto, desligado)
+Cada aluno ganha um **código** (`CE-7K4M-93X`), igual nos dois lugares, e o progresso dos dois lados é juntado sem
+perder nada e sem pagar moeda duas vezes (aulas, medalhas e missões por união; moedas por conta de 3 vias com a última
+sincronização; liberações do instrutor valem do PC do instrutor). Duas formas: o **cartão de progresso** (arquivo ou
+texto, sem internet) e o **servidor** (só o PC do instrutor fala com a internet, a cada 15 minutos, e tenta de novo se
+cair). **Desligado por padrão**; só código e progresso viajam (nunca nome, senha, arquivos ou e-mail). Janela
+*Sincronizar progresso* (só o instrutor), regras em `app/js/sincronia-regras.js`, agente em `src/sincronia.js`, servidor
+de referência em `scripts/servidor-sincronia.js`. Contrato, instalação nos 13 PCs e LGPD: [`docs/SINCRONIZACAO.md`](docs/SINCRONIZACAO.md).
+
 ### 💰 Moedas de cada aluno
 Todo aluno começa com **zero moedas** e ganha com o que faz: aula concluída (10), prova de nível (50), missão da semana
 (30), exercício de digitação aprovado (5), medalha nova (10), ajudar um colega como monitor (15), gincana (10, e o
@@ -689,6 +698,7 @@ npm run teste:fase2           # novidades da fase 2: o aluno troca de computador
 npm run teste:fase3           # novidades da fase 3: MEI, anúncio e PDF em outro computador, e a monitoria (uns 3 minutos)
 npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: convite, funções, relógio, pedidos, conversa, caixa, eventos, termômetro, pausa e resultado
 npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
+npm run teste:sincronia       # a sincronização do progresso, sem tela: mesclagem, moedas sem duplicar, cartão, servidor de referência e sem internet
 npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem rede (1 segundo): pódio das rodadas, limite do dia, anos com lucro do Digão, pódio do dia e prêmios pendentes
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando
 npm run teste:cobrinha        # a Cobrinha da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, virar com o mouse, acelerar, o professor assistindo, robôs e arena fechada
@@ -846,6 +856,9 @@ app/js/agar-regras.js    as regras do Agar da Turma (a arena de cada turma, os r
 app/js/cobrinha-regras.js as regras da Cobrinha da Turma (a arena de cada turma, o corpo que segue a cabeça,
                          acelerar, bater no corpo e os robôs), usadas pelo servidor da sala e pelo modo navegador;
                          apps/cobrinha.js: a janela do jogo (o mesmo visual do Agar)
+app/js/sincronia-regras.js as regras da sincronização do progresso (juntar dois progressos, código do aluno, cartão);
+                         src/sincronia.js: o agente do PC do instrutor; apps/sincronia.js: a janela;
+                         scripts/servidor-sincronia.js: o servidor de referência
 app/js/placar-regras.js  as regras do placar dos jogos (o pódio das rodadas do Agar e da Cobrinha, os anos com lucro
                          e o pódio do dia do Restaurante do Digão, o limite de moedas por dia e os prêmios a pagar);
                          rodada-moedas.js: a faixa da rodada e o pódio na arena; premios.js: paga na carteira do aluno;

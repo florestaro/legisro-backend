@@ -50,7 +50,7 @@ window.CE = window.CE || {};
       if (chave && c.chaves[chave]) { saldo = c.saldo; return; }
       if (chave) c.chaves[chave] = Date.now();
       c.saldo += valor;
-      c.extrato = [{ em: Date.now(), valor, motivo, tipo }, ...c.extrato].slice(0, MAX_EXTRATO);
+      c.extrato = [{ em: Date.now(), valor, motivo, tipo, ...(chave ? { chave } : {}) }, ...c.extrato].slice(0, MAX_EXTRATO);
       p.carteira = c;
       pago = valor; saldo = c.saldo;
     }).catch(() => {});
