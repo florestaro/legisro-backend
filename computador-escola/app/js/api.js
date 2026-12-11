@@ -228,6 +228,27 @@ window.CE = window.CE || {};
         'cobrinha:jogar': () => cobrinha().jogar(atual, a[0] || {}),
         'cobrinha:sair': () => (cobrinhaTeste ? cobrinhaTeste.sair(atual) : true),
         'cobrinha:configurar': () => { soInstrutor(); return cobrinha().configurar(atual, a[0] || {}); },
+        // Sincronizar progresso (regras em sincronia-regras.js). No navegador só funciona o cartão de progresso: o servidor é do programa instalado.
+        'sincronia:estado': () => { soInstrutor(); const sr = CE.sincroniaRegras; let mudou = false; usuarios.forEach((u) => { if (u.papel !== 'instrutor' && !u.codigo) { u.codigo = sr.novoCodigo(); mudou = true; } }); if (mudou) gravar('usuarios', usuarios);
+          return { ativo: false, url: '', sala: '', temToken: false, intervaloMin: 15, ultimo: null, pendentes: 0, demonstracao: true, alunos: usuarios.filter((u) => u.papel !== 'instrutor').map((u) => ({ id: u.id, nome: u.nome, turma: u.turma || '', codigo: u.codigo })) }; },
+        'sincronia:configurar': () => { soInstrutor(); throw new Error('A sincronização com servidor só funciona no programa instalado. Aqui, use o cartão de progresso.'); },
+        'sincronia:agora': () => { soInstrutor(); throw new Error('A sincronização com servidor só funciona no programa instalado.'); },
+        'sincronia:cartao': () => { soInstrutor(); const u = usuarios.find((x) => x.id === a[0]); if (!u) throw new Error('Aluno não encontrado.');
+          if (!u.codigo) { u.codigo = CE.sincroniaRegras.novoCodigo(); gravar('usuarios', usuarios); }
+          return { aluno: u.nome, codigo: u.codigo, nome: `cartao-${u.codigo}.ce`, texto: CE.sincroniaRegras.criarCartao({ codigo: u.codigo, nome: u.nome, progresso: ler('progresso:' + u.id, { licoes: {}, digitacao: {} }) }) }; },
+        'sincronia:importar': () => { soInstrutor(); const sr = CE.sincroniaRegras; const c = sr.lerCartao(a[0]); const u = usuarios.find((x) => x.codigo === c.codigo);
+          if (!u) throw new Error(`Este cartão é de ${c.nome || 'um aluno'} (${c.codigo}), que não está cadastrado aqui. Use "Ligar a um código".`);
+          const antes = ler('progresso:' + u.id, { licoes: {}, digitacao: {} }); const vistos = ler('sincronia-vistos', {});
+          const marca = sr.marcaDaCarteira(c.progresso.carteira); const jaVisto = (vistos[u.codigo] || []).includes(marca);
+          const remoto = jaVisto ? { ...c.progresso, carteira: antes.carteira } : c.progresso;
+          const depois = sr.mesclarProgresso(antes, remoto, { base: jaVisto ? sr.baseDe(antes) : ler('sincronia-base', {})[u.codigo], instrutor: 'a' });
+          gravar('progresso:' + u.id, depois); const bases = ler('sincronia-base', {}); bases[u.codigo] = sr.baseDe(depois); gravar('sincronia-base', bases);
+          vistos[u.codigo] = [...(vistos[u.codigo] || []), marca, sr.marcaDaCarteira(depois.carteira)].slice(-20); gravar('sincronia-vistos', vistos);
+          return { aluno: u.nome, codigo: u.codigo, mudou: sr.mudou(antes, depois), ...sr.resumo(antes, depois) }; },
+        'sincronia:ligar': () => { soInstrutor(); const sr = CE.sincroniaRegras; const c = sr.normalizarCodigo(a[1]); if (!c) throw new Error('Código inválido. Confira as letras e os números (exemplo: CE-7K4M-93X).');
+          const u = usuarios.find((x) => x.id === a[0]); if (!u) throw new Error('Aluno não encontrado.'); const o = usuarios.find((x) => x.codigo === c && x.id !== u.id); if (o) throw new Error(`Este código já é de ${o.nome}.`);
+          u.codigo = c; gravar('usuarios', usuarios); return c; },
+        'arquivo:abrir-texto': () => { const t = window.prompt('Cole aqui o texto do cartão de progresso (começa com CE1.):'); return t ? t.trim() : null; },
         // Placar dos jogos (regras em placar-regras.js)
         'placar:estado': () => placar().estado(atual, a[0] || {}),
         'placar:pendentes': () => placar().pendentes(atual),
