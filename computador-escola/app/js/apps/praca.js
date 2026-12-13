@@ -427,6 +427,15 @@ window.CE = window.CE || {};
       const camadaGente = CE.el('div', { class: 'pr-camada' });
       const mundo = CE.el('div', { class: 'pr-mundo' }, tela, camadaIso, camadaObjetos, camadaRotulos, camadaGente);
 
+      // As funções numeradas da Praça (praca-funcoes.js): as desligadas ficam escondidas e os prédios mostram "em obras".
+      // A lista que vale é a do servidor (vem em cada sincronizar); até a primeira resposta, a deste computador.
+      const PF = CE.pracaFuncoes;
+      let FUNC = PF.lista();
+      const on = (id) => !id || (id === 'EMERG' ? ['F11', 'F12', 'F13'].some((x) => FUNC.includes(x)) : FUNC.includes(id));
+      const escondidos = []; // [elemento, número da função]
+      const porFuncao = (el, id) => { el.dataset.funcao = id; escondidos.push([el, id]); return el; };
+      function aplicarFuncoes() { for (const [el, id] of escondidos) el.classList.toggle('pr-funcao-off', !on(id)); }
+
       // No alto, à esquerda: quantos estão na praça (tocando, aparecem os rostos) e como está a cidade.
       const botaoGente = CE.el('button', { class: 'pr-pilula', type: 'button', 'data-acao': 'gente', 'aria-expanded': 'false', title: 'Quem está na praça agora' }, '👥 1 aqui');
       const botaoCidade = CE.el('button', { class: 'pr-pilula', type: 'button', 'data-acao': 'cidade', title: 'Como está a cidade da turma' }, `🏙️ Cidade 0/${M.CIDADE.length}`);
@@ -442,6 +451,7 @@ window.CE = window.CE || {};
       // O relógio do dia da cidade (8h às 18h em 15 minutos) e o quadro de vagas de emprego.
       const botaoRelogio = CE.el('button', { class: 'pr-pilula relogio', type: 'button', 'data-acao': 'relogio', title: 'O dia na cidade: das 8h às 18h' }, '🕗 8:00');
       const botaoVagas = CE.el('button', { class: 'pr-pilula vagas', type: 'button', 'data-acao': 'vagas', title: 'Vagas de emprego da cidade' }, '💼 Vagas');
+      porFuncao(botaoRelogio, 'F30'); porFuncao(botaoCidade, 'F06'); porFuncao(botaoMoedas, 'F14'); porFuncao(botaoVagas, 'F20');
       const topoEsq = CE.el('div', { class: 'pr-hud pr-topo-esq' }, botaoGente, botaoRelogio, botaoCidade, botaoNovela, botaoMoedas, botaoVagas, botaoHora, popGente);
 
       // No alto, à direita: ver a cidade inteira e, para o instrutor, quatro botões pequenos.
@@ -467,6 +477,7 @@ window.CE = window.CE || {};
       const btAbrir = comando('abrir-fechar', '🔒', 'Fechar a praça', () => chamar('praca:configurar', { aberta: !estado.aberta }).then(sincronizar));
       const btFrases = comando('so-frases', '🔤', 'Só frases prontas', () => chamar('praca:configurar', { soFrases: !estado.soFrases }).then(sincronizar));
       btFrases.setAttribute('aria-pressed', 'false');
+      porFuncao(btMegafone, 'F03'); porFuncao(btChamar, 'F04'); porFuncao(btFrases, 'F01');
       // 🧊 / 🗺️ A Praça da turma em 3D (isométrica) ou 2D (de cima); também no Painel do Instrutor.
       const btVisual = comando('visual', '🗺️', 'Praça em 2D (de cima)', () => chamar('praca:configurar', { visual: visao === 'iso' ? '2d' : 'iso' }).then(sincronizar));
       // 🚨 Evento urgente: o instrutor escolhe a emergência e a turma inteira ajuda junta.
@@ -474,11 +485,14 @@ window.CE = window.CE || {};
       popEmerg.hidden = true;
       const btEmerg = comando('emergencia', '🚨', 'Evento urgente', () => abrirPopEmerg(popEmerg.hidden));
       btEmerg.setAttribute('aria-expanded', 'false');
+      // O 🚨 só aparece se alguma emergência (F11, F12 ou F13) estiver ligada.
+      escondidos.push([btEmerg, 'EMERG']);
       // ⏰ O horário das aulas: 15 minutos antes de cada uma acabar, o Professor Virtual chama todo mundo para a praça.
       const popHora = CE.el('div', { class: 'pr-pop horario', role: 'dialog', 'aria-label': 'Hora da Praça' });
       popHora.hidden = true;
       const btHora = comando('horario', '⏰', 'Hora da Praça (horário das aulas)', () => abrirPopHora(popHora.hidden));
       btHora.setAttribute('aria-expanded', 'false');
+      porFuncao(btHora, 'F05');
       const comandos = souInstrutor ? CE.el('div', { class: 'pr-comandos', 'data-pr': 'instrutor' }, btMegafone, btChamar, btAbrir, btFrases, btVisual, btEmerg, btHora, popMegafone, popEmerg, popHora) : null;
       const botaoGiroEsq = CE.el('button', { class: 'pr-pilula escura pr-giro', type: 'button', 'data-acao': 'girar-esq', title: 'Girar a cidade', 'aria-label': 'Girar a cidade para a esquerda' }, '↺');
       const botaoGiroDir = CE.el('button', { class: 'pr-pilula escura pr-giro', type: 'button', 'data-acao': 'girar-dir', title: 'Girar a cidade', 'aria-label': 'Girar a cidade para a direita' }, '↻');
@@ -523,6 +537,8 @@ window.CE = window.CE || {};
         CE.el('button', { class: 'pr-gesto pr-redondo', type: 'button', 'data-gesto': 'acenar', title: 'Acenar', 'aria-label': 'Acenar', onclick: () => gesto('acenar') }, '👋'),
         CE.el('button', { class: 'pr-gesto pr-redondo', type: 'button', 'data-gesto': 'aplaudir', title: 'Aplaudir', 'aria-label': 'Aplaudir', onclick: () => gesto('aplaudir') }, '👏'),
         botaoMao);
+      porFuncao(botaoConversa, 'F01'); porFuncao(botaoMao, 'F02');
+      for (const b of baixo.querySelectorAll('.pr-gesto')) porFuncao(b, 'F02');
 
       // O que dá para fazer aqui: aparece em cima do boneco quando ele chega perto de alguém, de uma mesa ou de uma porta.
       const acao = CE.el('button', { class: 'pr-acao', type: 'button', 'data-acao': 'interagir' }); acao.hidden = true;
@@ -549,6 +565,7 @@ window.CE = window.CE || {};
       let giro = Number(lerLocal('ce-praca-giro', '0')) || 0;
       let cena = null;
       desenharCidade(tela, iso);
+      aplicarFuncoes();
 
       // ---------- Rótulos e objetos do mapa ----------
       const rotuloDe = {};
@@ -611,7 +628,7 @@ window.CE = window.CE || {};
       const moradores = M.MORADORES.map((m) => boneco({ ...m, caminho: [] }, m.id === 'oferta' ? 'golpista' : 'morador'));
       const professorEl = boneco({ id: 'professor-virtual', nome: 'Professor Virtual', emoji: '👨‍🏫', x: 18, y: 11.1, caminho: [] }, 'professor fora');
       const porMorador = Object.fromEntries(moradores.map((m) => [m.id, m]));
-      const presente = (m) => !m.el.classList.contains('sumiu') && !m.el.classList.contains('fora');
+      const presente = (m) => on('F33') && !m.el.classList.contains('sumiu') && !m.el.classList.contains('fora');
       // Os outros: vêm do computador do instrutor
       const outros = new Map();
 
@@ -765,7 +782,7 @@ window.CE = window.CE || {};
       function atualizarRotulo(id) {
         const L = M.porLugar[id], r = rotuloDe[id];
         if (!L || !r || L.casa || id === 'lote') return;
-        const ligado = !NA_CIDADE[id] || aceso(id);
+        const ligado = (!NA_CIDADE[id] || aceso(id)) && on(PF.doLugar(id));
         r.textContent = `${ligado ? L.emoji : '🚧'} ${nomeNoRotulo(L)}${selos.has(id) ? ' ⭐' : ''}`;
         r.classList.toggle('obra', !ligado);
       }
@@ -796,6 +813,8 @@ window.CE = window.CE || {};
       }
       // Até a primeira resposta do instrutor, a cidade começa pequena (só a praça e a escola).
       for (const c of M.CIDADE) mostrarPredio(c.lugar, false, false);
+      const rotulosDasFuncoes = () => { for (const id of Object.keys(rotuloDe)) atualizarRotulo(id); };
+      rotulosDasFuncoes();
       function aplicarCidade(c) {
         // A ⭐ dos lugares em que a turma completou o desafio da semana.
         const novosSelos = new Set(c.selos || []);
@@ -1408,6 +1427,7 @@ window.CE = window.CE || {};
         } finally { emCurso = false; }
       }
       function receber(r) {
+        if (Array.isArray(r.funcoes) && r.funcoes.join() !== FUNC.join()) { FUNC = r.funcoes; aplicarFuncoes(); rotulosDasFuncoes(); }
         if (r.novo) { eu.x = r.eu.x; eu.y = r.eu.y; eu.caminho = []; posicionar(eu); enquadrar(); }
         if (r.cidade) aplicarCidade(r.cidade);
         if (r.novela !== undefined) aplicarNovela(r.novela);
@@ -1471,7 +1491,7 @@ window.CE = window.CE || {};
           if (dialogo.dataset.tipo === 'mural' && !dialogo.hidden) abrirMural();
         }
         desenharGente();
-        if (primeira) { primeira = false; conquista('visitou'); CE.emitir('praca:entrou', {}); if (!souInstrutor) conferirEntrevista(); }
+        if (primeira) { primeira = false; conquista('visitou'); CE.emitir('praca:entrou', {}); if (!souInstrutor && on('F19')) conferirEntrevista(); }
         if (avisarChegada) { avisarChegada(!bloqueado()); avisarChegada = null; }
       }
       function marcarMao(p, ligada) {
@@ -1666,6 +1686,7 @@ window.CE = window.CE || {};
 
       // ---------- Cofre da turma e votação (no Lote da turma) ----------
       async function carregarCofre() {
+        if (!on('F36')) return null;
         const r = await CE.api.chamar('praca:votacao').catch(() => null);
         if (r) { votacao = r; desenharCofre(); }
         return r;
@@ -1905,17 +1926,26 @@ window.CE = window.CE || {};
         abrirDialogo({
           tipo: 'pessoa', rosto: o.rostoEl.textContent, papelCor: tipo, titulo: o.nomeReal,
           subtitulo: (o.papel === 'instrutor' ? 'Instrutor da turma' : o.monitor ? 'Monitor(a) da turma' : `Colega da turma${o.turma ? ' · ' + o.turma : ''}${o.bot ? ' (de demonstração)' : ''}`) + casa,
-          fala: o.mao ? `${o.nomeReal} levantou a mão: pediu ajuda.` : 'Diga alguma coisa: quem está perto vê no balão.',
+          fala: o.mao ? `${o.nomeReal} levantou a mão: pediu ajuda.` : on('F01') ? 'Diga alguma coisa: quem está perto vê no balão.' : 'Colega da turma na praça.',
           opcoes: [
-            { rotulo: `Dizer oi para ${o.nomeReal}`, principal: true, acao: () => falar(`Oi, ${o.nomeReal}! 👋`) },
-            { rotulo: 'Chamar para jogar', acao: () => falar(`${o.nomeReal}, vamos jogar jogo da velha?`) },
+            ...(on('F01') ? [{ rotulo: `Dizer oi para ${o.nomeReal}`, principal: true, acao: () => falar(`Oi, ${o.nomeReal}! 👋`) },
+              { rotulo: 'Chamar para jogar', acao: () => falar(`${o.nomeReal}, vamos jogar jogo da velha?`) }] : []),
             { rotulo: 'Fechar' },
           ],
         });
       }
 
       // ---------- Lugares ----------
+      // Uma parte da Praça desligada (praca-funcoes.js): o aviso de "em obras" no lugar da função.
+      function abrirEmObras(id, L) {
+        const f = PF.porId[id];
+        abrirDialogo({ tipo: 'obra', rosto: '🚧', titulo: `${L.nome}: em obras`, subtitulo: `Função ${id} · ${f.nome}`,
+          fala: 'Esta parte da Praça Escola está sendo refeita e volta em breve. Enquanto isso, aproveite os jogos: o Restaurante do Digão, o Agar e a Cobrinha.',
+          opcoes: [{ rotulo: 'Fechar', id: 'fechar-obras' }] });
+      }
       function abrirLugar(L) {
+        const desligada = PF.doLugar(L.id) || (L.coleta ? 'F31' : null);
+        if (desligada && !on(desligada) && !emergAtiva()) return abrirEmObras(desligada, L);
         if (emergAtiva()) {
           const d = defEmerg();
           if (emerg.tipo === 'rio' && L.id === 'lote') return emerg.carregando ? balao(eu, 'Já estou com o saco! Agora: pôr na barreira.') : acaoEmerg('pegar');
@@ -1951,7 +1981,7 @@ window.CE = window.CE || {};
         }
         if (L.id === 'fonte') {
           return abrirDialogo({ tipo: 'lugar', rosto: '⛲', titulo: 'Fonte', subtitulo: 'No meio da praça', fala: info.texto,
-            opcoes: [{ rotulo: 'Jogar uma moedinha e fazer um pedido', principal: true, acao: () => falar('✨ Fiz um pedido na fonte!') }, { rotulo: 'Fechar' }] });
+            opcoes: [...(on('F01') ? [{ rotulo: 'Jogar uma moedinha e fazer um pedido', principal: true, acao: () => falar('✨ Fiz um pedido na fonte!') }] : []), { rotulo: 'Fechar' }] });
         }
         const opcoes = [];
         if (info.botao) opcoes.push({ rotulo: info.botao, principal: true, id: 'entrar', acao: () => { info.abrir(); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } });

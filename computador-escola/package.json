@@ -22,6 +22,7 @@
     "teste:cobrinha-regras": "node testes/cobrinha-regras.js",
     "teste:placar-regras": "node testes/placar-regras.js",
     "teste:sincronia": "node testes/sincronia.js",
+    "teste:praca-funcoes": "node testes/praca-funcoes.js",
     "teste:sincronia-tela": "node testes/sincronia-tela.js",
     "teste:restaurante": "node testes/restaurante.js",
     "teste:emojis": "node testes/emojis-windows10.js"

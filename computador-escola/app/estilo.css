@@ -2898,3 +2898,6 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .sincronia-app .sinc-tabela td:last-child { display: flex; gap: 6px; justify-content: flex-end; }
 .sincronia-app .sinc-codigo { font-family: Consolas, monospace; letter-spacing: .04em; }
 .sincronia-app .sinc-estado { margin: 0; padding: 8px 10px; background: #eef4fa; border-radius: 6px; }
+
+/* Praça Escola: partes desligadas (funções numeradas em praca-funcoes.js) */
+.pr-funcao-off { display: none !important; }

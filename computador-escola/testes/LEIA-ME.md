@@ -261,6 +261,17 @@ crescer, acelerar (anda mais, fica menor e deixa bolinhas; pequena demais não a
 (morre, conta o abate e vira comida), cabeça com cabeça (a menor perde), os robôs (desviam e não perseguem aluno), as
 arenas por turma, a arena fechada, o instrutor assistindo, quem some e 20 alunos grandes jogando.
 
+## A trava das funções da Praça (rápido, sem tela)
+
+```
+npm run teste:praca-funcoes
+```
+
+Confere o catálogo (F01 a F39 sem buracos, todo prédio e todo pedido da Praça com dono), que por padrão só o ambiente e os 3
+jogos funcionam (cada pedido de função desligada é recusado com o número dela e o estado sai sem a parte dela) e que ligar uma
+função (`CE_PRACA_FUNCOES=F01`) liberta só ela. **Os testes das funções da Praça** (`teste:perigos`, `teste:praca`, `teste:sala`,
+`teste:fase2`, `teste:fase3`, o servidor da sala) ligam todas com `CE_PRACA_FUNCOES=todas`. Documentação: `docs/PRACA-ESCOLA.md`.
+
 ## A sincronização do progresso (rápido, sem tela; e a janela no programa)
 
 ```

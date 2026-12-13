@@ -4,6 +4,8 @@
 // forte (o aviso à Defesa Civil, a equipe que tira a árvore, o caminho que nunca fecha de vez) e os colegas de
 // demonstração ajudando pelo mapa.
 // Uso: node testes/praca-perigos.js   (ou npm run teste:perigos)
+// As funções da Praça estão desligadas por padrão (app/js/praca-funcoes.js): este teste confere o código delas, então liga todas.
+process.env.CE_PRACA_FUNCOES = process.env.CE_PRACA_FUNCOES || 'todas';
 const path = require('path');
 const APP = path.join(__dirname, '..', 'app', 'js');
 const criarPraca = require(path.join(APP, 'praca-regras'));

@@ -284,6 +284,10 @@ Os arquivos baixados vão para a pasta **Downloads**.
 - Tudo fica no **Painel do Instrutor → 🏁 Gincana, missão e jornal** (com a seção 💁 Monitores).
 
 ### ⛲ Praça Escola: o encontro virtual da turma (na rede da sala)
+> **Estado atual: a Praça está reduzida ao ambiente e aos 3 jogos (Restaurante do Digão, Agar e Cobrinha).** As 39 funções numeradas
+> (F01 a F39) estão desligadas e voltam uma por uma. Mapa, regras e passo a passo: [`docs/PRACA-ESCOLA.md`](docs/PRACA-ESCOLA.md);
+> a trava está em `app/js/praca-funcoes.js` (`LIGADAS`). O texto abaixo descreve o que cada função faz quando ligada.
+
 Um programa da área de trabalho em que a turma se encontra numa **cidade de treino**: cada aluno anda com o seu boneco
 (o avatar do cadastro), conversa com quem está perto, joga com os colegas e entra nos prédios, que levam às partes do
 curso. Cada boneco é um aluno de verdade, em outro computador da sala, pela rede (sem internet).
@@ -698,6 +702,7 @@ npm run teste:fase2           # novidades da fase 2: o aluno troca de computador
 npm run teste:fase3           # novidades da fase 3: MEI, anúncio e PDF em outro computador, e a monitoria (uns 3 minutos)
 npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: convite, funções, relógio, pedidos, conversa, caixa, eventos, termômetro, pausa e resultado
 npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
+npm run teste:praca-funcoes   # a trava das 39 funções da Praça (sem tela): catálogo, tudo desligado recusado, ligar uma só liberta só ela
 npm run teste:sincronia       # a sincronização do progresso, sem tela: mesclagem, moedas sem duplicar, cartão, servidor de referência e sem internet
 npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem rede (1 segundo): pódio das rodadas, limite do dia, anos com lucro do Digão, pódio do dia e prêmios pendentes
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando
@@ -856,6 +861,7 @@ app/js/agar-regras.js    as regras do Agar da Turma (a arena de cada turma, os r
 app/js/cobrinha-regras.js as regras da Cobrinha da Turma (a arena de cada turma, o corpo que segue a cabeça,
                          acelerar, bater no corpo e os robôs), usadas pelo servidor da sala e pelo modo navegador;
                          apps/cobrinha.js: a janela do jogo (o mesmo visual do Agar)
+app/js/praca-funcoes.js  as 39 funções numeradas da Praça (F01...F39) e a trava que liga e desliga cada uma
 app/js/sincronia-regras.js as regras da sincronização do progresso (juntar dois progressos, código do aluno, cartão);
                          src/sincronia.js: o agente do PC do instrutor; apps/sincronia.js: a janela;
                          scripts/servidor-sincronia.js: o servidor de referência

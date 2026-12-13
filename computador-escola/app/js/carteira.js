@@ -339,7 +339,9 @@ window.CE = window.CE || {};
     id: 'carteira', nome: 'Minhas moedas', icone: '💰', semIcone: true, largura: 540, altura: 620,
     abrir(corpo) {
       corpo.classList.add('cart-corpo');
-      let aba = CE.carteira.aba || 'carteira';
+      // O banco das moedas é a função F22 da Praça (praca-funcoes.js): desligada, a aba some.
+      const bancoLigado = !CE.pracaFuncoes || CE.pracaFuncoes.ligada('F22');
+      let aba = CE.carteira.aba === 'banco' && !bancoLigado ? 'carteira' : (CE.carteira.aba || 'carteira');
       CE.carteira.aba = null;
       async function desenhar() {
         if (ehAluno() && aba === 'banco') return desenharBanco();
@@ -364,7 +366,7 @@ window.CE = window.CE || {};
       }
       const abas = () => CE.el('div', { class: 'cart-abas', role: 'tablist' },
         CE.el('button', { type: 'button', role: 'tab', 'data-aba': 'carteira', 'aria-selected': String(aba === 'carteira'), onclick: () => { aba = 'carteira'; desenhar(); } }, '💰 Carteira'),
-        CE.el('button', { type: 'button', role: 'tab', 'data-aba': 'banco', 'aria-selected': String(aba === 'banco'), onclick: () => { aba = 'banco'; desenhar(); } }, '🏦 Banco'));
+        !bancoLigado ? null : CE.el('button', { type: 'button', role: 'tab', 'data-aba': 'banco', 'aria-selected': String(aba === 'banco'), onclick: () => { aba = 'banco'; desenhar(); } }, '🏦 Banco'));
       let aviso = '';
       async function operar(f) {
         try { await f(); aviso = ''; } catch (e) { aviso = e.message; }
