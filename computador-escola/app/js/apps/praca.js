@@ -40,6 +40,7 @@ window.CE = window.CE || {};
     lanchonete: { texto: 'O Restaurante do Digão! Aqui você comanda uma rede de lanchonetes inteira: o pasto e a plantação, o abatedouro, as lojas e a sede da marca. Cada decisão tem consequência: o lucro, as pessoas e a natureza.' },
     arena: { texto: 'A arena das bolinhas! Aqui é o Agar da Turma: cada um é uma bolinha que segue o mouse, come as bolinhas do chão para crescer e foge de quem é maior.' },
     cobrinha: { texto: 'A arena das cobrinhas! Aqui é a Cobrinha da Turma: cada um é uma cobrinha que segue o mouse, come as bolinhas para ficar comprida e quem bate a cabeça no corpo de outra perde.' },
+    escape: { texto: 'O Laboratório do Prof. Lúmen virou um escape room! Uma queda de energia trancou as portas: explore 4 salas, junte pistas, resolva os enigmas e religue tudo antes que o relógio zere. Jogo de mistério leve, para uma pessoa só.' },
     lote: { texto: 'Terreno da turma. Todos votam no que construir aqui; as moedas vêm das aulas concluídas.' },
     banco: { texto: 'O banco de treino: Pix, boleto, cartão e empréstimo, sem dinheiro de verdade.', botao: 'Entrar no Banco Escola', abrir: navegar('https://bancoescola.com.br') },
     correios: { texto: 'Mande uma carta para um colega: ela chega no E-mail dele.', botao: 'Escrever uma carta (E-mail)', abrir: () => CE.janelas.abrir('email') },
@@ -863,7 +864,7 @@ window.CE = window.CE || {};
       const visual = {};   // elementos do mapa do evento (marcas de onde pegar e levar, água, sacos, caminhões)
       const focosEl = {};  // incêndio: um elemento por foco de fogo
       const quedasEl = {}; // chuva forte: as árvores caídas (tronco, toco, placa e fio)
-      const CENTRO_ZONA = { fonte: [18, 12.2], lixeira: [22.5, 14.4], areia: [18.5, 26.5], barreira: [20.5, 21.5], feira: [5.5, 23.2], estacao: [23.5, 24.6], obra: [32.9, 4.4], caminhao: [15, 18.3] };
+      const CENTRO_ZONA = { fonte: [18, 12.2], lixeira: [22.5, 14.4], areia: [18.5, 26.5], barreira: [20.5, 21.5], feira: [5.5, 23.2], estacao: [21.5, 24.6], obra: [32.9, 4.4], caminhao: [15, 18.3] };
       const emNome = (nome) => nome.replace(/^o /, 'no ').replace(/^a /, 'na ').replace(/^os /, 'nos ').replace(/^as /, 'nas ');
       const agoraEmerg = () => (emerg ? emerg.agora + (performance.now() - relogioEmerg) : 0);
       const fontesDoEvento = () => (emerg.tipo === 'rio' ? emerg.fontes || ['obra'] : [defEmerg().levar.pegar]);
@@ -1948,6 +1949,12 @@ window.CE = window.CE || {};
           return abrirDialogo({ tipo: 'lugar', rosto: '🐍', titulo: 'Cobrinha da Turma', subtitulo: 'A arena das cobrinhas', fala: info.texto,
             nota: souInstrutor ? 'Lá dentro você abre ou fecha a arena para os alunos, liga os robôs e pode assistir à arena inteira de uma turma.' : 'Mova o mouse para guiar a sua cobrinha. Segure o Espaço para acelerar.',
             opcoes: [{ rotulo: '🐍 Entrar na arena', principal: true, id: 'entrar-cobrinha', acao: () => { CE.janelas.abrir('cobrinha'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
+        }
+        if (L.id === 'escape') {
+          // O escape room do Prof. Lúmen: jogo de uma pessoa só, roda dentro da janela (sem rede).
+          return abrirDialogo({ tipo: 'lugar', rosto: '🔐', titulo: 'Escape Room do Prof. Lúmen', subtitulo: 'Um mistério para resolver a tempo', fala: info.texto,
+            nota: 'Gire a sala com as setas ← →, clique nos objetos e use o Caderno de pistas. Cada dica custa 30 segundos.',
+            opcoes: [{ rotulo: '🔐 Entrar no laboratório', principal: true, id: 'entrar-escape', acao: () => { CE.janelas.abrir('escape'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
         }
         if (L.id === 'fonte') {
           return abrirDialogo({ tipo: 'lugar', rosto: '⛲', titulo: 'Fonte', subtitulo: 'No meio da praça', fala: info.texto,

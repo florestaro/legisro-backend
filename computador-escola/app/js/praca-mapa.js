@@ -38,7 +38,7 @@
     { id: 'posto', nome: 'Posto de Saúde', emoji: '🏥', r: [28, 14, 7, 4], portas: [31], telhado: '#3A9874', parede: '#FAFAF6', cruz: true, morador: 'cida' },
     { id: 'feira', nome: 'Feira', emoji: '🧺', area: true, r: [0, 22, 11, 3], morador: 'raimundo' },
     { id: 'horta', nome: 'Horta comunitária', emoji: '🥬', area: true, r: [12, 22, 5, 3], entradas: [[13, 21], [14, 21], [15, 21]] },
-    { id: 'estacao', nome: 'Estação Madeira-Mamoré', emoji: '🚂', r: [19, 22, 9, 2], portas: [23], telhado: '#A13A2C', parede: '#E7C26A' },
+    { id: 'estacao', nome: 'Estação Madeira-Mamoré', emoji: '🚂', r: [19, 22, 6, 2], portas: [21], telhado: '#A13A2C', parede: '#E7C26A' },
     // A lanchonete: clicando nela, o jogo "Restaurante do Digão" (app/js/apps/restaurante.js).
     { id: 'lanchonete', nome: 'Restaurante do Digão', emoji: '🍔', r: [33, 22, 3, 2], portas: [34], telhado: '#C62828', parede: '#FFF3D6', faixa: '#F2B705', placa: '🍔' },
     // A arena das bolinhas: clicando nela, o jogo "Agar da Turma" (app/js/apps/agar.js). O nome no mapa é curto e o
@@ -48,6 +48,9 @@
     // A arena das cobrinhas: clicando nela, o jogo "Cobrinha da Turma" (app/js/apps/cobrinha.js), no último terreno
     // livre (entre a horta e a estação; saiu a árvore [17, 23]). O rótulo também é curto, como o do Agar.
     { id: 'cobrinha', nome: 'Cobrinha', emoji: '🐍', r: [17, 22, 2, 2], portas: [17], telhado: '#2E7D32', parede: '#F4F1DE', faixa: '#F9A825', placa: '🐍', placaFundo: '#1B5E20' },
+    // O escape room do Prof. Lúmen: clicando nele, abre o jogo "O Laboratório do Prof. Lúmen" (app/js/apps/escape.js).
+    // Ocupa o lado direito do terreno da estação (que ficou menor); o jogo é de uma pessoa só, sem rede.
+    { id: 'escape', nome: 'Escape Room', emoji: '🔐', r: [25, 22, 3, 2], portas: [26], telhado: '#5B3A8C', parede: '#EDE3F7', faixa: '#F2B705', placa: '🔐', placaFundo: '#2B1B4F' },
     { id: 'rio', nome: 'Cais do Rio Madeira', emoji: '⛵', area: true, r: [29, 26, 7, 4], morador: 'bene', entradas: [[31, 26], [32, 26], [31, 27], [32, 27], [31, 28]] },
   ];
   // Coisas da praça.
@@ -111,7 +114,7 @@
 
   // A altura de cada prédio (em quadrinhos) na Praça em 3D (isométrica) e na abertura (a maquete): a Escola e a
   // Prefeitura são as mais altas, as casas baixas. "bico" é o telhado de duas águas (casas e estação).
-  const ALTURAS = { escola: 3, prefeitura: 3, banco: 2.3, empregos: 2.1, correios: 2, posto: 2, estacao: 1.5, lanchonete: 1.4, arena: 1.3, cobrinha: 1.3 };
+  const ALTURAS = { escola: 3, prefeitura: 3, banco: 2.3, empregos: 2.1, correios: 2, posto: 2, estacao: 1.5, lanchonete: 1.4, arena: 1.3, cobrinha: 1.3, escape: 1.5 };
   const alturaDe = (L) => (L.casa ? 1.25 : ALTURAS[L.id] || 2);
   const bicoDe = (L) => (L.casa || L.id === 'estacao' ? 0.45 : 0);
 

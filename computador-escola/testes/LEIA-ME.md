@@ -288,3 +288,20 @@ qualquer emoji assim. Rode sempre que mudar ou criar aulas, sites e programas.
 | PowerShell (Windows) | `$env:PORTA=47130; npm run teste:sala` | `$env:PORTA_TESTE=47200; npm run teste:servidor` |
 | Prompt de Comando (Windows) | `set PORTA=47130&& npm run teste:sala` | `set PORTA_TESTE=47200&& npm run teste:servidor` |
 | Linux / macOS | `PORTA=47130 npm run teste:sala` | `PORTA_TESTE=47200 npm run teste:servidor` |
+
+## Teste do Escape Room do Prof. Lúmen (jogo de uma pessoa só)
+
+```
+npm run teste:escape
+```
+
+Instrutora + a Ana: o prédio do Escape Room (🔐) aparece na Praça (a Estação ficou menor, ao lado), a Ana clica nele e abre
+o jogo; no modo Detetive a dica custa 30 s; o teste joga do início ao fim pela tela (cadeado 5816, verde/roxo/laranja,
+cartão, senha PIXEL, relógio 3:45, cristal e porta da cúpula) e confere a vitória e o resultado na janela. Porta 47128
+(ou `PORTA=47199 npm run teste:escape`).
+
+## As regras do Escape Room (rápido, sem tela)
+
+```
+npm run teste:escape-regras
+```

@@ -20,6 +20,8 @@
     "teste:agar-regras": "node testes/agar-regras.js",
     "teste:cobrinha": "node testes/sala-cobrinha.js",
     "teste:cobrinha-regras": "node testes/cobrinha-regras.js",
+    "teste:escape": "node testes/sala-escape.js",
+    "teste:escape-regras": "node testes/escape-regras.js",
     "teste:restaurante": "node testes/restaurante.js",
     "teste:emojis": "node testes/emojis-windows10.js"
   },
