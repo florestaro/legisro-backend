@@ -186,8 +186,8 @@ Arquivos da Praça (`app/js/`): `apps/praca.js` (a janela e toda a tela), `praca
 ## 6b. Banco dos Jogos (prédio novo, sempre ligado)
 
 Não é uma função F: fica ao lado do coreto (`bancojogos`, 🏆). No fim de cada rodada do Agar/Cobrinha e de cada ano do
-Restaurante do Digão, o desempenho dá XP (nível por jogo: Novato, Aprendiz, Craque, Mestre, Lenda) e moedas guardadas no banco
-(com bônus do nível, até 30 por jogo por dia); o aluno saca para a carteira. Regras e números no README ("Banco dos Jogos").
+Restaurante do Digão, o desempenho dá XP (nível por jogo: Novato, Aprendiz, Craque, Mestre, Lenda) e **reais** guardados no banco
+(R$ 0,50 a R$ 20 por sessão, bônus e prêmio por nível, R$ 200 por Mestre nos três jogos; até R$ 30 por jogo por dia); o aluno retira com comprovante. Regras e números no README ("Banco dos Jogos").
 
 ## 7. Desafios conhecidos (a resolver na reintrodução)
 

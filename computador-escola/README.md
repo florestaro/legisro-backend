@@ -584,18 +584,28 @@ uma vitória), paga na carteira dele e avisa. Cada prêmio tem a sua chave, ent�
   o ranking do Digão e, para o aluno, quanto ele já ganhou hoje em cada jogo. O instrutor escolhe a turma e premia o
   pódio do Digão. O placar fica guardado no computador do instrutor (`placar-jogos`, os últimos 14 dias).
 
-### 🏆 Banco dos Jogos: a recompensa pela proficiência (prédio da Praça)
-Além do pódio, **todo aluno que joga recebe pelo desempenho** no fim de cada sessão: cada rodada do Agar/Cobrinha
-(5 minutos) e cada ano fechado no Restaurante do Digão cai numa **faixa** (Participou, Bom, Ótimo, Excelente, Fera) que dá
-**XP** e **moedas**. O XP sobe o **nível do aluno em cada jogo** (🌱 Novato → 🌿 Aprendiz 40 XP → ⭐ Craque 120 → 🏅 Mestre 300
-→ 👑 Lenda 600) e cada nível dá um **bônus** (+1, +2, +3, +5 moedas por sessão). As moedas ficam **guardadas no Banco dos
-Jogos** (🏆, na praça, ao lado do coreto), onde o aluno vê o nível e a barrinha de cada jogo, o extrato e **saca** para a
-carteira (💰) quando quiser. Faixas: Agar/Cobrinha pelo quanto a bolinha/cobrinha cresceu (2×, 4×, 8×, 15× o tamanho
-inicial = 2, 4, 7, 10 moedas); Digão pelo lucro do ano (R$ 1, 10.000, 30.000, 80.000 = 2, 4, 7, 10 moedas; ano no
-prejuízo só dá 1 XP). Limite de **30 moedas de proficiência por jogo por dia**; cada sessão paga uma vez só (chave) e o saque
-vira um prêmio com chave única, então nunca paga duas vezes. Os prêmios do pódio continuam como antes. A instrutora abre o
-mesmo prédio e vê o nível de cada aluno por jogo, por turma. O prédio é sempre ligado (não é uma das funções F01–F39).
-Regras em `app/js/placar-regras.js` (`proficienciaRodada`, `banco`, `bancoSacar`), janela em `app/js/apps/bancojogos.js`.
+### 🏆 Banco dos Jogos: a recompensa pela proficiência, em reais (prédio da Praça)
+Além do pódio, **todo aluno que joga recebe pelo desempenho** no fim de cada sessão, **em reais** (guardados em centavos,
+com as cédulas e moedas que a gente conhece: R$ 0,50, 1, 2, 5, 10, 20, 50, 100 e 200), para trabalhar **esforço, mérito e
+lucro**. Cada rodada do Agar/Cobrinha (5 minutos) e cada ano fechado no Restaurante do Digão cai numa **faixa**:
+
+| Faixa | Agar/Cobrinha (cresceu) | Digão (lucro do ano) | Reais | XP |
+|---|---|---|---|---|
+| Participou / fechou o ano | menos de 2× | qualquer | R$ 0,50 (o esforço vale) | 1 |
+| Bom | 2× | R$ 1 | R$ 2 | 3 |
+| Ótimo | 4× | R$ 10.000 | R$ 5 | 6 |
+| Excelente | 8× | R$ 30.000 | R$ 10 | 10 |
+| Fera | 15× | R$ 80.000 | R$ 20 | 15 |
+
+O XP sobe o **nível do aluno em cada jogo**: 🌱 Novato → 🌿 Aprendiz (40 XP) → ⭐ Craque (120) → 🏅 Mestre (300) → 👑 Lenda (600).
+Cada nível dá um **bônus por sessão** (R$ 0,50, 1, 2 e 5) e um **prêmio único** ao ser alcançado (R$ 10, 20, 50 e 100); e quem
+chega a Mestre nos três jogos ganha **R$ 200** (uma vez). As sessões rendem no máximo **R$ 30 por jogo por dia** (os prêmios
+de nível ficam fora do limite) e cada sessão paga uma só vez (chave). O dinheiro fica no **Banco dos Jogos** (🏆, ao lado do
+coreto): o aluno vê o saldo em cédulas e moedas, o nível e a barrinha de cada jogo, o extrato, e **retira** (comprovante
+BJ-0001, BJ-0002...). É dinheiro **em reais da conta do jogo**: a Praça só registra e mostra; entregar um valor de verdade é
+combinado fora do programa. A instrutora vê, por turma, o nível, o saldo e quanto cada um já retirou. Os prêmios do pódio
+continuam em moedas da carteira, como antes. O prédio é sempre ligado (não é uma das funções F01–F39).
+Regras em `app/js/placar-regras.js` (`proficienciaRodada`, `banco`, `bancoSacar`, `cedulas`), janela em `app/js/apps/bancojogos.js`.
 
 ### 🔄 Sincronizar progresso: PC da igreja ↔ link público (pronto, desligado)
 Cada aluno ganha um **código** (`CE-7K4M-93X`), igual nos dois lugares, e o progresso dos dois lados é juntado sem
@@ -717,7 +727,7 @@ npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: co
 npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
 npm run teste:praca-funcoes   # a trava das 39 funções da Praça (sem tela): catálogo, tudo desligado recusado, ligar uma só liberta só ela
 npm run teste:sincronia       # a sincronização do progresso, sem tela: mesclagem, moedas sem duplicar, cartão, servidor de referência e sem internet
-npm run teste:banco-jogos     # o Banco dos Jogos, sem tela (1 segundo): faixas, XP, nível, bônus, limite diário, Digão, extrato e saque
+npm run teste:banco-jogos     # o Banco dos Jogos, sem tela (1 segundo): faixas em reais, XP, nível, bônus, prêmios, limite diário, Digão, cédulas, extrato e retirada
 npm run teste:banco-jogos-tela # o prédio do Banco dos Jogos na Praça e a janela da instrutora, no programa de verdade
 npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem rede (1 segundo): pódio das rodadas, limite do dia, anos com lucro do Digão, pódio do dia e prêmios pendentes
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando

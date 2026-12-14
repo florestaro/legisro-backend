@@ -29,7 +29,6 @@ window.CE = window.CE || {};
     { tipo: 'golpe', icone: '🛡️', texto: 'Não cair num golpe do banco (SMS, falso gerente ou boleto falso)', valor: 5 },
     { tipo: 'jogo-agar', icone: '🟢', texto: 'Ficar no pódio de uma rodada do Agar da Turma (🥇 15, 🥈 10, 🥉 5; até 45 por dia)', valor: 15 },
     { tipo: 'jogo-cobrinha', icone: '🐍', texto: 'Ficar no pódio de uma rodada da Cobrinha da Turma (🥇 15, 🥈 10, 🥉 5; até 45 por dia)', valor: 15 },
-    { tipo: 'jogo-banco', icone: '🏆', texto: 'Banco dos Jogos: no fim de cada rodada ou ano de jogo, quanto melhor o seu nível, mais moedas ficam guardadas lá; saque na Praça (Banco dos Jogos) para trazer para a carteira', valor: 0 },
     { tipo: 'jogo-digao', icone: '🍔', texto: 'Restaurante do Digão: fechar um ano com lucro (+5, até 3 por dia); o pódio do dia (maior saldo) ganha 🥇 20, 🥈 10, 🥉 5', valor: 5 },
   ];
   const VALOR = Object.fromEntries(PREMIOS.map((p) => [p.tipo, p.valor]));

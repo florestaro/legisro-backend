@@ -5,7 +5,7 @@
 window.CE = window.CE || {};
 
 (function () {
-  const ICONE = { agar: '🟢', cobrinha: '🐍', digao: '🍔', banco: '🏆' };
+  const ICONE = { agar: '🟢', cobrinha: '🐍', digao: '🍔' };
   let timer = null, buscando = null;
   const ehAluno = () => !!(CE.sessao && CE.sessao.usuario && CE.sessao.usuario.papel !== 'instrutor');
 
@@ -31,14 +31,14 @@ window.CE = window.CE || {};
     try { return await buscando; } finally { buscando = null; }
   }
 
-  // Avisa quando o Banco dos Jogos guardou moedas novas (ao fim de uma rodada ou de um ano do Digão).
+  // Avisa quando o Banco dos Jogos guardou dinheiro novo (em reais) (ao fim de uma rodada ou de um ano do Digão).
   let totalVisto = null;
   async function avisarBanco() {
     if (!ehAluno()) return;
     try {
       const b = await CE.api.chamar('placar:banco');
       if (!b || typeof b.total !== 'number') return;
-      if (totalVisto != null && b.total > totalVisto) CE.avisar(`🏆 Banco dos Jogos: +${b.total - totalVisto} moedas guardadas pelo seu desempenho! Saque na Praça.`);
+      if (totalVisto != null && b.total > totalVisto) CE.avisar(`🏆 Banco dos Jogos: +R$ ${((b.total - totalVisto) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} guardados pelo seu desempenho!`);
       totalVisto = b.total;
     } catch (erro) { /* sem conexão agora */ }
   }
