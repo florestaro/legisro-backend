@@ -907,7 +907,7 @@ app/js/agar-regras.js    as regras do Agar da Turma (a arena de cada turma, os r
                          vírus), usadas pelo servidor da sala e pelo modo navegador; apps/agar.js: a janela do jogo
                          (desenho num canvas, suavizado entre uma resposta e outra)
 app/js/escape-regras.js  as regras do Escape Room do Prof. Lúmen (gabarito, estrelas); apps/escape.js: a janela; app/escape-room/: o jogo
-app/escape-room/fase2.html    a Fase 2 do Escape Room: A Torre do Prof. Lúmen (8 quartos mais difíceis: cadeado, receita, cofre com luz UV, binário, cifra de César, conta de planilha, golpes de e-mail e sinos); mesmo pagamento pelo tempo que sobra; a janela do Escape Room tem os botões Fase 1 e Fase 2
+app/escape-room/fase2.html    a Fase 2 do Escape Room: A Torre do Prof. Lúmen (8 quartos mais difíceis: cadeado, receita, cofre com luz UV, binário, cifra de César, conta de planilha, golpes de e-mail e sinos); mesmo pagamento pelo tempo que sobra; INATIVA por enquanto (para ligar: ativa: true em app/js/apps/escape.js)
 app/js/cobrinha-regras.js as regras da Cobrinha da Turma (a arena de cada turma, o corpo que segue a cabeça,
                          acelerar, bater no corpo e os robôs), usadas pelo servidor da sala e pelo modo navegador;
                          apps/cobrinha.js: a janela do jogo (o mesmo visual do Agar)
