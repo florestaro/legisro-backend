@@ -2961,8 +2961,3 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .rh-app .rh-passos i.on { background: #E0A800; } .rh-app .rh-passos i.feito { background: #2EAD5B; }
 .rh-app .rh-lembrete { background: #FFF6D8; border-left: 4px solid #E0A800; padding: 6px 10px; border-radius: 6px; margin: 6px 0; }
 .rh-app .rh-preparo { text-align: center; background: #EAF1FB; border-radius: 10px; padding: 8px; margin: 8px 0; }
-
-/* ===== Escape Room: O Laboratório do Prof. Lúmen (quadro do jogo) ===== */
-.es-app { display: flex; flex-direction: column; padding: 0 !important; background: #0c0a14; }
-.es-app .es-quadro { flex: 1; width: 100%; min-height: 0; border: 0; background: #0c0a14; }
-.es-app .es-barra { padding: 6px 12px; background: #1d1730; color: #f3ecdf; font-size: 14px; }

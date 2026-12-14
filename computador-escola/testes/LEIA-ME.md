@@ -334,5 +334,3 @@ qualquer emoji assim. Rode sempre que mudar ou criar aulas, sites e programas.
 
 - `banco-jogos.js` (sem tela): faixas em reais, XP, níveis, bônus e prêmios, limite diário, Digão, cédulas e moedas, extrato e retirada do Banco dos Jogos. `banco-jogos-tela.js` (Electron): o prédio na Praça, a janela e o painel da instrutora; o lado do aluno (retirar) está no `sala-agar.js`.
 - `rh-regras.js` (sem tela) e `sala-rh.js` (instrutora + 2 alunos, provas 7x mais rápidas com `CE_RH_ESCALA=0.15`): a seleção do RH, da sala de espera à contratação.
-
-- `escape-regras.js` (sem tela): o pagamento do Escape Room (tempo que sobra vira reais, partida paga uma vez, limite de R$ 20 por dia no banco).

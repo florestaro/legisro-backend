@@ -196,17 +196,6 @@ Escola, digitação, conferência, contas, atendimento) e todos contratados e pa
 ("RH: a seleção da turma"). A F20 deixou de ser dona do prédio: ela segue desligada e guarda só as vagas antigas (entrevista e
 prova por vaga), que reaparecem no diálogo do RH quando a F20 for religada.
 
-## 6d. Escape Room (sempre ligado)
-
-O prédio `escape` (🔐, ao lado da Estação Madeira-Mamoré, que encolheu de 9 para 7 quadrinhos de largura) abre
-**O Laboratório do Prof. Lúmen**, um escape room 2,5D de 4 salas e 5 missões. O jogo é o HTML gerado, **sem nenhuma alteração**
-(`app/jogos/escape-lumen/index.html`, SHA-256 `a3f35c28…113eca`); a janela (`app/js/apps/escape.js`) só o coloca num quadro e
-observa `window.LumenEscape.estado`. Dificuldades: Explorador 25 min (mostra o próximo passo), Detetive 18 min, Relâmpago 12 min.
-
-**Pagamento em reais no Banco dos Jogos** (`app/js/escape-regras.js`): ao escapar, o tempo que sobrou vira dinheiro:
-R$ 10,00 × (tempo que sobrou ÷ tempo total), no mínimo R$ 1,00. Cada fuga é paga uma só vez e o limite é **R$ 20 por dia**.
-Quem não escapa não ganha. Sem nível/XP. Testes: `npm run teste:escape-regras`.
-
 ## 7. Desafios conhecidos (a resolver na reintrodução)
 
 - Os eventos e tarefas atuais foram considerados **fáceis demais para 12 ou mais alunos**: ver `docs/plano-praca-trabalho-e-eventos.json` (contratação em 7 etapas, 7 empresas com ordens de serviço, 5 eventos desafiadores: ataque hacker, cheia do Madeira, queimada, apagão, investigação).
