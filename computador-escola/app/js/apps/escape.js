@@ -12,10 +12,20 @@ window.CE = window.CE || {};
       corpo.style.cssText = 'display:flex;flex-direction:column;padding:0;background:#0c0a14;';
       const resultado = CE.el('div', { class: 'es-resultado', 'data-escape': 'resultado', role: 'status', style: 'padding:6px 12px;background:#2b1b4f;color:#f3ecdf;font-size:14px;', hidden: true });
       const quadro = CE.el('iframe', {
-        class: 'es-quadro', 'data-escape': 'quadro', title: 'O Laboratório do Prof. Lúmen (escape room)', src: 'escape-room/index.html',
+        class: 'es-quadro', 'data-escape': 'quadro', title: 'Escape Room do Prof. Lúmen', src: 'escape-room/index.html',
         style: 'flex:1;width:100%;border:0;background:#0c0a14;',
       });
-      corpo.append(resultado, quadro);
+      // As fases: a 1 é o Laboratório (4 salas); a 2 é a Torre (8 quartos, mais difícil).
+      const FASES = [{ n: 1, rotulo: '🧪 Fase 1 · Laboratório (4 salas)', src: 'escape-room/index.html', titulo: 'O Laboratório do Prof. Lúmen' },
+        { n: 2, rotulo: '🗼 Fase 2 · A Torre (8 quartos, mais difícil)', src: 'escape-room/fase2.html', titulo: 'A Torre do Prof. Lúmen' }];
+      const botoes = FASES.map((fa) => CE.el('button', { class: 'botao secundario pequeno', type: 'button', 'data-escape-fase': String(fa.n), onclick: () => trocar(fa) }, fa.rotulo));
+      const barra = CE.el('div', { class: 'es-fases', style: 'display:flex;gap:8px;padding:6px 12px;background:#1d1730;', }, ...botoes);
+      function trocar(fa) {
+        quadro.src = fa.src; quadro.title = fa.titulo; resultado.hidden = true;
+        botoes.forEach((b) => b.classList.toggle('principal', b.dataset.escapeFase === String(fa.n)));
+      }
+      botoes[0].classList.add('principal');
+      corpo.append(barra, resultado, quadro);
       const ouvir = (e) => {
         if (e.source !== quadro.contentWindow) return;
         const r = CE.escapeRegras.resumo(e.data);
@@ -25,7 +35,7 @@ window.CE = window.CE || {};
         CE.emitir('escape:fim', { venceu: r.venceu, estrelas: r.estrelas });
         // O tempo que sobrou vira reais no Banco dos Jogos (o servidor confere e paga uma vez só por partida).
         if (r.venceu && CE.api && CE.api.chamar) {
-          CE.api.chamar('escape:venceu', { id: e.data.id, restante: e.data.restante, total: e.data.total })
+          CE.api.chamar('escape:venceu', { id: e.data.id, restante: e.data.restante, total: e.data.total, fase: e.data.fase })
             .then((p) => { if (p && p.texto) { resultado.textContent += ` · ${p.texto}`; } })
             .catch(() => {});
         }

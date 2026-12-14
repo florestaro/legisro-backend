@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Torre do Prof. Lúmen — Escape Room, Fase 2</title>
+<meta name="claude:search" content="Jogo de escape room de mistério leve em 2,5D. Você gira por quatro salas (biblioteca, laboratório, informática e observatório), junta itens e pistas e resolve enigmas antes de o tempo acabar. Visual de ilustração colorida em cartoon, com modo guiado para crianças. Também chamado de jogo de fuga ou point-and-click.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#0c0a14;overflow:hidden;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#f3ecdf;user-select:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #game{position:relative;width:1280px;height:720px;transform-origin:center center;overflow:hidden;overflow:clip;background:#0c0a14;border-radius:14px}
+
+  /* ---------- cena 2,5D ---------- */
+  #scene{position:absolute;inset:0;perspective:900px;perspective-origin:50% 50%;transition:opacity .35s}
+  #box{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+  .face{position:absolute;backface-visibility:hidden}
+  .front{width:1000px;height:560px;left:-500px;top:-280px;transform:translateZ(-200px)}
+  .side{width:350px;height:560px;left:-175px;top:-280px}
+  .sl{transform:translateX(-500px) translateZ(-25px) rotateY(90deg)}
+  .sr{transform:translateX(500px) translateZ(-25px) rotateY(-90deg)}
+  .flat{width:1000px;height:350px;left:-500px;top:-175px}
+  .floor{transform:translateY(280px) translateZ(-25px) rotateX(90deg)}
+  .ceil{transform:translateY(-280px) translateZ(-25px) rotateX(-90deg)}
+  .side::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15))}
+  .sr::after{background:linear-gradient(270deg,rgba(0,0,0,.55),rgba(0,0,0,.15))}
+  .floor::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
+  .ceil::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(255,240,200,.35),rgba(0,0,0,.6) 70%)}
+
+  /* paletas das salas */
+  .r-bib .wall{background:repeating-linear-gradient(90deg,#7b5642 0 38px,#734f3c 38px 76px)}
+  .r-bib .floor{background:repeating-linear-gradient(90deg,#5d3d2b 0 62px,#54371f 62px 66px)}
+  .r-bib .ceil{background:#4a3327}
+  .r-lab .wall{background:linear-gradient(#cfe7e1 0 64%,#2f7a71 64%) ,#cfe7e1;background-size:auto}
+  .r-lab .wall.tiles{background:
+     linear-gradient(#2f7a71,#2f7a71) 0 64%/100% 36% no-repeat,
+     repeating-linear-gradient(0deg,#c3ddd6 0 1px,transparent 1px 40px),
+     repeating-linear-gradient(90deg,#c3ddd6 0 1px,transparent 1px 40px),#d9eee8}
+  .r-lab .floor{background:repeating-conic-gradient(#b9c9c6 0 25%,#9fb2ae 0 50%) 0 0/70px 70px}
+  .r-lab .ceil{background:#e7f2ef}
+  .r-inf .wall{background:
+     repeating-linear-gradient(0deg,rgba(120,180,255,.07) 0 2px,transparent 2px 28px),
+     linear-gradient(#2a4677,#1d3157)}
+  .r-inf .floor{background:repeating-linear-gradient(90deg,#1c2a45 0 98px,#2a3c60 98px 100px),#1c2a45}
+  .r-inf .ceil{background:#1a2440}
+  .r-obs .wall{background:
+     radial-gradient(1.5px 1.5px at 12% 20%,#fff 50%,transparent 51%),
+     radial-gradient(1.2px 1.2px at 30% 60%,#fff 50%,transparent 51%),
+     radial-gradient(1.8px 1.8px at 55% 15%,#fff 50%,transparent 51%),
+     radial-gradient(1.2px 1.2px at 75% 40%,#fff 50%,transparent 51%),
+     radial-gradient(1.5px 1.5px at 88% 75%,#fff 50%,transparent 51%),
+     radial-gradient(1px 1px at 45% 85%,#fff 50%,transparent 51%),
+     linear-gradient(#2b2357,#3b2f6b 70%,#4a3a7a)}
+  .r-obs .floor{background:repeating-radial-gradient(circle at 50% 0,#2a2148 0 30px,#241c3f 30px 60px)}
+  .r-obs .ceil{background:radial-gradient(circle at 50% 80%,#3d3175,#1a1433)}
+
+
+  .r-hall .wall{background:repeating-linear-gradient(90deg,#8a6a52 0 50px,#80614a 50px 100px)}
+  .r-hall .floor{background:repeating-conic-gradient(#d9cdb8 0 25%,#b8ab92 0 50%) 0 0/80px 80px}
+  .r-hall .ceil{background:#5a4638}
+  .r-coz .wall{background:repeating-linear-gradient(0deg,#f4efe3 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#f4efe3 0 1px,transparent 1px 44px),#e7d9b6}
+  .r-coz .floor{background:repeating-conic-gradient(#c8553d 0 25%,#f0e3c6 0 50%) 0 0/70px 70px}
+  .r-coz .ceil{background:#f1e8d2}
+  .r-por .wall{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 46px),linear-gradient(#3b3a43,#2b2a33)}
+  .r-por .floor{background:#26242b}
+  .r-por .ceil{background:#1d1c22}
+  .r-maq .wall{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 3px,transparent 3px 40px),linear-gradient(#59606a,#3b4048)}
+  .r-maq .floor{background:repeating-linear-gradient(90deg,#2d3238 0 58px,#41474f 58px 60px)}
+  .r-maq .ceil{background:#30353c}
+  .r-bib2 .wall{background:repeating-linear-gradient(90deg,#5f4636 0 38px,#573f30 38px 76px)}
+  .r-bib2 .floor{background:#3f2c20}
+  .r-bib2 .ceil{background:#3a2a20}
+  .r-est .wall{background:linear-gradient(rgba(190,235,200,.35),rgba(120,200,150,.45)),repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 70px),#bfe6c9}
+  .r-est .floor{background:repeating-conic-gradient(#9c7a54 0 25%,#8a6a46 0 50%) 0 0/70px 70px}
+  .r-est .ceil{background:#d6f0dc}
+  .r-cen .wall{background:repeating-linear-gradient(0deg,rgba(120,180,255,.07) 0 2px,transparent 2px 28px),linear-gradient(#2a4677,#1d3157)}
+  .r-cen .floor{background:repeating-linear-gradient(90deg,#1c2a45 0 98px,#2a3c60 98px 100px)}
+  .r-cen .ceil{background:#1a2440}
+  .r-tor .wall{background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 50px),linear-gradient(#4a4060,#2e2745)}
+  .r-tor .floor{background:#251f38}
+  .r-tor .ceil{background:radial-gradient(circle at 50% 80%,#3d3175,#1a1433)}
+  .vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 52%,rgba(5,3,12,.75) 100%)}
+  .hot{position:absolute;cursor:pointer;transition:filter .15s, transform .15s}
+  .hot svg{width:100%;height:100%;display:block;overflow:visible}
+  .hot:hover{filter:drop-shadow(0 0 10px rgba(255,230,140,.85)) brightness(1.08)}
+  .deco{position:absolute;pointer-events:none}
+  .deco svg{width:100%;height:100%;display:block}
+  .tag{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font-size:14px;background:rgba(15,10,25,.8);padding:3px 10px;border-radius:20px;opacity:0;transition:opacity .15s;pointer-events:none}
+  .hot:hover .tag{opacity:1}
+
+  /* ---------- HUD ---------- */
+  .hud{position:absolute;z-index:20}
+  #topbar{top:12px;left:16px;right:16px;display:flex;align-items:center;gap:12px}
+  .pill{background:rgba(18,13,30,.82);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 14px;backdrop-filter:blur(4px)}
+  #timer{font-size:28px;font-weight:bold;letter-spacing:2px;min-width:118px;text-align:center;font-variant-numeric:tabular-nums}
+  #timer.low{color:#ff8a7a;animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.07)}}
+  #roomname{font-size:18px;white-space:nowrap;flex:none}
+  #roomname small{display:block;font-size:12px;opacity:.65;letter-spacing:1px;text-transform:uppercase}
+  #mission{flex:1;min-width:0;font-size:15px;line-height:1.3}
+  #mission b{color:#ffd77a}
+  .btn{background:#ffcf5c;color:#2a1c05;border:none;border-radius:12px;padding:9px 14px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #b8862a;transition:transform .08s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8862a}
+  .btn.ghost{background:rgba(255,255,255,.1);color:#f3ecdf;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .btn.teal{background:#5fd4bf;box-shadow:0 3px 0 #2c8f7d;color:#06261f}
+  .btn:disabled{opacity:.45;cursor:default}
+  #passo{top:78px;left:16px;max-width:820px;font-size:17px;color:#d6ffe6;border-color:rgba(125,255,176,.45);box-shadow:0 0 18px rgba(125,255,176,.15)}
+  .hot.pista{animation:brilho 1.3s infinite}
+  @keyframes brilho{50%{filter:drop-shadow(0 0 16px #7dffb0) drop-shadow(0 0 5px #fff) brightness(1.15)}}
+  .arrow.pista{animation:seta 1.1s infinite}
+  @keyframes seta{50%{background:rgba(125,255,176,.9);color:#06261f}}
+  .mroom.pista{animation:mapa 1.1s infinite}
+  @keyframes mapa{50%{border-color:#7dffb0;box-shadow:0 0 14px #7dffb0}}
+  #map{top:78px;right:16px;display:flex;gap:6px;align-items:center}
+  .mroom{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(18,13,30,.82);border:2px solid rgba(255,255,255,.15);cursor:pointer}
+  .mroom.locked{opacity:.35;cursor:default}
+  .mroom.here{border-color:#ffcf5c;box-shadow:0 0 10px rgba(255,207,92,.6)}
+  .mlink{width:10px;height:2px;background:rgba(255,255,255,.3)}
+  .arrow{top:50%;width:62px;height:96px;margin-top:-48px;border-radius:16px;border:none;cursor:pointer;background:rgba(18,13,30,.6);color:#fff;font-size:38px;transition:background .15s}
+  .arrow:hover{background:rgba(255,207,92,.85);color:#2a1c05}
+  #left{left:14px} #right{right:14px}
+  #wallname{bottom:98px;left:50%;transform:translateX(-50%);font-size:14px;opacity:.8;letter-spacing:1px}
+  #bottombar{bottom:12px;left:16px;right:16px;display:flex;gap:10px;align-items:center}
+  #inv{flex:1;display:flex;gap:8px;align-items:center;min-height:62px}
+  .slot{width:58px;height:58px;border-radius:12px;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;position:relative}
+  .slot.full{border-style:solid;border-color:rgba(255,207,92,.6);background:rgba(255,207,92,.12)}
+  .slot.new{animation:pop .6s}
+  @keyframes pop{40%{transform:scale(1.3)}}
+  #toast{bottom:96px;left:50%;transform:translateX(-50%) translateY(10px);max-width:760px;text-align:center;font-size:17px;line-height:1.35;opacity:0;transition:all .25s;pointer-events:none}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- modais ---------- */
+  #modal{position:absolute;inset:0;z-index:40;background:rgba(6,4,12,.72);display:none;align-items:center;justify-content:center}
+  #modal.open{display:flex;animation:fade .2s}
+  @keyframes fade{from{opacity:0}}
+  .card{background:linear-gradient(#2a2140,#1d1730);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:24px 28px;max-width:880px;width:88%;max-height:640px;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+  .card h2{font-size:24px;margin-bottom:12px;color:#ffd77a}
+  .card p{font-size:17px;line-height:1.5;margin-bottom:10px}
+  .close{position:absolute;top:12px;right:14px;background:none;border:none;color:#fff;font-size:28px;cursor:pointer;opacity:.7}
+  .close:hover{opacity:1}
+  .row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin:14px 0}
+  .paper{background:#f6ecd2;color:#3a2a17;border-radius:6px;padding:20px 24px;font-family:"Segoe Print","Comic Sans MS",cursive;font-size:17px;line-height:1.6;box-shadow:inset 0 0 30px rgba(140,100,40,.25)}
+  .wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .wheel .d{width:64px;height:78px;border-radius:12px;background:#151020;border:2px solid #8f7a4a;font-size:46px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;color:#ffd77a}
+  .wheel button{width:64px}
+  .flask{width:92px;height:120px;border-radius:14px;border:3px solid rgba(255,255,255,.2);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:bold;font-size:14px;background:rgba(255,255,255,.04)}
+  .flask.sel{border-color:#ffd77a;box-shadow:0 0 16px rgba(255,215,122,.6)}
+  .flask i{display:block;width:46px;height:62px;border-radius:6px 6px 22px 22px;margin:0 auto 6px}
+  .slots3{display:flex;gap:16px}
+  .slots3 div{width:70px;height:70px;border-radius:50%;border:3px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:30px}
+  .sw{width:86px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+  .bulb{width:46px;height:46px;border-radius:50%;background:#333;border:3px solid #555;transition:all .2s}
+  .bulb.on{background:#ffe27a;border-color:#fff3b8;box-shadow:0 0 22px #ffd34d}
+  .lever{width:34px;height:60px;border-radius:10px;background:#222;position:relative;border:2px solid #666}
+  .lever::after{content:"";position:absolute;left:3px;right:3px;height:24px;border-radius:7px;background:#aaa;top:31px;transition:top .15s}
+  .lever.on::after{top:3px;background:#7dffb0}
+  .screen{background:#08131f;border:3px solid #3a5a8a;border-radius:12px;padding:18px 20px;font-family:Consolas,"Courier New",monospace;color:#7dffb0;font-size:16px;line-height:1.55;min-height:200px}
+  .screen input{background:#0f2236;border:2px solid #3a5a8a;color:#bfffd9;font-family:inherit;font-size:20px;padding:6px 10px;border-radius:8px;width:220px;text-transform:uppercase;letter-spacing:3px}
+  .journal li{margin:0 0 10px 18px;font-size:16px;line-height:1.45}
+  .muted{opacity:.7;font-size:14px}
+  #itemcard{position:absolute;inset:0;z-index:55;background:rgba(6,4,12,.8);display:none;align-items:center;justify-content:center}
+  #itemcard.open{display:flex;animation:fade .2s}
+  .icard{background:linear-gradient(#34285a,#1d1730);border:3px solid #ffcf5c;border-radius:24px;padding:26px 34px;max-width:620px;text-align:center;box-shadow:0 0 50px rgba(255,207,92,.35)}
+  .icard .ibig{font-size:92px;line-height:1;animation:pop .7s}
+  .icard .ikick{color:#ffcf5c;font-size:14px;letter-spacing:3px;margin:8px 0 2px;font-weight:bold}
+  .icard h2{font-size:32px;margin-bottom:10px}
+  .icard p{font-size:18px;line-height:1.45;margin-bottom:12px}
+  .ituse{background:rgba(125,255,176,.12);border:2px solid rgba(125,255,176,.55);border-radius:14px;padding:12px 16px;font-size:18px;line-height:1.45;margin:10px 0 14px;text-align:left;color:#dfffec}
+  .clue{margin-top:16px;background:rgba(125,255,176,.12);border:2px solid rgba(125,255,176,.6);border-radius:14px;padding:12px 18px;color:#e4ffef;animation:fade .3s}
+  .clue .ckick{font-size:13px;letter-spacing:2px;color:#7dffb0;font-weight:bold;margin-bottom:4px}
+  .clue b{font-size:19px}
+  .clue p{font-size:17px;margin:6px 0 0}
+  .clue .cdo{color:#fff3b8}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  /* ---------- telas cheias ---------- */
+  .screenfull{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;
+    background:radial-gradient(ellipse at 50% 30%,#3b2f6b,#120e22 70%)}
+  .screenfull h1{font-size:52px;color:#ffd77a;margin-bottom:6px;text-shadow:0 4px 0 rgba(0,0,0,.4)}
+  .screenfull h3{font-size:20px;opacity:.85;margin-bottom:22px;font-weight:normal}
+  .screenfull p{font-size:18px;line-height:1.55;max-width:760px;margin-bottom:14px}
+  .diffs{display:flex;gap:14px;margin:18px 0}
+  .diff{width:190px;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);cursor:pointer}
+  .diff b{display:block;font-size:20px;margin-bottom:4px}
+  .diff.sel{border-color:#ffcf5c;background:rgba(255,207,92,.14)}
+  .stars{font-size:54px;letter-spacing:8px;margin:8px 0 14px}
+  .hidden{display:none!important}
+  #fade{position:absolute;inset:0;background:#000;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="game">
+
+  <div id="scene"><div id="box"></div></div>
+  <div class="vignette"></div>
+  <div id="fade"></div>
+
+  <div id="topbar" class="hud">
+    <div class="pill" id="timer">18:00</div>
+    <div class="pill" id="roomname"></div>
+    <div class="pill" id="mission"></div>
+    <button class="btn" id="bHint">💡 Dica</button>
+    <button class="btn ghost" id="bJournal">📓 Caderno</button>
+    <button class="btn ghost" id="bPause" title="Pausar (P)">⏸</button>
+    <button class="btn ghost" id="bSound" title="Som">🔊</button>
+  </div>
+  <div id="map" class="hud"></div>
+  <div id="passo" class="hud pill hidden"></div>
+  <button id="left" class="hud arrow" title="Girar para a esquerda (←)">‹</button>
+  <button id="right" class="hud arrow" title="Girar para a direita (→)">›</button>
+  <div id="wallname" class="hud pill"></div>
+  <div id="toast" class="hud pill"></div>
+  <div id="bottombar" class="hud">
+    <div class="pill" style="font-size:13px;opacity:.8">MOCHILA</div>
+    <div id="inv"></div>
+  </div>
+
+  <div id="modal"><div class="card" id="card"></div></div>
+  <div id="itemcard"></div>
+
+  <!-- abertura -->
+  <div id="intro" class="screenfull">
+    <h1>A Torre do Prof. Lúmen</h1>
+    <h3>Fase 2 · 8 quartos · mais difícil</h3>
+    <p>O Prof. Lúmen se escondeu no alto da sua Torre e trancou oito quartos com enigmas: cadeados, receitas, código binário, cifras, contas e golpes de e-mail. Quando o relógio zerar, tudo fecha até amanhã!</p>
+    <p>Cada quarto esconde pistas para os outros. Volte às salas já abertas, anote tudo no Caderno e use o que aprendeu no curso.</p>
+    <div class="diffs" id="diffs">
+      <div class="diff sel" data-min="40" data-facil="1"><b>🧭 Explorador</b>40 minutos<br><small>mostra o próximo passo</small></div>
+      <div class="diff" data-min="30"><b>🔎 Detetive</b>30 minutos<br><small>sem ajuda automática</small></div>
+      <div class="diff" data-min="20"><b>⚡ Relâmpago</b>20 minutos<br><small>para quem já jogou</small></div>
+    </div>
+    <button class="btn" id="bStart" style="font-size:22px;padding:14px 34px">Entrar na torre</button>
+    <p class="muted" style="margin-top:16px">Gire com ← → (ou A e D) · clique nos objetos · o que brilha em verde é a próxima pista (Explorador) · P pausa</p>
+    <p class="muted" id="best"></p>
+  </div>
+
+  <div id="endscreen" class="screenfull hidden"></div>
+</div></div>
+
+<script>
+(() => {
+"use strict";
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const ROOM_ORDER = ["hall","coz","por","maq","bib2","est","cen","tor"];
+const ROOM_INFO = {
+  hall:{nome:"Hall de Entrada", icone:"🏛️", cls:"r-hall"},
+  coz:{nome:"Cozinha", icone:"🍳", cls:"r-coz"},
+  por:{nome:"Porão", icone:"🕯️", cls:"r-por"},
+  maq:{nome:"Sala de Máquinas", icone:"⚙️", cls:"r-maq"},
+  bib2:{nome:"Biblioteca Antiga", icone:"📜", cls:"r-bib2"},
+  est:{nome:"Estufa", icone:"🌿", cls:"r-est"},
+  cen:{nome:"Central de Informática", icone:"💻", cls:"r-cen"},
+  tor:{nome:"Torre do Sino", icone:"🔔", cls:"r-tor"}
+};
+const FRENTE={hall:"portaHall",coz:"portaCoz",por:"portaPor",maq:"portaMaq",bib2:"portaBib2",est:"portaEst",cen:"portaCen",tor:"saida"};
+const TRAS={coz:"voltaHall",por:"voltaCoz",maq:"voltaPor",bib2:"voltaMaq",est:"voltaBib2",cen:"voltaEst",tor:"voltaCen"};
+const ITEMS = {
+  pilhas:{ic:"🔋", nome:"Pilhas", desc:"Duas pilhas ainda carregadas.", uso:"Procure algo que precise de pilhas. Fica no Porão."},
+  chaveP:{ic:"🗝️", nome:"Chave do porão", desc:"Estava escondida dentro do bolo.", uso:"Use na porta da Cozinha que leva ao Porão."},
+  lanterna:{ic:"🔦", nome:"Lanterna UV", desc:"Sua luz mostra tinta invisível.", uso:"Use nas paredes do Porão."},
+  engrenagem:{ic:"⚙️", nome:"Engrenagem", desc:"Uma engrenagem grande de bronze.", uso:"Encaixe no painel da Sala de Máquinas."},
+  chaveE:{ic:"🔑", nome:"Chave da estufa", desc:"Chave com uma folha gravada.", uso:"Use na porta da Biblioteca Antiga que leva à Estufa."},
+  cartao:{ic:"💳", nome:"Cartão de acesso", desc:"Abre portas com leitor eletrônico.", uso:"Use no leitor ao lado da porta da Estufa."}
+};
+const COLORS = {vermelho:"#e0483f", azul:"#3d7be0", amarelo:"#f1c83a", verde:"#3fae5a"};
+let S;
+function novoEstado(min){
+  return {room:"hall", wall:0, inv:[], f:{}, tempo:min*60, total:min*60, dicas:0, caderno:[],
+          unlocked:{hall:true}, fim:false, pausado:false, rodando:false, alav:[0,0,0,0,0], disco:0};
+}
+/* ---------- SOM ---------- */
+let ac=null, somLigado=true;
+function tom(freq,dur=.12,tipo="sine",vol=.12,quando=0){
+  if(!somLigado) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const t=ac.currentTime+quando, o=ac.createOscillator(), g=ac.createGain();
+    o.type=tipo; o.frequency.value=freq; g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sfx = {
+  click:()=>tom(520,.06,"triangle",.08),
+  ok:()=>{tom(660,.12,"sine",.12);tom(880,.18,"sine",.12,.1);tom(1175,.25,"sine",.1,.22)},
+  erro:()=>{tom(180,.18,"square",.06);tom(140,.22,"square",.06,.12)},
+  item:()=>{tom(784,.1,"triangle",.1);tom(1046,.2,"triangle",.1,.09)},
+  porta:()=>{tom(220,.25,"sawtooth",.05);tom(330,.3,"triangle",.08,.15)},
+  tick:()=>tom(1200,.03,"square",.03),
+  vitoria:()=>[523,659,784,1046,784,1046,1318].forEach((f,i)=>tom(f,.25,"triangle",.1,i*.13)),
+  sino:(n)=>tom([392,494,587,740][n%4],.5,"sine",.15)
+};
+/* ---------- DESENHOS ---------- */
+const svg=(vb,body)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+function artDoor({open=false,cor="#8a5a3b",placa="",luz="#fff1c1"}={}){
+  const panel = open
+    ? `<rect x="14" y="14" width="152" height="316" fill="${luz}" opacity=".9"/>
+       <polygon points="14,14 40,30 40,316 14,330" fill="${cor}" stroke="#2a1c14" stroke-width="2"/>`
+    : `<rect x="14" y="14" width="152" height="316" fill="${cor}" stroke="#2a1c14" stroke-width="2"/>
+       <rect x="32" y="34" width="116" height="110" rx="4" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4"/>
+       <rect x="32" y="166" width="116" height="140" rx="4" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4"/>
+       <circle cx="146" cy="180" r="8" fill="#e9c46a" stroke="#7a5a1a" stroke-width="2"/>`;
+  return svg("0 0 180 330",`<rect x="0" y="0" width="180" height="330" rx="6" fill="#3a271c"/>${panel}
+    ${placa?`<rect x="20" y="-34" width="140" height="26" rx="5" fill="#f3e3b5" stroke="#6b5025" stroke-width="2"/>
+      <text x="90" y="-16" font-size="12" text-anchor="middle" fill="#4a3010" font-weight="bold" font-family="Trebuchet MS">${placa}</text>`:""}`);
+}
+function artPlant(){ return svg("0 0 90 160",`<path d="M45 100 Q20 60 10 30 Q40 50 45 100" fill="#3f9a55"/><path d="M45 100 Q70 50 82 20 Q55 50 45 100" fill="#4fb064"/><path d="M22 100 H68 L60 156 H30 Z" fill="#c4683a"/><rect x="18" y="96" width="54" height="10" rx="3" fill="#a8552c"/>`); }
+function artLamp(){ return svg("0 0 60 90",`<ellipse cx="30" cy="60" rx="30" ry="30" fill="#ffe7a0" opacity=".25"/><rect x="26" y="0" width="8" height="30" fill="#3a3a3a"/><path d="M10 50 L50 50 L40 26 L20 26Z" fill="#e0b24f"/>`); }
+function artReader(ok){ return svg("0 0 60 90",`<rect x="0" y="0" width="60" height="90" rx="8" fill="#2a3440"/><rect x="10" y="14" width="40" height="8" rx="3" fill="#0a0f14"/><circle cx="30" cy="62" r="10" fill="${ok?"#5dff9a":"#ff5a5a"}"/><circle cx="30" cy="62" r="16" fill="${ok?"#5dff9a":"#ff5a5a"}" opacity=".25"/>`); }
+function artPadlock(){ return svg("0 0 60 70",`<path d="M14 32 V20 a16 16 0 0 1 32 0 V32" fill="none" stroke="#b9b9c4" stroke-width="7"/><rect x="6" y="30" width="48" height="38" rx="7" fill="#d9a63a" stroke="#7a5a1a" stroke-width="3"/><text x="30" y="56" font-size="14" text-anchor="middle" fill="#5a3a0a" font-family="Consolas" font-weight="bold">0000</text>`); }
+/* um painel com emoji grande (e linhas de texto opcionais) */
+const emo=(e,fundo,w=120,h=120,fs=64,txt="")=>svg(`0 0 ${w} ${h}`,`<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="12" fill="${fundo}" stroke="rgba(0,0,0,.4)" stroke-width="3"/><text x="${w/2}" y="${txt?h*0.45:h/2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central">${e}</text>${txt?`<text x="${w/2}" y="${h-14}" font-size="13" text-anchor="middle" fill="#fff" font-weight="bold" font-family="Trebuchet MS">${txt}</text>`:""}`);
+const fileira=(linhas,fundo,w,h,fs)=>svg(`0 0 ${w} ${h}`,`<rect x="2" y="2" width="${w-4}" height="${h-4}" rx="10" fill="${fundo}" stroke="rgba(0,0,0,.4)" stroke-width="3"/>${linhas.map((l,i)=>`<text x="${w/2}" y="${(h/(linhas.length+1))*(i+1)+fs/3}" font-size="${fs}" text-anchor="middle">${l}</text>`).join("")}`);
+function artFogao(){ return svg("0 0 300 260",`<rect x="10" y="40" width="280" height="210" rx="10" fill="#cfd4d8" stroke="#6b7480" stroke-width="4"/><rect x="40" y="110" width="220" height="110" rx="8" fill="#2b2f35" stroke="#6b7480" stroke-width="3"/><circle cx="90" cy="70" r="20" fill="#454b52"/><circle cx="150" cy="70" r="20" fill="#454b52"/><circle cx="210" cy="70" r="20" fill="#454b52"/><text x="150" y="182" font-size="46" text-anchor="middle">🍰</text>`); }
+function artCofre(aberto){ return svg("0 0 200 200",`<rect x="6" y="6" width="188" height="188" rx="12" fill="#58606a" stroke="#2b3036" stroke-width="5"/><rect x="24" y="24" width="152" height="152" rx="8" fill="#6d7681" stroke="#2b3036" stroke-width="3"/><circle cx="100" cy="100" r="34" fill="${aberto?"#2b3036":"#9aa3ad"}" stroke="#2b3036" stroke-width="4"/><text x="100" y="112" font-size="34" text-anchor="middle">${aberto?"🔓":"🔒"}</text>`); }
+function artPainelMaq(){ return svg("0 0 320 260",`<rect x="4" y="4" width="312" height="252" rx="12" fill="#3b4048" stroke="#1d2024" stroke-width="5"/><rect x="24" y="24" width="272" height="60" rx="6" fill="#0d1a12"/><text x="160" y="66" font-size="34" text-anchor="middle" fill="#7dffb0" font-family="Consolas">${S&&S.f.engr?"ALVO: 19":"SEM ENERGIA"}</text><circle cx="160" cy="170" r="50" fill="${S&&S.f.engr?"#b0792a":"#2b2f35"}" stroke="#1d2024" stroke-width="4" stroke-dasharray="${S&&S.f.engr?"0":"8 6"}"/><text x="160" y="184" font-size="46" text-anchor="middle">⚙️</text>`); }
+function artSino(cor){ return svg("0 0 80 90",`<path d="M40 8 a8 8 0 0 1 8 8 q22 6 22 36 v12 h-60 v-12 q0 -30 22 -36 a8 8 0 0 1 8 -8z" fill="${cor}" stroke="rgba(0,0,0,.45)" stroke-width="3"/><circle cx="40" cy="74" r="7" fill="#6b4a1a"/>`); }
+function artSinos(){ return svg("0 0 360 130",`${["vermelho","azul","amarelo","verde"].map((c,i)=>`<g transform="translate(${i*90},20)">${artSino(COLORS[c]).replace(/<\/?svg[^>]*>/g,"")}</g>`).join("")}`); }
+function artGuirlanda(){ return svg("0 0 380 90",`<path d="M10 20 Q190 80 370 20" fill="none" stroke="#2e7d32" stroke-width="6"/>${["vermelho","azul","amarelo","verde"].map((c,i)=>`<circle cx="${60+i*88}" cy="${[46,60,60,46][i]}" r="17" fill="${COLORS[c]}" stroke="rgba(0,0,0,.4)" stroke-width="3"/><circle cx="${60+i*88}" cy="${[46,60,60,46][i]}" r="6" fill="#fff6c8"/>`).join("")}`); }
+function artPC(){ return svg("0 0 300 230",`<rect x="10" y="150" width="280" height="16" rx="4" fill="#3a3f4a"/><rect x="70" y="10" width="160" height="116" rx="8" fill="#1a1d24" stroke="#4a5060" stroke-width="3"/><rect x="80" y="20" width="140" height="96" rx="3" fill="${S&&S.f.central?"#0f5a3a":"#7a1f1f"}"/><text x="150" y="74" text-anchor="middle" font-size="15" fill="#fff" font-family="Consolas">${S&&S.f.central?"SEGURO ✔":"⚠ AMEAÇAS"}</text><rect x="130" y="126" width="40" height="14" fill="#2a2e36"/>`); }
+function artRack(){ return svg("0 0 140 300",`<rect width="140" height="300" rx="8" fill="#141b26" stroke="#3a4a60" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<rect x="12" y="${14+i*46}" width="116" height="34" rx="3" fill="#1e2838"/>${[0,1,2].map(j=>`<circle cx="${28+j*12}" cy="${31+i*46}" r="3" fill="${["#5dff9a","#5db8ff","#ffd35d"][(i+j)%3]}"/>`).join("")}`).join("")}`); }
+function artTubos(){ return svg("0 0 360 260",`<rect x="0" y="0" width="360" height="260" rx="8" fill="#2b3139"/><path d="M20 40 H340 M20 90 H340 M60 40 V250 M300 90 V250" stroke="#8a929b" stroke-width="14" fill="none"/><circle cx="180" cy="150" r="46" fill="#e8eaed" stroke="#555" stroke-width="5"/><line x1="180" y1="150" x2="206" y2="122" stroke="#c62828" stroke-width="5"/><text x="180" y="212" font-size="13" text-anchor="middle" fill="#555" font-family="Consolas">PRESSÃO</text>`); }
+function artEstante(){ return svg("0 0 340 380",`<rect width="340" height="380" rx="6" fill="#4a2f20"/><rect x="10" y="10" width="320" height="360" fill="#2e1d13"/>${[0,1,2].map(r=>`<rect x="6" y="${100+r*112}" width="328" height="12" fill="#5f3d29"/>${Array.from({length:12},(_,i)=>`<rect x="${18+i*26}" y="${100+r*112-(60+((i*7+r*3)%4)*8)}" width="20" height="${60+((i*7+r*3)%4)*8}" rx="2" fill="${["#6b4f3a","#4e5d4a","#5b4a63","#7a6a4f","#40525e","#6a3f3f"][(i+r)%6]}"/>`).join("")}`).join("")}`); }
+function artPergaminho(){ return svg("0 0 260 200",`<rect x="6" y="6" width="248" height="188" rx="14" fill="#f2e3b8" stroke="#a8884a" stroke-width="5"/><text x="130" y="86" font-size="38" text-anchor="middle" fill="#4a3010" font-family="Consolas" font-weight="bold" letter-spacing="4">DUTXLYR</text><text x="130" y="140" font-size="14" text-anchor="middle" fill="#7a5a2a" font-family="Segoe Print, Comic Sans MS">palavra escondida...</text>`); }
+function artBau(aberto){ return svg("0 0 240 180",`<rect x="10" y="70" width="220" height="100" rx="8" fill="#8a5a2c" stroke="#3a2412" stroke-width="5"/><path d="M10 70 Q10 14 120 14 Q230 14 230 70Z" fill="#a06a34" stroke="#3a2412" stroke-width="5"/><rect x="100" y="60" width="40" height="44" rx="6" fill="${aberto?"#2b3036":"#e9c46a"}" stroke="#3a2412" stroke-width="3"/>`); }
+function artQuadro(txt,e){ return svg("0 0 240 200",`<rect x="4" y="4" width="232" height="192" rx="8" fill="#c49a3a" stroke="#6b4a10" stroke-width="5"/><rect x="18" y="18" width="204" height="164" fill="#f6ecd2"/>${txt.map((l,i)=>`<text x="120" y="${(164/(txt.length+1))*(i+1)+30}" font-size="${e}" text-anchor="middle">${l}</text>`).join("")}`); }
+
+/* ---------- SALAS (4 paredes cada; parede 0 = porta para a frente, parede 2 = porta para trás) ---------- */
+const has = id => S.inv.includes(id);
+const D=(x,y,w,h,art)=>({deco:1,x,y,w,h,art});
+const lampadas=()=>[D(110,150,60,90,artLamp),D(830,150,60,90,artLamp)];
+const volta=(id,sala,placa,cor)=>[{x:410,y:220,w:180,h:340,art:()=>artDoor({open:true,placa,cor}),id,label:"Voltar",on:()=>irPara(sala,0)},...lampadas()];
+const ROOMS = {
+  hall:[
+    {nome:"Porta da Cozinha", objs:()=>[...lampadas(),
+      {x:410,y:220,w:180,h:340,art:()=>artDoor({open:S.f.p1,placa:"COZINHA",cor:"#7b5a3b"}),id:"portaHall",label:S.f.p1?"Ir à Cozinha":"Porta com cadeado",on:()=>S.f.p1?irPara("coz",0):abrirCadeado()},
+      ...(S.f.p1?[]:[{x:600,y:380,w:52,h:62,art:artPadlock,id:"cadeado",label:"Cadeado de 4 números",on:abrirCadeado}]),
+      D(740,400,90,160,artPlant)]},
+    {nome:"Quadro dos bichos", objs:()=>[
+      {x:330,y:130,w:340,h:300,art:()=>fileira(["🐦🐦🐦🐦🐦🐦🐦","🐟🐟🐟🐟","🐱🐱","🐢"],"#d9efe0",340,300,34),id:"quadroBichos",label:"Quadro: Fauna do Jardim",on:verQuadroBichos},
+      D(120,400,90,160,artPlant)]},
+    {nome:"Escrivaninha", objs:()=>[
+      {x:300,y:320,w:400,h:240,art:()=>svg("0 0 400 240",`<rect x="10" y="30" width="380" height="24" rx="5" fill="#7a4a2c"/><rect x="24" y="54" width="22" height="186" fill="#5e3820"/><rect x="354" y="54" width="22" height="186" fill="#5e3820"/><g transform="rotate(-5 160 20)"><rect x="110" y="2" width="120" height="40" fill="#f6ecd2" stroke="#cbb98f"/><line x1="120" y1="14" x2="215" y2="14" stroke="#a89770" stroke-width="2"/><line x1="120" y1="24" x2="200" y2="24" stroke="#a89770" stroke-width="2"/></g><rect x="260" y="10" width="40" height="26" fill="#ffe7a0" stroke="#cbb98f"/>`),id:"mesa",label:"Escrivaninha",on:verMesaHall},
+      ...lampadas()]},
+    {nome:"Vitrine de troféus", objs:()=>[
+      {deco:1,x:300,y:180,w:400,h:300,art:()=>fileira(["🏆 🥇 🏆","📜 🎓 📜"],"#3a2a52",400,300,56)},
+      D(110,400,90,160,artPlant)]}
+  ],
+  coz:[
+    {nome:"Porta do Porão", objs:()=>[...lampadas(),
+      {x:410,y:220,w:180,h:340,art:()=>artDoor({open:S.f.p2,placa:"PORÃO",cor:"#4a4a52"}),id:"portaCoz",label:S.f.p2?"Ir ao Porão":"Porta trancada",on:()=>S.f.p2?irPara("por",0):usarChave("chaveP","p2","por","Clique! A chave do porão girou. A porta abriu.","A porta do porão tem uma fechadura grande. Falta a chave.")}]},
+    {nome:"Caderno e gaveta", objs:()=>[
+      {x:200,y:200,w:260,h:240,art:()=>artQuadro(["📖 Receitas","Bolo da vovó","1) ovos  2) leite","(página rasgada)"],14),id:"caderno",label:"Caderno de receitas",on:verCaderno},
+      {x:560,y:330,w:240,h:230,art:()=>svg("0 0 240 230",`<rect x="4" y="4" width="232" height="222" rx="8" fill="#a8742f" stroke="#4a2f10" stroke-width="5"/><rect x="24" y="30" width="192" height="70" rx="5" fill="#bd8a3f" stroke="#4a2f10" stroke-width="3"/><rect x="94" y="56" width="52" height="12" rx="5" fill="#e9c46a"/><rect x="24" y="120" width="192" height="70" rx="5" fill="#bd8a3f" stroke="#4a2f10" stroke-width="3"/><rect x="94" y="146" width="52" height="12" rx="5" fill="#e9c46a"/>`),id:"gaveta",label:"Gavetas",on:verGaveta}]},
+    {nome:"Volta ao Hall", objs:()=>volta("voltaHall","hall","HALL","#7b5a3b")},
+    {nome:"Fogão", objs:()=>[
+      {x:350,y:260,w:300,h:300,art:artFogao,id:"fogao",label:"Fogão e forno",on:verFogao},
+      {deco:1,x:130,y:180,w:140,h:140,art:()=>emo("🥣","#e7d6b0",140,140,70)},{deco:1,x:760,y:200,w:140,h:140,art:()=>emo("🍳","#e7d6b0",140,140,70)}]}
+  ],
+  por:[
+    {nome:"Porta da Sala de Máquinas", objs:()=>[
+      {x:410,y:220,w:180,h:340,art:()=>artDoor({open:S.f.p3,placa:"MÁQUINAS",cor:"#555b63",luz:"#ffe9a8"}),id:"portaPor",label:S.f.p3?"Ir à Sala de Máquinas":"Porta de ferro trancada",on:()=>S.f.p3?irPara("maq",0):(sfx.erro(),toast("Tranca de ferro. Aqui no porão há um cofre... talvez ele solte a tranca."))},
+      D(130,150,60,90,artLamp)]},
+    {nome:"Parede e cartaz", objs:()=>[
+      {x:140,y:150,w:300,h:300,art:()=>fileira(S.inv.includes("lanterna")?["✦ ✦ ✦","3  9  1","✦ ✦ ✦"]:["...","...","..."],S.inv.includes("lanterna")?"#2a1a52":"#4d4538",300,300,48),id:"paredeUV",label:"Parede manchada",on:verParedeUV},
+      {x:560,y:150,w:300,h:240,art:()=>svg("0 0 300 240",`<rect width="300" height="240" rx="6" fill="#0f2a4a" stroke="#5db8ff" stroke-width="3"/><text x="150" y="30" text-anchor="middle" font-size="15" fill="#cfe6ff" font-weight="bold" font-family="Trebuchet MS">COMO O COMPUTADOR CONTA</text>${[16,8,4,2,1].map((v,i)=>`<circle cx="${40+i*55}" cy="90" r="17" fill="${[1,0,1,1,0][i]?"#ffe27a":"#2a3a55"}"/><text x="${40+i*55}" y="140" text-anchor="middle" font-size="18" fill="#fff" font-family="Consolas">${v}</text>`).join("")}<text x="150" y="190" text-anchor="middle" font-size="14" fill="#cfe6ff" font-family="Trebuchet MS">luz acesa vale o número;</text><text x="150" y="212" text-anchor="middle" font-size="14" fill="#cfe6ff" font-family="Trebuchet MS">o total é a soma das acesas</text>`),id:"posterBin",label:"Cartaz do binário",on:verPosterBin}]},
+    {nome:"Volta à Cozinha", objs:()=>volta("voltaCoz","coz","COZINHA","#4a4a52")},
+    {nome:"Caixa e cofre", objs:()=>[
+      {x:180,y:360,w:240,h:200,art:()=>emo("🧰","#6a4a2a",240,200,100),id:"caixaFerr",label:"Caixa de ferramentas",on:verCaixaFerr},
+      {x:560,y:330,w:240,h:230,art:()=>artCofre(S.f.cofre),id:"cofre",label:"Cofre",on:verCofre}]}
+  ],
+  maq:[
+    {nome:"Porta da Biblioteca Antiga", objs:()=>[...lampadas(),
+      {x:410,y:220,w:180,h:340,art:()=>artDoor({open:S.f.maq,placa:"BIBLIOTECA",cor:"#5a4a3a"}),id:"portaMaq",label:S.f.maq?"Ir à Biblioteca Antiga":"Porta travada pela máquina",on:()=>S.f.maq?irPara("bib2",0):(sfx.erro(),toast("A porta é controlada pela máquina. Ligue o painel primeiro."))}]},
+    {nome:"Painel principal", objs:()=>[
+      {x:340,y:200,w:320,h:260,art:artPainelMaq,id:"painelMaq",label:"Painel da máquina",on:verPainelMaq}]},
+    {nome:"Volta ao Porão", objs:()=>volta("voltaPor","por","PORÃO","#555b63")},
+    {nome:"Canos e medidor", objs:()=>[
+      {deco:1,x:320,y:180,w:360,h:260,art:artTubos},D(110,150,60,90,artLamp)]}
+  ],
+  bib2:[
+    {nome:"Porta da Estufa", objs:()=>[...lampadas(),
+      {x:410,y:220,w:180,h:340,art:()=>artDoor({open:S.f.p5,placa:"ESTUFA",cor:"#3f6a46",luz:"#d6ffd0"}),id:"portaBib2",label:S.f.p5?"Ir à Estufa":"Porta trancada",on:()=>S.f.p5?irPara("est",0):usarChave("chaveE","p5","est","Clique! A porta da estufa abriu.","A porta tem uma fechadura com uma folha gravada. Falta a chave.")}]},
+    {nome:"Baú e pergaminho", objs:()=>[
+      {x:170,y:180,w:260,h:200,art:artPergaminho,id:"pergaminho",label:"Pergaminho misterioso",on:verPergaminho},
+      {x:560,y:360,w:240,h:180,art:()=>artBau(S.f.bau),id:"bau",label:"Baú com senha",on:verBau}]},
+    {nome:"Volta à Sala de Máquinas", objs:()=>volta("voltaMaq","maq","MÁQUINAS","#5a4a3a")},
+    {nome:"Estante e disco de cifra", objs:()=>[
+      {deco:1,x:120,y:120,w:340,h:430,art:artEstante},
+      {x:560,y:330,w:240,h:200,art:()=>emo("🧭","#3a2a52",240,200,100,"Disco de cifra"),id:"disco",label:"Disco de cifra",on:verDisco}]}
+  ],
+  est:[
+    {nome:"Porta da Central", objs:()=>[
+      {x:410,y:220,w:180,h:340,art:()=>artDoor({open:S.f.p6,placa:"CENTRAL",cor:"#3f5a7a",luz:"#bfe0ff"}),id:"portaEst",label:S.f.p6?"Ir à Central de Informática":"Porta com leitor de cartão",on:()=>S.f.p6?irPara("cen",0):usarCartao()},
+      {x:610,y:330,w:56,h:84,art:()=>artReader(S.f.p6),id:"leitor",label:"Leitor de cartão",on:usarCartao},D(130,150,60,90,artLamp)]},
+    {nome:"Etiquetas e cofrinho", objs:()=>[
+      {x:150,y:180,w:300,h:260,art:()=>fileira(["🌹 R$ 3","🌷 R$ 5","🌺 R$ 10"],"#fff3d6",300,260,34),id:"etiquetas",label:"Etiquetas de preço",on:verEtiquetas},
+      {x:600,y:340,w:220,h:200,art:()=>emo("🐷","#f4a6b8",220,200,100),id:"cofrinho",label:"Cofrinho com senha",on:verCofrinho}]},
+    {nome:"Volta à Biblioteca Antiga", objs:()=>volta("voltaBib2","bib2","BIBLIOTECA","#3f6a46")},
+    {nome:"Canteiros e guirlanda", objs:()=>[
+      {x:120,y:140,w:380,h:90,art:artGuirlanda,id:"guirlanda",label:"Guirlanda de flores",on:verGuirlanda},
+      {x:180,y:300,w:520,h:240,art:()=>fileira(["🌹🌹🌹🌹","🌷🌷🌷🌷🌷🌷","🌺🌺"],"#cfe9c0",520,240,40),id:"canteiros",label:"Canteiros",on:verCanteiros}]}
+  ],
+  cen:[
+    {nome:"Porta da Torre", objs:()=>[...lampadas(),
+      {x:410,y:220,w:180,h:340,art:()=>artDoor({open:S.f.central,placa:"TORRE",cor:"#4a3a6a",luz:"#d6c8ff"}),id:"portaCen",label:S.f.central?"Subir para a Torre":"Porta bloqueada pelo sistema",on:()=>S.f.central?irPara("tor",0):(sfx.erro(),toast("O sistema bloqueou a porta: há ameaças ativas. O computador resolve."))}]},
+    {nome:"Computador do professor", objs:()=>[
+      {x:350,y:290,w:300,h:230,art:artPC,id:"pc",label:"Computador (central de e-mails)",on:verComputador},
+      D(110,160,140,300,artRack)]},
+    {nome:"Volta à Estufa", objs:()=>volta("voltaEst","est","ESTUFA","#3f5a7a")},
+    {nome:"Cartaz de segurança", objs:()=>[
+      {deco:1,x:330,y:160,w:340,h:300,art:()=>fileira(["🔒 SENHA FORTE","não clique em links","desconhecidos","🛡️"],"#26364f",340,300,24)},D(110,400,90,160,artPlant)]}
+  ],
+  tor:[
+    {nome:"Saída", objs:()=>[
+      {x:350,y:180,w:300,h:380,art:()=>svg("0 0 300 380",`<path d="M0 380 V150 A150 150 0 0 1 300 150 V380 Z" fill="#2a2148" stroke="#c9a24a" stroke-width="8"/>${S.f.fim?`<path d="M20 380 V152 A130 130 0 0 1 280 152 V380 Z" fill="#fff5c8"/>`:`<path d="M20 380 V152 A130 130 0 0 1 280 152 V380 Z" fill="#4a3a7a" stroke="#1a1433" stroke-width="3"/><text x="150" y="220" text-anchor="middle" font-size="50">🔒</text>`}<text x="150" y="-10" text-anchor="middle" font-size="16" fill="#ffd77a" font-weight="bold">SAÍDA</text>`),id:"saida",label:"Alçapão de saída",on:()=>{ if(S.f.fim) vencer(); else {sfx.erro();toast("Trancado. Os sinos da torre guardam o segredo.");} }}]},
+    {nome:"Os quatro sinos", objs:()=>[
+      {x:310,y:200,w:380,h:140,art:artSinos,id:"sinos",label:"Sinos da torre",on:verSinos},D(110,150,60,90,artLamp)]},
+    {nome:"Volta à Central", objs:()=>volta("voltaCen","cen","CENTRAL","#4a3a6a")},
+    {nome:"Placa e janela", objs:()=>[
+      {x:560,y:180,w:240,h:170,art:()=>artQuadro(["Os sinos tocam","na ordem em que","as flores florescem"],15),id:"placaTorre",label:"Placa",on:verPlacaTorre},
+      D(140,160,300,260,()=>svg("0 0 300 260",`<path d="M0 260 V120 A150 120 0 0 1 300 120 V260Z" fill="#141033" stroke="#8f7ad6" stroke-width="8"/><circle cx="210" cy="70" r="24" fill="#f2efe0"/>${[[40,150],[70,100],[120,60],[150,160],[95,200],[260,170]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join("")}`))]}
+  ]
+};
+
+/* ---------- MISSÕES E DICAS ---------- */
+const MISSOES = [
+  {t:"Abra a porta da Cozinha (cadeado)", dicas:[
+    "O quadro do Hall tem bichos para contar, e o bilhete na escrivaninha diz em que ordem usar as contagens.",
+    "Ordem do bilhete: os que voam, os que nadam, os de quatro patas, o que anda devagar.",
+    "Aves 7, peixes 4, gatos 2, tartaruga 1: o código é 7421."]},
+  {t:"Prepare o bolo e ache a chave do Porão", dicas:[
+    "A receita está em duas metades: uma no caderno da Cozinha e outra no Hall.",
+    "Ordem: 1) ovos 2) leite 3) farinha 4) chocolate.",
+    "No fogão, clique nos ingredientes nessa ordem. A chave estava dentro do bolo. Use-a na porta do Porão."]},
+  {t:"Abra o cofre do Porão", dicas:[
+    "Nas gavetas da Cozinha há pilhas; a lanterna UV está na caixa de ferramentas do Porão.",
+    "Com a lanterna, a parede manchada mostra três números escondidos.",
+    "O código do cofre é 391."]},
+  {t:"Ligue a máquina com a engrenagem", dicas:[
+    "Encaixe a engrenagem do cofre no painel. O painel mostra um número-alvo.",
+    "Cada alavanca vale 16, 8, 4, 2 ou 1 (veja o cartaz do binário no Porão). Some as ligadas até chegar no alvo.",
+    "Alvo 19 = 16 + 2 + 1: ligue a 1ª, a 4ª e a 5ª alavancas."]},
+  {t:"Decifre a senha do baú da Biblioteca Antiga", dicas:[
+    "O pergaminho está em código. Lembre do bilhete sobre Júlio César no Hall.",
+    "Cada letra andou 3 casas para frente. Use o disco de cifra para voltar 3 casas.",
+    "DUTXLYR volta para ARQUIVO. Digite no baú e use a chave na porta da Estufa."]},
+  {t:"Calcule o código do cofrinho e abra a Central", dicas:[
+    "Os preços estão nas etiquetas e as quantidades nos canteiros. Conte as flores.",
+    "Quantidade × preço de cada flor, e some tudo, como numa planilha.",
+    "4×3 + 6×5 + 2×10 = 62. O cofrinho dá o cartão: passe-o no leitor da porta."]},
+  {t:"Descubra os e-mails golpe na Central", dicas:[
+    "No computador há 5 mensagens; marque todas que forem golpe.",
+    "Golpe pede senha, dinheiro, código por SMS ou pressa: sinal vermelho.",
+    "São duas: a que pede a senha em um link estranho e a que pede o código do SMS."]},
+  {t:"Toque os sinos e escape pela Torre", dicas:[
+    "A placa fala das flores da Estufa e da ordem em que elas florescem.",
+    "A guirlanda da Estufa mostra quatro flores coloridas, em ordem.",
+    "Vermelho, azul, amarelo, verde: toque os sinos nessa ordem."]}
+];
+function missaoAtual(){
+  const f=S.f;
+  return !f.p1?0 : !f.p2?1 : !f.p3?2 : !f.maq?3 : !f.p5?4 : !f.p6?5 : !f.central?6 : 7;
+}
+const dicaNivel = {};
+
+/* ---------- INTERAÇÕES ---------- */
+function abrirCodigo(titulo,n,certo,ok,extra=""){
+  const d=Array(n).fill(0);
+  modal(titulo,`${extra}<div class="row" id="pl">${d.map((v,i)=>`<div class="wheel"><button class="btn ghost" data-i="${i}" data-d="1">▲</button><div class="d" id="pd${i}">${v}</div><button class="btn ghost" data-i="${i}" data-d="-1">▼</button></div>`).join("")}</div><div class="row"><button class="btn" id="plOk">Tentar abrir</button></div>`,
+  el=>{
+    el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; d[i]=(d[i]+ +b.dataset.d+10)%10; el.querySelector("#pd"+i).textContent=d[i]; sfx.click(); });
+    el.querySelector("#plOk").onclick=()=>{
+      if(d.join("")===certo){ sfx.ok(); fecharModal(); ok(); render(); }
+      else { sfx.erro(); const p=el.querySelector("#pl"); p.classList.remove("shake"); void el.offsetWidth; p.classList.add("shake"); }
+    };
+  });
+}
+function abrirSequencia(titulo,intro,opcoes,certa,ok){
+  const pick=[];
+  const desenha=(el)=>{
+    el.querySelector("#sq").innerHTML=opcoes.map(o=>`<div class="flask ${pick.includes(o.id)?"sel":""}" data-o="${o.id}"><div style="font-size:34px">${o.ic}</div><div>${o.nome}</div></div>`).join("");
+    el.querySelector("#sqPick").textContent=pick.length?pick.map(id=>opcoes.find(o=>o.id===id).ic).join("  ➜  "):"(nada escolhido ainda)";
+    el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ if(pick.includes(b.dataset.o)||pick.length>=certa.length) return; pick.push(b.dataset.o); sfx.click(); desenha(el); });
+  };
+  modal(titulo,`<p>${intro}</p><div class="row" id="sq"></div><div class="row"><div class="pill" id="sqPick" style="font-size:22px"></div></div><div class="row"><button class="btn ghost" id="sqLimpa">Limpar</button><button class="btn" id="sqOk">Confirmar</button></div>`,
+  el=>{
+    desenha(el);
+    el.querySelector("#sqLimpa").onclick=()=>{ pick.length=0; sfx.click(); desenha(el); };
+    el.querySelector("#sqOk").onclick=()=>{
+      if(pick.length===certa.length&&pick.every((x,i)=>x===certa[i])){ sfx.ok(); fecharModal(); ok(); render(); }
+      else { sfx.erro(); pick.length=0; desenha(el); toast("Não deu certo. A ordem está errada, tente de novo."); }
+    };
+  });
+}
+function abrirCadeado(){
+  if(S.f.p1) return;
+  abrirCodigo("Cadeado de 4 números",4,"7421",()=>{ S.f.p1=true; S.unlocked.coz=true; toast("Clique! O cadeado abriu. A porta da Cozinha está livre."); },
+    S.facil?"<p class='muted'>O código usa as contagens do quadro de bichos, na ordem do bilhete da escrivaninha.</p>":"");
+}
+function usarChave(item,flag,sala,msgOk,msgFalta){
+  if(has(item)){ S.f[flag]=true; S.unlocked[sala]=true; tirar(item); sfx.porta(); toast(msgOk); render(); }
+  else { sfx.erro(); toast(msgFalta); }
+}
+function verQuadroBichos(){
+  anotar("bichos","Quadro do Hall: tem aves, peixes, gatos e uma tartaruga. É preciso contar cada grupo.");
+  modal("Quadro: Fauna do Jardim",`<div style="max-width:560px;margin:0 auto">${fileira(["🐦🐦🐦🐦🐦🐦🐦","🐟🐟🐟🐟","🐱🐱","🐢"],"#d9efe0",340,300,34)}</div><p class="muted" style="text-align:center">Conte com calma cada fila.</p>`);
+}
+function verMesaHall(){
+  anotar("bilhete1","Bilhete no Hall: 'Para o cadeado: primeiro os que voam, depois os que nadam, depois os de quatro patas e por último o que anda devagar.'");
+  anotar("receitaB","Metade da receita no Hall: '...3) farinha 4) chocolate.'");
+  anotar("cesar","Bilhete no Hall: 'Júlio César nunca andava mais que 3 casas.'");
+  modal("Escrivaninha do Hall",`<div class="paper">📌 <b>Para o cadeado da Cozinha:</b><br>primeiro os que <b>voam</b>, depois os que <b>nadam</b>,<br>depois os de <b>quatro patas</b> e, por último, o que <b>anda devagar</b>.<br><br>🍰 <i>(pedaço rasgado de uma receita)</i> “…3) farinha 4) chocolate.”<br><br>📜 <i>Lembrete:</i> Júlio César nunca andava mais que 3 casas.</div>`);
+}
+function verCaderno(){
+  anotar("receitaA","Caderno da Cozinha: 'Bolo da vovó: 1) ovos 2) leite ...' (a página está rasgada, falta o resto).");
+  modal("Caderno de receitas",`<div class="paper"><b>Bolo da vovó</b><br>1) ovos<br>2) leite<br>…<br><i>(a página foi rasgada aqui; a outra metade ficou em algum outro cômodo)</i></div>`);
+}
+function verGaveta(){
+  if(S.f.gaveta){ toast("As gavetas estão só com talheres."); return; }
+  S.f.gaveta=true; dar("pilhas"); toast("Numa das gavetas, duas pilhas ainda carregadas!");
+}
+function verFogao(){
+  if(S.f.forno){ toast("O bolo está pronto e a chave já foi encontrada."); return; }
+  const ops=[{id:"ovos",ic:"🥚",nome:"ovos"},{id:"leite",ic:"🥛",nome:"leite"},{id:"farinha",ic:"🌾",nome:"farinha"},{id:"chocolate",ic:"🍫",nome:"chocolate"},{id:"morango",ic:"🍓",nome:"morango"},{id:"sal",ic:"🧂",nome:"sal"}];
+  abrirSequencia("Fogão: o bolo da vovó","Coloque os ingredientes na ordem da receita (as duas metades: Cozinha e Hall).",ops,["ovos","leite","farinha","chocolate"],()=>{ S.f.forno=true; dar("chaveP"); toast("O bolo assou! Dentro dele havia uma chave."); });
+}
+function verCaixaFerr(){
+  if(has("lanterna")||S.f.lanterna){ toast("A caixa só tem ferramentas velhas."); return; }
+  if(has("pilhas")){ tirar("pilhas"); S.f.lanterna=true; dar("lanterna"); toast("Você coloca as pilhas na lanterna UV: ela acendeu!"); }
+  else { sfx.erro(); toast("Tem uma lanterna UV aqui, mas está sem pilhas. Talvez haja pilhas na Cozinha."); }
+}
+function verParedeUV(){
+  if(has("lanterna")){
+    anotar("uv","Com a lanterna UV, a parede do Porão mostra os números 3, 9, 1.");
+    modal("Parede manchada",`<div class="row"><div style="width:240px">${fileira(["✦ ✦ ✦","3  9  1","✦ ✦ ✦"],"#2a1a52",300,300,48)}</div><p style="max-width:340px">Sob a luz UV, aparecem três números brilhantes na tinta: <b>3 9 1</b>.</p></div>`);
+  } else modal("Parede manchada",`<p>Manchas e riscos antigos. Parece que há algo escrito, mas você não enxerga.</p><p class="muted">Talvez com uma luz especial...</p>`);
+}
+function verPosterBin(){
+  anotar("binario","Cartaz do Porão: cada luz vale 16, 8, 4, 2 ou 1. O número é a soma das acesas.");
+  modal("Como o computador conta",`<p>As luzes valem, da esquerda para a direita, <b>16, 8, 4, 2 e 1</b>. O número é a soma das luzes <b>acesas</b>.</p><p>Exemplo do cartaz: acesas 16, 4 e 2 → 16+4+2 = <b>22</b>.</p>`);
+}
+function verCofre(){
+  if(S.f.cofre){ toast("O cofre está aberto e vazio."); return; }
+  abrirCodigo("Cofre do Porão",3,"391",()=>{ S.f.cofre=true; S.f.p3=true; S.unlocked.maq=true; dar("engrenagem"); toast("O cofre abriu! Lá dentro havia uma engrenagem, e a tranca da porta de ferro soltou."); },
+    S.facil?"<p class='muted'>Os três números aparecem na parede do Porão com a lanterna UV.</p>":"");
+}
+function verPainelMaq(){
+  if(!S.f.engr){
+    if(has("engrenagem")){ S.f.engr=true; tirar("engrenagem"); sfx.ok(); toast("A engrenagem encaixou. O painel acendeu: ALVO 19."); render(); }
+    else { sfx.erro(); toast("O painel está sem energia e falta uma peça circular."); }
+    return;
+  }
+  if(S.f.maq){ toast("A máquina está ligada."); return; }
+  const v=[16,8,4,2,1];
+  const soma=()=>S.alav.reduce((s,x,i)=>s+(x?v[i]:0),0);
+  modal("Painel da máquina",`<p>Ligue as alavancas para chegar ao número <b>ALVO: 19</b>.</p>
+    <div class="row">${v.map((n,i)=>`<div class="sw" data-l="${i}"><div class="bulb ${S.alav[i]?"on":""}"></div><div class="lever ${S.alav[i]?"on":""}"></div><b>${n}</b></div>`).join("")}</div>
+    <div class="row"><div class="pill" style="font-size:24px">Soma: ${soma()}</div></div>
+    <div class="row"><button class="btn" id="liga">Ligar a máquina</button></div>`,
+  el=>{
+    el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.l; S.alav[i]=S.alav[i]?0:1; sfx.click(); verPainelMaq(); });
+    el.querySelector("#liga").onclick=()=>{
+      if(soma()===19){ S.f.maq=true; S.unlocked.bib2=true; sfx.ok(); fecharModal(); toast("A máquina roncou e ligou! A porta da Biblioteca Antiga destravou."); render(); }
+      else { sfx.erro(); toast("A máquina engasga: a soma não é o alvo."); }
+    };
+  });
+}
+function verPergaminho(){
+  anotar("pergaminho","Pergaminho da Biblioteca Antiga: DUTXLYR (palavra em código de César).");
+  modal("Pergaminho misterioso",`<div class="row"><div style="width:260px">${artPergaminho()}</div><p style="max-width:320px">A palavra <b>DUTXLYR</b> está escrita em código. Cada letra foi trocada por outra mais à frente no alfabeto.</p></div>`);
+}
+function verDisco(){
+  const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const desenha=()=>{
+    const k=S.disco;
+    return `<div style="font-family:Consolas,monospace;font-size:18px;line-height:1.8;letter-spacing:2px;text-align:center"><div style="opacity:.8">${A.split("").join(" ")}</div><div style="color:#ffd77a">${A.split("").map((_,i)=>A[(i+k)%26]).join(" ")}</div></div>`;
+  };
+  anotar("disco","Disco de cifra: a linha de baixo mostra o alfabeto deslocado, para ler a cifra de César.");
+  modal("Disco de cifra",`<p>Gire o disco: a linha de cima é o alfabeto normal; a de baixo é o alfabeto deslocado <b>${S.disco}</b> casa(s).</p><div id="dk">${desenha()}</div><div class="row"><button class="btn ghost" id="dm">−</button><div class="pill" id="dn" style="font-size:22px">${S.disco}</div><button class="btn ghost" id="dp">+</button></div>`,
+  el=>{
+    const up=d=>{ S.disco=(S.disco+d+26)%26; sfx.click(); el.querySelector("#dk").innerHTML=desenha(); el.querySelector("#dn").textContent=S.disco; };
+    el.querySelector("#dm").onclick=()=>up(-1); el.querySelector("#dp").onclick=()=>up(1);
+  });
+}
+function verBau(){
+  if(S.f.bau){ toast("O baú está aberto e vazio."); return; }
+  modal("Baú com senha",`<p>O baú pede uma palavra de 7 letras.</p><div class="row"><input id="pw" maxlength="12" autocomplete="off" style="font-size:22px;padding:6px 10px;text-transform:uppercase;letter-spacing:3px;border-radius:8px;border:2px solid #8f7a4a;background:#151020;color:#ffd77a"> <button class="btn" id="ent">Abrir</button></div><div id="msg" style="color:#ff9a8a;text-align:center"></div>`,
+  el=>{
+    const pw=el.querySelector("#pw"); pw.focus();
+    const tenta=()=>{
+      if(pw.value.trim().toUpperCase()==="ARQUIVO"){ S.f.bau=true; sfx.ok(); fecharModal(); dar("chaveE"); toast("O baú abriu! Dentro havia a chave da estufa."); render(); }
+      else { sfx.erro(); el.querySelector("#msg").textContent="A senha não é essa. Tente de novo."; pw.select(); }
+    };
+    el.querySelector("#ent").onclick=tenta; pw.onkeydown=e=>{ e.stopPropagation(); if(e.key==="Enter") tenta(); };
+  });
+}
+function verEtiquetas(){
+  anotar("precos","Etiquetas da Estufa: rosa R$ 3, tulipa R$ 5, orquídea R$ 10 (cada uma).");
+  modal("Etiquetas de preço",`<div style="max-width:420px;margin:0 auto">${fileira(["🌹 R$ 3","🌷 R$ 5","🌺 R$ 10"],"#fff3d6",300,260,34)}</div><p class="muted" style="text-align:center">Preço de uma flor de cada tipo.</p>`);
+}
+function verCanteiros(){
+  anotar("canteiros","Canteiros da Estufa: conte as rosas, as tulipas e as orquídeas.");
+  modal("Canteiros",`<div style="max-width:560px;margin:0 auto">${fileira(["🌹🌹🌹🌹","🌷🌷🌷🌷🌷🌷","🌺🌺"],"#cfe9c0",520,240,40)}</div><p class="muted" style="text-align:center">Conte quantas flores há de cada tipo.</p>`);
+}
+function verCofrinho(){
+  if(S.f.cartaoPego){ toast("O cofrinho está vazio."); return; }
+  abrirCodigo("Cofrinho",2,"62",()=>{ S.f.cartaoPego=true; dar("cartao"); toast("O cofrinho abriu: havia um cartão de acesso dentro!"); },
+    S.facil?"<p class='muted'>O código é o total da compra: cada tipo de flor × o preço dela, tudo somado.</p>":"");
+}
+function usarCartao(){
+  if(S.f.p6) return;
+  if(has("cartao")){ S.f.p6=true; S.unlocked.cen=true; tirar("cartao"); sfx.porta(); toast("Bip! Luz verde. A porta da Central abriu."); render(); }
+  else { sfx.erro(); toast("O leitor pisca vermelho. Precisa de um cartão de acesso."); }
+}
+function verGuirlanda(){
+  anotar("guirlanda","Guirlanda da Estufa: as flores florescem em ordem: vermelha, azul, amarela, verde.");
+  modal("Guirlanda de flores",`<div style="max-width:520px;margin:0 auto">${artGuirlanda()}</div><p class="muted" style="text-align:center">Vermelha, azul, amarela e verde, da esquerda para a direita.</p>`);
+}
+function verComputador(){
+  if(S.f.central){ modal("Central de e-mails",`<div class="screen">✔ Ameaças isoladas. Sistema seguro.<br>A porta da Torre está liberada.</div>`); return; }
+  const msgs=[
+    {t:"Oi! A reunião de pais é amanhã, às 19h, na escola. Leve o caderno de recados.",golpe:false},
+    {t:"URGENTE! Sua conta será bloqueada hoje. Clique em bit.ly/banc0-seguro e digite sua senha.",golpe:true},
+    {t:"Lembrete da biblioteca: o livro que você pegou vence na sexta. Você pode renovar no balcão.",golpe:false},
+    {t:"Aqui é da central do banco. Para cancelar a compra de R$ 3.000, me passe o código que chegou por SMS.",golpe:true},
+    {t:"A aula de informática de hoje será na sala 2. Traga o seu pen drive.",golpe:false}];
+  modal("Central de e-mails",`<div class="screen"><b>QUARENTENA</b> — marque as mensagens que são <b>golpe</b>:<br><br>${msgs.map((m,i)=>`<label style="display:block;margin:8px 0;cursor:pointer"><input type="checkbox" data-m="${i}"> ${["A","B","C","D","E"][i]}) ${m.t}</label>`).join("")}<div class="row"><button class="btn teal" id="isola">Isolar marcadas</button></div><div id="msg" style="color:#ff9a8a"></div></div>`,
+  el=>{
+    el.querySelector("#isola").onclick=()=>{
+      const certo=msgs.every((m,i)=>el.querySelector(`[data-m="${i}"]`).checked===m.golpe);
+      if(certo){ S.f.central=true; S.unlocked.tor=true; sfx.ok(); fecharModal(); toast("Ameaças isoladas! A porta da Torre destravou."); render(); }
+      else { sfx.erro(); el.querySelector("#msg").textContent="Não foi isso. Golpes pedem senha, dinheiro ou código, com pressa."; }
+    };
+  });
+}
+function verSinos(){
+  if(S.f.fim){ toast("Os sinos já tocaram a melodia certa."); return; }
+  const ops=[{id:"vermelho",ic:"🔴",nome:"vermelho"},{id:"azul",ic:"🔵",nome:"azul"},{id:"amarelo",ic:"🟡",nome:"amarelo"},{id:"verde",ic:"🟢",nome:"verde"}];
+  abrirSequencia("Os quatro sinos","Toque os sinos na ordem em que as flores da Estufa florescem.",ops,["vermelho","azul","amarelo","verde"],()=>{ S.f.fim=true; [0,1,2,3].forEach(n=>setTimeout(()=>sfx.sino(n),n*220)); toast("Os sinos tocaram a melodia certa! O alçapão da saída se abriu."); });
+}
+function verPlacaTorre(){
+  anotar("sinoplaca","Placa da Torre: os sinos tocam na ordem em que as flores florescem (veja a guirlanda da Estufa).");
+  modal("Placa",`<div class="paper">Os sinos tocam<br>na ordem em que<br>as flores florescem.</div>`);
+}
+
+/* =========================================================
+   INVENTÁRIO, CADERNO, TOAST, MODAL
+   ========================================================= */
+function dar(id){ if(!has(id)){ S.inv.push(id); sfx.item(); renderInv(id); setTimeout(()=>mostrarItem(id),350); } }
+function mostrarItem(id){
+  const it=ITEMS[id]; if(!S||!S.rodando) return; S.leitura=true;
+  const el=$("#itemcard"); el.innerHTML=`<div class="icard"><div class="ibig">${it.ic}</div>
+    <div class="ikick">VOCÊ GANHOU UM ITEM!</div><h2>${it.nome}</h2><p>${it.desc}</p>
+    ${S.facil?`<div class="ituse"><b>🎯 Como usar:</b> ${it.uso}</div>`:""}
+    <p class="muted">Guardado na MOCHILA, embaixo.</p>
+    <button class="btn" id="itOk">Entendi!</button></div>`;
+  el.classList.add("open"); el.querySelector("#itOk").onclick=()=>{ el.classList.remove("open"); S.leitura=false; sfx.click(); };
+}
+const CLUES={
+  bichos:{t:"Os bichos do quadro",q:"O quadro do Hall tem aves, peixes, gatos e uma tartaruga.",f:"Conte cada grupo de bichos; as contagens formam o código."},
+  bilhete1:{t:"A ordem do cadeado",q:"Primeiro os que voam, depois os que nadam, depois os de quatro patas, por último o que anda devagar.",f:"Monte o código com as contagens, nessa ordem."},
+  receitaB:{t:"Metade da receita (Hall)",q:"3) farinha  4) chocolate.",f:"Falta a outra metade: ela está no caderno da Cozinha."},
+  receitaA:{t:"Metade da receita (Cozinha)",q:"1) ovos  2) leite.",f:"A outra metade está no Hall: 3) farinha 4) chocolate."},
+  cesar:{t:"Júlio César",q:"César nunca andava mais que 3 casas.",f:"Guarde: é a chave do código do pergaminho (anda 3 casas)."},
+  uv:{t:"Números na parede",q:"Com a luz UV: 3, 9, 1.",f:"É o código do cofre do Porão."},
+  binario:{t:"Como o computador conta",q:"As luzes valem 16, 8, 4, 2, 1; some as acesas.",f:"Use isso nas alavancas da Sala de Máquinas."},
+  pergaminho:{t:"Pergaminho cifrado",q:"DUTXLYR (cifra de César).",f:"Use o disco de cifra voltando 3 casas."},
+  precos:{t:"Preços das flores",q:"Rosa R$ 3, tulipa R$ 5, orquídea R$ 10.",f:"Multiplique cada preço pela quantidade de flores dos canteiros."},
+  canteiros:{t:"Canteiros",q:"Há rosas, tulipas e orquídeas para contar.",f:"Cada quantidade × preço, somados, é o código do cofrinho."},
+  guirlanda:{t:"A ordem das flores",q:"Vermelha, azul, amarela e verde.",f:"É a ordem dos sinos na Torre."},
+  sinoplaca:{t:"Placa da Torre",q:"Os sinos tocam na ordem em que as flores florescem.",f:"Veja a guirlanda da Estufa."}
+};
+let pistaNova=null;
+function tirar(id){ S.inv=S.inv.filter(x=>x!==id); renderInv(); }
+function anotar(k,txt){ if(!S.caderno.find(c=>c.k===k)){ S.caderno.push({k,txt}); if(CLUES[k]) pistaNova=k; } }
+
+const $=s=>document.querySelector(s);
+let toastT;
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),3600); }
+function modal(titulo,html,onMount){
+  const c=$("#card"); c.innerHTML=`<button class="close" title="Fechar (Esc)">×</button><h2>${titulo}</h2>${html}`;
+  c.querySelector(".close").onclick=fecharModal; $("#modal").classList.add("open");
+  if(pistaNova){ const cl=CLUES[pistaNova]; pistaNova=null; sfx.item();
+    const box=document.createElement("div"); box.className="clue";
+    box.innerHTML=`<div class="ckick">📌 NOVA PISTA no seu caderno</div><b>${cl.t}</b><p>${cl.q}</p>${S&&S.facil?`<p class="cdo">👉 <b>O que fazer:</b> ${cl.f}</p>`:""}`;
+    c.appendChild(box); }
+  if(onMount) onMount(c);
+}
+function fecharModal(){ $("#modal").classList.remove("open"); if(S) marcarPista(); }
+$("#modal").addEventListener("mousedown",e=>{ if(e.target.id==="modal") fecharModal(); });
+
+function renderInv(novo){
+  const inv=$("#inv"); let h="";
+  for(let i=0;i<6;i++){
+    const id=S.inv[i];
+    h+= id?`<div class="slot full ${id===novo?"new":""}" data-id="${id}" title="${ITEMS[id].nome}">${ITEMS[id].ic}</div>`:`<div class="slot"></div>`;
+  }
+  inv.innerHTML=h;
+  inv.querySelectorAll("[data-id]").forEach(s=>s.onclick=()=>{ const it=ITEMS[s.dataset.id]; modal(it.ic+" "+it.nome,`<p>${it.desc}</p>${S.facil?`<div class="ituse"><b>🎯 Como usar:</b> ${it.uso}</div>`:""}<p class="muted">Os itens são usados sozinhos quando você clica no lugar certo.</p>`); });
+}
+
+/* =========================================================
+   RENDER DA CENA 2,5D
+   ========================================================= */
+function wallHTML(objs){
+  return objs.map(o=>{
+    const st=`left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`;
+    return o.deco ? `<div class="deco" style="${st}">${o.art()}</div>`
+                  : `<div class="hot" style="${st}" data-id="${o.id||""}">${o.art()}<div class="tag">${o.label}</div></div>`;
+  }).join("");
+}
+function render(){
+  if(!S) return;
+  const room=ROOMS[S.room], wall=room[S.wall], objs=wall.objs();
+  const box=$("#box");
+  box.className=ROOM_INFO[S.room].cls;
+  const tiles=wall.tiles?" tiles":"";
+  box.innerHTML=`
+    <div class="face front wall${tiles}">${wallHTML(objs)}</div>
+    <div class="face side sl wall${room[(S.wall+3)%4].tiles?" tiles":""}"></div>
+    <div class="face side sr wall${room[(S.wall+1)%4].tiles?" tiles":""}"></div>
+    <div class="face flat floor"></div>
+    <div class="face flat ceil"></div>`;
+  const hots=box.querySelectorAll(".hot"); let k=0;
+  objs.forEach(o=>{ if(!o.deco){ const el=hots[k++]; el.onclick=()=>{ if(S.fim||S.pausado) return; sfx.click(); o.on(); }; } });
+
+  const info=ROOM_INFO[S.room];
+  $("#roomname").innerHTML=`<small>Sala ${ROOM_ORDER.indexOf(S.room)+1} de 8</small>${info.icone} ${info.nome}`;
+  $("#wallname").textContent=`${["⬆","➡","⬇","⬅"][S.wall]}  ${wall.nome}`;
+  const m=missaoAtual();
+  $("#mission").innerHTML=`<b>Missão ${m+1}/8:</b> ${MISSOES[m].t}`;
+  $("#map").innerHTML=ROOM_ORDER.map((r,i)=>`${i?'<div class="mlink"></div>':""}<div class="mroom ${S.unlocked[r]?"":"locked"} ${S.room===r?"here":""}" data-r="${r}" title="${S.unlocked[r]?ROOM_INFO[r].nome:"Ainda trancada"}">${S.unlocked[r]?ROOM_INFO[r].icone:"🔒"}</div>`).join("");
+  $("#map").querySelectorAll(".mroom").forEach(b=>b.onclick=()=>{ const r=b.dataset.r; if(S.unlocked[r]&&r!==S.room) irPara(r,0); });
+  marcarPista();
+}
+
+/* ---------- modo Explorador: próximo passo e brilho ---------- */
+const LOC={portaHall:["hall",0],cadeado:["hall",0],quadroBichos:["hall",1],mesa:["hall",2],
+  portaCoz:["coz",0],caderno:["coz",1],gaveta:["coz",1],voltaHall:["coz",2],fogao:["coz",3],
+  portaPor:["por",0],paredeUV:["por",1],posterBin:["por",1],voltaCoz:["por",2],caixaFerr:["por",3],cofre:["por",3],
+  portaMaq:["maq",0],painelMaq:["maq",1],voltaPor:["maq",2],
+  portaBib2:["bib2",0],pergaminho:["bib2",1],bau:["bib2",1],voltaMaq:["bib2",2],disco:["bib2",3],
+  portaEst:["est",0],leitor:["est",0],etiquetas:["est",1],cofrinho:["est",1],voltaBib2:["est",2],guirlanda:["est",3],canteiros:["est",3],
+  portaCen:["cen",0],pc:["cen",1],voltaEst:["cen",2],
+  saida:["tor",0],sinos:["tor",1],voltaCen:["tor",2],placaTorre:["tor",3]};
+const lido=k=>S.caderno.some(c=>c.k===k);
+function proximoPasso(){
+  const f=S.f;
+  switch(missaoAtual()){
+    case 0:
+      if(!lido("bichos")) return {t:"Olhe o quadro de bichos do Hall",a:"quadroBichos"};
+      if(!lido("bilhete1")) return {t:"Leia o bilhete na escrivaninha do Hall",a:"mesa"};
+      return {t:"Abra o cadeado: aves, peixes, gatos, tartaruga (conte os bichos)",a:"cadeado"};
+    case 1:
+      if(f.forno) return {t:"Use a chave do porão na porta da Cozinha",a:"portaCoz"};
+      if(!lido("receitaA")) return {t:"Leia o caderno de receitas da Cozinha",a:"caderno"};
+      if(!lido("receitaB")) return {t:"Leia a outra metade da receita na escrivaninha do Hall",a:"mesa"};
+      return {t:"Faça o bolo no fogão, na ordem da receita",a:"fogao"};
+    case 2:
+      if(!has("lanterna")){
+        if(!has("pilhas")) return {t:"Procure pilhas nas gavetas da Cozinha",a:"gaveta"};
+        return {t:"Coloque as pilhas na lanterna da caixa de ferramentas do Porão",a:"caixaFerr"};
+      }
+      if(!lido("uv")) return {t:"Ilumine a parede manchada do Porão com a lanterna",a:"paredeUV"};
+      return {t:"Abra o cofre do Porão com os três números",a:"cofre"};
+    case 3:
+      if(!lido("binario")) return {t:"Leia o cartaz do binário no Porão",a:"posterBin"};
+      if(!f.engr) return {t:"Encaixe a engrenagem no painel da Sala de Máquinas",a:"painelMaq"};
+      return {t:"Ligue as alavancas até a soma ser o alvo",a:"painelMaq"};
+    case 4:
+      if(f.bau) return {t:"Use a chave na porta da Estufa",a:"portaBib2"};
+      if(!lido("cesar")) return {t:"Releia o bilhete sobre Júlio César no Hall",a:"mesa"};
+      if(!lido("pergaminho")) return {t:"Leia o pergaminho da Biblioteca Antiga",a:"pergaminho"};
+      return {t:"Decifre com o disco (3 casas) e digite a senha no baú",a:"bau"};
+    case 5:
+      if(f.cartaoPego) return {t:"Passe o cartão no leitor da porta",a:"leitor"};
+      if(!lido("precos")) return {t:"Veja os preços nas etiquetas da Estufa",a:"etiquetas"};
+      if(!lido("canteiros")) return {t:"Conte as flores dos canteiros",a:"canteiros"};
+      return {t:"Digite o total da compra no cofrinho",a:"cofrinho"};
+    case 6:
+      return {t:"Marque os e-mails golpe no computador da Central",a:"pc"};
+    default:
+      if(f.fim) return {t:"Saia pelo alçapão da Torre!",a:"saida"};
+      if(!lido("guirlanda")) return {t:"Veja a ordem das flores na guirlanda da Estufa",a:"guirlanda"};
+      return {t:"Toque os sinos na ordem das flores",a:"sinos"};
+  }
+}
+function marcarPista(){
+  document.querySelectorAll(".pista").forEach(e=>e.classList.remove("pista"));
+  const el=$("#passo");
+  if(!S||!S.facil||!S.rodando){ el.classList.add("hidden"); return; }
+  const p=proximoPasso(); el.innerHTML="👉 "+p.t; el.classList.remove("hidden");
+  let alvo=p.a; const salaAlvo=LOC[alvo][0];
+  if(salaAlvo!==S.room){
+    const frente=ROOM_ORDER.indexOf(salaAlvo)>ROOM_ORDER.indexOf(S.room);
+    alvo=frente?FRENTE[S.room]:TRAS[S.room];
+    const m=document.querySelector(`.mroom[data-r="${salaAlvo}"]`); if(m) m.classList.add("pista");
+  }
+  const parede=LOC[alvo][1];
+  if(parede===S.wall){ const h=document.querySelector(`#box .hot[data-id="${alvo}"]`); if(h) h.classList.add("pista"); }
+  else $(((parede-S.wall+4)%4)===3?"#left":"#right").classList.add("pista");
+}
+
+let girando=false;
+function girar(dir){
+  if(girando||!S||!S.rodando||S.pausado||S.leitura||$("#modal").classList.contains("open")) return;
+  girando=true; const box=$("#box"); sfx.click();
+  box.style.transition="transform .22s ease-in, opacity .22s";
+  box.style.transform=`rotateY(${dir*24}deg)`; box.style.opacity=".1";
+  setTimeout(()=>{
+    S.wall=(S.wall+dir+4)%4; render();
+    box.style.transition="none"; box.style.transform=`rotateY(${-dir*24}deg)`; void box.offsetWidth;
+    box.style.transition="transform .26s ease-out, opacity .26s"; box.style.transform="rotateY(0deg)"; box.style.opacity="1";
+    setTimeout(()=>girando=false,260);
+  },220);
+}
+function irPara(room,wall){
+  fecharModal(); sfx.porta();
+  const f=$("#fade"); f.style.opacity="1";
+  setTimeout(()=>{ S.room=room; S.wall=wall; render(); f.style.opacity="0";
+    if(room!=="hall" && !S.f["visitou_"+room]){ S.f["visitou_"+room]=true;
+      toast({coz:"Cheiro de bolo velho. Uma cozinha grande, cheia de potes.",por:"Frio e úmido. O Porão está bem escuro.",maq:"Canos, engrenagens e um zumbido grave: a Sala de Máquinas.",bib2:"Cheiro de papel antigo. A Biblioteca Antiga guarda segredos.",est:"Flores por todo lado! A Estufa está quentinha e úmida.",cen:"Telas piscando: a Central de Informática ainda está ligada.",tor:"No alto da Torre, o vento sopra entre os sinos."}[room]); }
+  },320);
+}
+
+/* =========================================================
+   TEMPO, DICAS, PAUSA, FIM
+   ========================================================= */
+let relogio=null;
+function fmt(s){ return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+function atualizaTimer(){ const t=$("#timer"); t.textContent=fmt(Math.max(0,S.tempo)); t.classList.toggle("low",S.tempo<=60); }
+function iniciar(min,facil){
+  S=novoEstado(min); S.facil=!!facil; S.rodando=true;
+  for(const k in dicaNivel) delete dicaNivel[k];
+  $("#intro").classList.add("hidden"); $("#endscreen").classList.add("hidden");
+  renderInv(); render(); atualizaTimer();
+  clearInterval(relogio);
+  relogio=setInterval(()=>{
+    if(!S.rodando||S.pausado||S.leitura) return;
+    S.tempo--; atualizaTimer();
+    if(S.tempo<=10&&S.tempo>0) sfx.tick();
+    if(S.tempo===60) toast("⏰ Falta só 1 minuto!");
+    if(S.tempo<=0) perder();
+  },1000);
+  setTimeout(()=>toast("Você está no Hall da Torre. Gire com as setas e clique nos objetos!"),400);
+}
+$("#bHint").onclick=()=>{
+  if(!S||!S.rodando) return;
+  const m=missaoAtual(); const n=dicaNivel[m]||0; const dicas=MISSOES[m].dicas;
+  const lista=dicas.slice(0,n).map((d,i)=>`<li>${d}</li>`).join("");
+  modal("💡 Dicas — "+MISSOES[m].t,`
+    ${lista?`<ol class="journal">${lista}</ol>`:"<p>Ainda não pediu nenhuma dica para esta missão.</p>"}
+    ${n<dicas.length?`<div class="row"><button class="btn" id="maisDica">Ver dica ${n+1} de ${dicas.length} ${S.facil?"(grátis)":"(−30 s)"}</button></div>`:"<p class='muted'>Você já viu todas as dicas desta missão.</p>"}`,
+  el=>{ const b=el.querySelector("#maisDica"); if(b) b.onclick=()=>{ dicaNivel[m]=n+1; S.dicas++; if(!S.facil) S.tempo=Math.max(1,S.tempo-30); atualizaTimer(); sfx.click(); $("#bHint").onclick(); }; });
+};
+$("#bJournal").onclick=()=>{
+  if(!S) return;
+  modal("📓 Caderno de pistas",S.caderno.length?`<ul class="journal">${S.caderno.map(c=>`<li>${CLUES[c.k]?`<b>${CLUES[c.k].t}:</b> ${CLUES[c.k].q}${S.facil?`<br><span style="color:#9dffc4">👉 ${CLUES[c.k].f}</span>`:""}`:c.txt}</li>`).join("")}</ul>`:"<p>Nenhuma pista anotada ainda. Clique nos objetos para investigar: o que você ler fica salvo aqui.</p>");
+};
+function pausar(){
+  if(!S||!S.rodando) return;
+  S.pausado=!S.pausado; $("#bPause").textContent=S.pausado?"▶":"⏸";
+  if(S.pausado) modal("⏸ Pausado",`<p>O tempo está parado.</p><div class="row"><button class="btn" id="vol">Continuar</button></div>`,el=>el.querySelector("#vol").onclick=pausar);
+  else fecharModal();
+}
+$("#bPause").onclick=pausar;
+$("#bSound").onclick=()=>{ somLigado=!somLigado; $("#bSound").textContent=somLigado?"🔊":"🔇"; };
+$("#left").onclick=()=>girar(-1); $("#right").onclick=()=>girar(1);
+
+function estrelas(){
+  const frac=S.tempo/S.total;
+  let e = frac>.4?3: frac>.15?2:1;
+  if(S.dicas>=5) e=Math.min(e,2);
+  return e;
+}
+/* Praça Escola: avisa a janela do Computador Escola (a página que contém este jogo) */
+function avisarJanela(msg){ try{ if(window.parent!==window) window.parent.postMessage(msg,'*'); }catch(e){} }
+function vencer(){
+  if(!S.rodando) return;
+  S.rodando=false; fecharModal(); sfx.vitoria();
+  const usado=S.total-S.tempo, e=estrelas();
+  const chave="lumen2-recorde-"+S.total; const rec=+memoria.ler(chave)||0;
+  const novo = !rec || usado<rec; if(novo) memoria.gravar(chave,usado);
+  avisarJanela({ tipo: 'escape:fim', fase: 2, venceu: true, id: (S.idPartida = S.idPartida || Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), restante: S.tempo, usado, estrelas: e, dicas: S.dicas, total: S.total, novoRecorde: novo });
+  const el=$("#endscreen");
+  el.innerHTML=`<h1>Vocês escaparam! 🎉</h1>
+    <div class="stars">${"★".repeat(e)}<span style="opacity:.25">${"★".repeat(3-e)}</span></div>
+    <p>O alçapão se abre e o vento da torre sopra no seu rosto. No pé da escada, o Prof. Lúmen aplaude, com um bolo nas mãos:</p>
+    <p><i>“Vocês resolveram os oito quartos da minha torre! Cadeados, receitas, binário, cifras, contas e até golpes de e-mail. Agora sim, são meus assistentes-chefes!”</i> 🐱 Pixel aprova.</p>
+    <p><b>Tempo:</b> ${fmt(usado)} · <b>Dicas usadas:</b> ${S.dicas} ${novo?" · 🏆 <b>Novo recorde!</b>":` · Recorde: ${fmt(rec)}`}</p>
+    <div class="row"><button class="btn" id="denovo">Jogar de novo</button></div>`;
+  el.classList.remove("hidden"); el.querySelector("#denovo").onclick=mostrarIntro;
+}
+function perder(){
+  S.rodando=false; fecharModal(); sfx.erro();
+  const m=missaoAtual();
+  avisarJanela({ tipo: 'escape:fim', fase: 2, venceu: false, missao: m + 1, dicas: S.dicas, total: S.total });
+  const el=$("#endscreen");
+  el.innerHTML=`<h1>O tempo acabou! ⏰</h1>
+    <h3>A torre entrou no Modo Trancado até amanhã.</h3>
+    <p>Calma, ninguém se machucou: o Prof. Lúmen vai abrir tudo de manhã. Vocês chegaram até a <b>missão ${m+1} de 8</b>: ${MISSOES[m].t.toLowerCase()}.</p>
+    <p class="muted">Dica: o Caderno guarda tudo o que vocês já leram, e o mapa no canto leva direto às salas abertas.</p>
+    <div class="row"><button class="btn" id="denovo">Tentar de novo</button></div>`;
+  el.classList.remove("hidden"); el.querySelector("#denovo").onclick=mostrarIntro;
+}
+let minEscolhido=40, facilEscolhido=true;
+/* recorde: se o navegador não deixar salvar, guarda só na memória da sessão */
+const memoria=(()=>{ const local={};
+  return { ler:k=>{ try{ return localStorage.getItem(k); }catch(e){ return local[k]; } },
+           gravar:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ local[k]=v; } } }; })();
+function mostrarIntro(){
+  $("#endscreen").classList.add("hidden"); $("#intro").classList.remove("hidden");
+  const rec=+memoria.ler("lumen2-recorde-"+minEscolhido*60);
+  $("#best").textContent= rec?`🏆 Recorde neste modo: ${fmt(rec)}`:"";
+}
+document.querySelectorAll(".diff").forEach(d=>d.onclick=()=>{
+  document.querySelectorAll(".diff").forEach(x=>x.classList.remove("sel")); d.classList.add("sel");
+  minEscolhido=+d.dataset.min; facilEscolhido=d.dataset.facil==="1"; sfx.click(); mostrarIntro();
+});
+$("#bStart").onclick=()=>iniciar(minEscolhido,facilEscolhido);
+
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(e.key==="Escape") fecharModal();
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A") girar(-1);
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D") girar(1);
+  if(e.key==="p"||e.key==="P") pausar();
+});
+
+/* escala para caber na tela */
+function encaixar(){ const s=Math.min(innerWidth/1280,innerHeight/720); $("#game").style.transform=`scale(${s})`; }
+addEventListener("resize",encaixar); encaixar();
+
+/* cena de fundo atrás da abertura */
+S=novoEstado(30); render(); S=null; mostrarIntro();
+
+/* gancho de teste/integração (Praça Escola) */
+window.LumenEscape={ get estado(){return S;}, iniciar, render };
+})();
+</script>
+</body>
+</html>

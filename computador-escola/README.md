@@ -754,7 +754,7 @@ npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem re
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando
 npm run teste:cobrinha        # a Cobrinha da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, virar com o mouse, acelerar, o professor assistindo, robôs e arena fechada
 npm run teste:escape        # o Escape Room do Prof. Lúmen: o prédio na Praça, a dica de 30 s e o jogo do início ao fim
-npm run teste:escape-regras # o gabarito, as estrelas e o resumo do Escape Room, sem tela
+npm run teste:escape-regras # o gabarito, as estrelas, o pagamento e o resumo do Escape Room (fases 1 e 2), sem tela
 npm run teste:cobrinha-regras # as regras da Cobrinha, sem tela e sem rede (1 segundo): virar, comer, acelerar, bater no corpo, cabeça com cabeça, robôs, turmas e 20 alunos
 npm run teste:restaurante     # o Restaurante do Digão: o prédio na Praça, o jogo abre (Ruffle, sem internet) e desenha, menu e jogo novo, o aviso de cada mês e do fim do ano, pausa ao minimizar e fecha
 npm run teste:praca           # a Praça Escola em 3 computadores: a abertura (maquete), a cidade em 3D e em 2D, andar, conversar, a cidade que cresce, tarefas, novela, eventos urgentes e especiais, Hora da Praça, moedas, jogar, mural, votação e comandos do instrutor
@@ -907,6 +907,7 @@ app/js/agar-regras.js    as regras do Agar da Turma (a arena de cada turma, os r
                          vírus), usadas pelo servidor da sala e pelo modo navegador; apps/agar.js: a janela do jogo
                          (desenho num canvas, suavizado entre uma resposta e outra)
 app/js/escape-regras.js  as regras do Escape Room do Prof. Lúmen (gabarito, estrelas); apps/escape.js: a janela; app/escape-room/: o jogo
+app/escape-room/fase2.html    a Fase 2 do Escape Room: A Torre do Prof. Lúmen (8 quartos mais difíceis: cadeado, receita, cofre com luz UV, binário, cifra de César, conta de planilha, golpes de e-mail e sinos); mesmo pagamento pelo tempo que sobra; a janela do Escape Room tem os botões Fase 1 e Fase 2
 app/js/cobrinha-regras.js as regras da Cobrinha da Turma (a arena de cada turma, o corpo que segue a cabeça,
                          acelerar, bater no corpo e os robôs), usadas pelo servidor da sala e pelo modo navegador;
                          apps/cobrinha.js: a janela do jogo (o mesmo visual do Agar)

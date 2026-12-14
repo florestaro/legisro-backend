@@ -39,4 +39,11 @@ ok(placar.banco(ana).saldo === 2000 && jogo.venceu(ana, { id: 'x9', restante: 15
 const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'escape-room', 'index.html'), 'utf8');
 ok(html.includes('"5816"') && html.includes('FORMULA = ["verde","roxo","laranja"]') && html.includes('PIXEL') && html.includes('S.tempo-30'), 'o jogo usa as mesmas respostas e o custo de 30 s por dica');
 ok(html.includes("window.LumenEscape") && html.includes("escape:fim"), 'o jogo tem o gancho LumenEscape e avisa a janela quando acaba');
+// Fase 2 (A Torre, 8 quartos): respostas do jogo, totais pagos e resumo.
+const f2 = fs.readFileSync(path.join(__dirname, '..', 'app', 'escape-room', 'fase2.html'), 'utf8');
+ok(['"7421"', '"391"', '"62"', 'ARQUIVO', 'DUTXLYR', 'soma()===19', 'window.LumenEscape', "fase: 2"].every((t) => f2.includes(t)), 'fase 2: respostas dos 8 quartos, gancho LumenEscape e aviso com fase: 2');
+ok(/de 8/.test(R.resumo({ tipo: 'escape:fim', venceu: false, missao: 5, fase: 2 }).texto), 'fase 2: "missão X de 8" ao perder');
+const pf2 = jogo.venceu({ ...ana, id: 'b2' }, { id: 'f2a', restante: 1200, total: 2400, fase: 2 });
+ok(pf2.centavos === 500, 'fase 2 (40 min) paga pelo tempo que sobrou: metade = R$ 5');
+ok(!jogo.venceu({ ...ana, id: 'b3' }, { id: 'f2b', restante: 100, total: 2000, fase: 2 }).centavos, 'tempo total que não existe em nenhuma fase é ignorado');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
