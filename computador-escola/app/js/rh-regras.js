@@ -194,7 +194,7 @@
         id: s.id, vaga: s.vaga, turma: s.turma, por: s.por, agora: t, ...f, esperados, nota: NOTA_MINIMA,
         provas: PROVAS.map((p, i) => ({ id: p.id, nome: p.nome, icone: p.icone, duracao: dur(i), descricao: p.descricao })),
         participantes: lista(s).map((p) => ({ id: p.id, nome: p.nome, avatar: p.avatar, respondeu: PROVAS.map((_, i) => p.respostas[i] != null) })),
-        entrou: !!eu, inicio: s.inicio,
+        entrou: !!eu, inicio: s.inicio, demo: s.demo,
       };
       if (f.fase === 'prova') {
         const c = s.conteudo, i = f.indice;
@@ -212,12 +212,14 @@
 
     return {
       PROVAS, NOTA_MINIMA, montar, corrigir, distancia,
-      criar({ vaga, turma, por, semente } = {}) {
+      // só para a demonstração no navegador: os colegas de teste precisam do gabarito para responder
+      gabarito: () => (atual ? atual.conteudo : null),
+      criar({ vaga, turma, por, semente, demo } = {}) {
         if (atual && !atual.encerrada && fase(atual).fase !== 'fim') throw new Error('Já tem uma seleção em andamento. Encerre antes de abrir outra.');
         ultimoId = Math.max(relogio(), ultimoId + 1);
         atual = {
           id: ultimoId, vaga: texto(vaga, 60) || 'Escrevente do Cartório', turma: texto(turma, 40), por: texto(por, 80),
-          inicio: null, encerrada: false, participantes: new Map(), conteudo: montar(semente || ultimoId), resultado: null,
+          inicio: null, encerrada: false, demo: !!demo, participantes: new Map(), conteudo: montar(semente || ultimoId), resultado: null,
         };
         return publica();
       },

@@ -13,11 +13,16 @@ window.CE = window.CE || {};
     id: 'rh', nome: 'RH', icone: '💼', semIcone: true, largura: 820, altura: 640,
     abrir(corpo) {
       corpo.classList.add('rh-app');
-      const instrutor = CE.sessao.usuario && CE.sessao.usuario.papel === 'instrutor';
+      const papelInstrutor = CE.sessao.usuario && CE.sessao.usuario.papel === 'instrutor';
+      let E = null;
+      // na demonstração do navegador a instrutora também é candidata
+      const emDemo = () => !!(E && E.demo);
       const meuId = CE.sessao.usuario && CE.sessao.usuario.id;
-      let E = null, desvio = 0, fechou = false, ocupado = false;
+      let desvio = 0, fechou = false, ocupado = false;
       let provaVista = -1, avisoVisto = '', respostas = {}, enviando = null, partesDitado = null;
 
+      const ehInstr = () => !!papelInstrutor && !emDemo();
+      const botaoDemo = () => (window.api ? [] : [el('button', { class: 'botao secundario', type: 'button', 'data-acao': 'rh-demo', onclick: () => { respostas = {}; partesDitado = null; provaVista = -1; corpo.dataset.chave = ''; chamar('rh:demo').then(atualizar, erro); } }, '🎬 Demonstração com 3 colegas de teste')]);
       const agora = () => Date.now() + desvio;
       const el = (...a) => CE.el(...a);
       const erro = (e) => CE.avisar((e && e.message) || 'Não deu certo agora.');
@@ -35,20 +40,20 @@ window.CE = window.CE || {};
       }
       const enviar = (prova) => {
         const r = respostas[prova];
-        if (!r || instrutor) return;
+        if (!r || ehInstr()) return;
         chamar('rh:responder', { prova, ...r }).catch(() => {});
       };
       const agendar = (prova) => { clearTimeout(enviando); enviando = setTimeout(() => enviar(prova), 1200); };
 
       // ---------- as telas ----------
       function semSelecao() {
-        if (!instrutor) return [el('p', { class: 'rh-nota', 'data-rh': 'sem' }, 'Não tem seleção aberta agora. Quando o professor abrir uma vaga, ela aparece aqui.')];
+        if (!ehInstr()) return [el('p', { class: 'rh-nota', 'data-rh': 'sem' }, 'Não tem seleção aberta agora. Quando o professor abrir uma vaga, ela aparece aqui.'), ...botaoDemo()];
         const vaga = el('input', { class: 'campo', 'data-campo': 'rh-vaga', value: 'Escrevente do Cartório', maxlength: 60 });
         const turma = el('input', { class: 'campo', 'data-campo': 'rh-turma', placeholder: 'Turma (vazio: todas)', maxlength: 40 });
         return [
           el('p', { class: 'rh-nota' }, 'Abra uma seleção: os alunos entram na sala, esperam todo mundo chegar e fazem 5 provas ao mesmo tempo. A melhor média é contratada (mínimo 50 pontos) e ganha R$ 50 no Banco dos Jogos.'),
           el('label', {}, 'Vaga: ', vaga), el('label', {}, ' Turma: ', turma),
-          el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-abrir', onclick: () => chamar('rh:criar', { vaga: vaga.value, turma: turma.value }).then(atualizar, erro) }, '📋 Abrir a seleção'),
+          ...botaoDemo(), el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-abrir', onclick: () => chamar('rh:criar', { vaga: vaga.value, turma: turma.value }).then(atualizar, erro) }, '📋 Abrir a seleção'),
         ];
       }
       const lista = (o) => el('ul', { class: 'rh-lista', 'data-rh': 'sala' }, ...o.participantes.map((p) => el('li', { class: p.id === meuId ? 'eu' : '' }, `${p.avatar} ${p.nome}`)));
@@ -56,7 +61,7 @@ window.CE = window.CE || {};
         const faltam = Math.max(0, (E.esperados || 0) - E.participantes.length);
         const bloco = [el('p', { class: 'rh-espera', 'data-rh': 'espera' }, '⏳ Aguardando a entrada de todos para iniciar a prova'),
           el('p', { class: 'rh-nota' }, `${E.participantes.length} na sala${E.esperados ? ` de ${E.esperados} alunos conectados` : ''}${faltam ? `: faltam ${faltam}` : ''}.`), lista(E)];
-        if (instrutor) {
+        if (ehInstr()) {
           bloco.push(el('p', { class: 'rh-nota' }, 'A prova começa sozinha quando todos os alunos conectados entrarem. Ou você pode iniciar agora.'),
             el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-iniciar', onclick: () => chamar('rh:iniciar').then(atualizar, erro) }, '▶️ Iniciar agora'));
         } else if (!E.entrou) {
@@ -75,7 +80,7 @@ window.CE = window.CE || {};
       }
       function prova() {
         const i = E.indice, p = E.provas[i], c = E.conteudo || {};
-        if (instrutor) return [cabecalho(), el('p', { class: 'rh-nota' }, p.descricao), painelRespostas()];
+        if (ehInstr()) return [cabecalho(), el('p', { class: 'rh-nota' }, p.descricao), painelRespostas()];
         if (!E.entrou) return [el('p', { class: 'rh-nota' }, 'A seleção já começou e você não entrou na sala. Na próxima, chegue cedo.')];
         const partes = [cabecalho(), el('p', { class: 'rh-nota' }, p.descricao)];
         const r = (respostas[i] = respostas[i] || {});
@@ -121,21 +126,22 @@ window.CE = window.CE || {};
       }
       function intervalo() {
         const p = E.provas[E.proximo];
-        return [el('p', { class: 'rh-espera' }, '☕ Intervalo'), el('p', {}, `Prova ${E.proximo + 1} em ${seg(E.resta)} segundos: ${p.icone} ${p.nome}`), el('p', { class: 'rh-nota' }, p.descricao), ...(instrutor ? [painelRespostas()] : [])];
+        return [el('p', { class: 'rh-espera' }, '☕ Intervalo'), el('p', {}, `Prova ${E.proximo + 1} em ${seg(E.resta)} segundos: ${p.icone} ${p.nome}`), el('p', { class: 'rh-nota' }, p.descricao), ...(ehInstr() ? [painelRespostas()] : [])];
       }
       function fim() {
         const R = E.resultado;
         const partes = [];
-        if (!instrutor && E.meu) {
+        if (!ehInstr() && E.meu) {
           partes.push(E.meu.contratado
             ? el('div', { class: 'rh-resultado bom', 'data-rh': 'contratado' }, el('h3', {}, '🎉 Parabéns! Você foi contratado!'), el('p', {}, `Vaga: ${R.vaga}. Sua média foi ${E.meu.media}, a maior da turma. Seu prêmio de R$ 50 já está no Banco dos Jogos.`))
             : el('div', { class: 'rh-resultado', 'data-rh': 'nao-contratado' }, el('h3', {}, 'Não foi dessa vez'), el('p', {}, `Sua média foi ${E.meu.media} e você ficou em ${E.meu.lugar}º lugar. ${R.contratado ? `Quem foi contratado fez ${R.contratado.media} pontos.` : `Ninguém chegou aos ${R.notaMinima} pontos da vaga.`} Treine e tente na próxima: o mérito vem do esforço!`)));
-        } else if (instrutor) {
+        } else if (ehInstr()) {
           partes.push(el('div', { class: 'rh-resultado' }, el('h3', {}, R.contratado ? `🎉 Contratado: ${R.contratado.avatar} ${R.contratado.nome} (média ${R.contratado.media})` : 'Ninguém atingiu a nota mínima: a vaga continua aberta.')));
         }
         partes.push(el('table', { class: 'rh-tabela', 'data-rh': 'ranking' }, el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Candidato'), ...E.provas.map((p) => el('th', {}, p.icone)), el('th', {}, 'Média'), el('th', {}, ''))),
           el('tbody', {}, ...R.ranking.map((x, k) => el('tr', { class: x.id === meuId ? 'eu' : '' }, el('td', {}, MEDALHA[k] || `${k + 1}º`), el('td', {}, `${x.avatar} ${x.nome}`), ...x.notas.map((n) => el('td', {}, String(n))), el('td', {}, el('strong', {}, String(x.media))), el('td', {}, x.contratado ? '✅ Contratado' : '—'))))));
-        if (instrutor) partes.push(el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-nova', onclick: () => { respostas = {}; partesDitado = null; provaVista = -1; chamar('rh:encerrar').then(atualizar, erro); } }, '📋 Nova seleção'));
+        if (ehInstr()) partes.push(el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-nova', onclick: () => { respostas = {}; partesDitado = null; provaVista = -1; chamar('rh:encerrar').then(atualizar, erro); } }, '📋 Nova seleção'));
+        if (emDemo()) partes.push(...botaoDemo());
         return partes;
       }
 
@@ -148,7 +154,7 @@ window.CE = window.CE || {};
           if (E.fase === 'espera') partes.push(...espera());
           else if (E.fase === 'contagem') partes.push(...contagem());
           else if (E.fase === 'prova') {
-            if (provaVista !== E.indice) { provaVista = E.indice; if (E.indice !== 0) CE.voz && CE.voz.falar && !instrutor && CE.voz.falar(E.provas[E.indice].descricao, { forcar: true, velocidade: 1.1 }); }
+            if (provaVista !== E.indice) { provaVista = E.indice; if (E.indice !== 0) CE.voz && CE.voz.falar && !ehInstr() && CE.voz.falar(E.provas[E.indice].descricao, { forcar: true, velocidade: 1.1 }); }
             partes.push(...prova());
           } else if (E.fase === 'intervalo') { clearTimeout(enviando); partes.push(...intervalo()); }
           else if (E.fase === 'apurando') partes.push(el('p', { class: 'rh-espera' }, '🧾 O RH está conferindo as provas…'));
@@ -156,7 +162,7 @@ window.CE = window.CE || {};
         }
         // não recria a tela de digitação a cada segundo (perderia o foco): só quando muda de fase ou de prova
         const chave = E ? `${E.fase}|${E.indice}|${E.participantes.length}|${E.entrou}|${E.resultado ? 1 : 0}` : 'sem';
-        if (corpo.dataset.chave === chave && E && E.fase === 'prova') { const t = corpo.querySelector('[data-rh="tempo"]'); if (t) t.textContent = `⏱️ ${mmss(E.fim - agora())}`; if (instrutor) { const old = corpo.querySelector('[data-rh="painel"]'); if (old) old.replaceWith(painelRespostas()); } return; }
+        if (corpo.dataset.chave === chave && E && E.fase === 'prova') { const t = corpo.querySelector('[data-rh="tempo"]'); if (t) t.textContent = `⏱️ ${mmss(E.fim - agora())}`; if (ehInstr()) { const old = corpo.querySelector('[data-rh="painel"]'); if (old) old.replaceWith(painelRespostas()); } return; }
         if (corpo.dataset.chave === chave && E && E.fase === 'contagem') { const c = corpo.querySelector('[data-rh="contagem"]'); if (c) { c.textContent = String(Math.max(1, Math.ceil((E.inicio - agora()) / 1000))); return; } }
         corpo.dataset.chave = chave;
         corpo.replaceChildren(topo, ...partes);

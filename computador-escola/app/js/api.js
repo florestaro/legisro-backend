@@ -34,7 +34,40 @@ window.CE = window.CE || {};
   // Sala de aula no navegador de teste: só este computador (a rede só funciona no programa instalado).
   const salaTeste = { pausada: false, mensagem: null, presencas: {} };
   let rhTeste = null; // o RH no navegador de teste (regras em rh-regras.js)
-  const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contratou: (v, sel) => placar().bancoCreditar(v, 5000, `RH: contratado como ${sel.vaga}`, `rh:${sel.id}:${v.id}`) }));
+  const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contratou: (v, sel) => !/^demo-/.test(v.id) && placar().bancoCreditar(v, 5000, `RH: contratado como ${sel.vaga}`, `rh:${sel.id}:${v.id}`) }));
+  // 3 colegas de teste para ver o RH funcionando: um forte, um médio e uma que se atrapalha. As provas são 4x mais rápidas.
+  let timerDemoRH = null;
+  function demoRH() {
+    clearInterval(timerDemoRH);
+    rhTeste = CE.rhRegras(undefined, { escala: 0.25, esperados: () => 0, contratou: () => {} });
+    const bots = [{ id: 'demo-ana', nome: 'Ana (teste)', avatar: '👩', f: 0.95 }, { id: 'demo-bruno', nome: 'Bruno (teste)', avatar: '👨', f: 0.6 }, { id: 'demo-carla', nome: 'Carla (teste)', avatar: '🧑', f: 0.3 }];
+    rhTeste.criar({ vaga: 'Escrevente do Cartório', turma: '', por: 'Demonstração', demo: true });
+    bots.forEach((b) => rhTeste.entrar({ ...b, turma: '' }));
+    rhTeste.entrar(atual);
+    rhTeste.iniciar();
+    const enviados = new Set();
+    timerDemoRH = setInterval(() => {
+      try {
+        const st = rhTeste.estado(bots[0]);
+        if (!st || st.fase === 'fim') { clearInterval(timerDemoRH); return; }
+        if (st.fase !== 'prova') return;
+        const g = rhTeste.gabarito(), i = st.indice;
+        bots.forEach((b, n) => {
+          const chave = `${b.id}:${i}`; if (enviados.has(chave)) return;
+          if (st.resta > (st.fim - st.ini) * (1 - 0.35 - n * 0.1)) return; // cada um responde em um momento
+          enviados.add(chave);
+          const f = b.f;
+          const piora = (t) => [...t].map((c, k) => ((k * 7 + n * 3) % 100) / 100 < f ? c : 'x').join('');
+          if (i === 0) rhTeste.responder(b, { prova: 0, texto: piora(g.ditado.slice(0, Math.round(g.ditado.length * Math.min(1, f + 0.15)))) });
+          else if (i === 1) rhTeste.responder(b, { prova: 1, texto: piora(g.copia.slice(0, Math.round(g.copia.length * f * 0.7))) });
+          else if (i === 2) rhTeste.responder(b, { prova: 2, linhas: g.registro.erradas.slice(0, Math.max(1, Math.round(4 * f))) });
+          else if (i === 3) rhTeste.responder(b, { prova: 3, respostas: g.contas.map((q, k) => (((k + n) % 5) / 5 < f ? q.certa : (q.certa + 1) % q.opcoes.length)) });
+          else rhTeste.responder(b, { prova: 4, respostas: g.atendimento.map((q, k) => (((k + n) % 5) / 5 < f ? q.pontos.indexOf(100) : q.pontos.indexOf(50))) });
+        });
+      } catch (erro) { /* a demonstração não derruba o resto */ }
+    }, 800);
+    return rhTeste.estado(atual);
+  }
   let corridasTeste = null; // a corrida de digitação no navegador de teste (regras em corrida-regras.js)
   const corridas = () => (corridasTeste = corridasTeste || CE.corridaRegras());
   let gincanasTeste = null; // a gincana no navegador de teste (regras em gincana-regras.js)
@@ -182,6 +215,8 @@ window.CE = window.CE || {};
           return link.download;
         },
         'sala:pausar': () => (salaTeste.pausada = !!a[0]),
+        // Demonstração (só no navegador): você é candidato e 3 colegas de teste entram e fazem as provas sozinhos.
+        'rh:demo': () => { if (!atual) throw new Error('Entre primeiro.'); return demoRH(); },
         'rh:criar': () => { soInstrutor(); return rh().criar({ ...(a[0] || {}), por: atual.nome }); },
         'rh:iniciar': () => { soInstrutor(); return rh().iniciar(); },
         'rh:encerrar': () => { soInstrutor(); return rh().encerrar(); },
