@@ -746,7 +746,7 @@ npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: co
 npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
 npm run teste:praca-funcoes   # a trava das 39 funções da Praça (sem tela): catálogo, tudo desligado recusado, ligar uma só liberta só ela
 npm run teste:sincronia       # a sincronização do progresso, sem tela: mesclagem, moedas sem duplicar, cartão, servidor de referência e sem internet
-npm run teste:escape-regras   # o Escape Room sem tela: os 5 cadeados, penalidades, tempo, faixas de prêmio e limite de R$ 20 por dia
+npm run teste:escape-regras   # o pagamento do Escape Room do Prof. Lúmen (tempo que sobra vira reais, limite de R$ 20 por dia)
 npm run teste:rh-regras      # o RH sem tela (1 segundo): sala de espera, as 5 provas no mesmo relógio, notas, pagamento por produtividade e destaque
 npm run teste:sala-rh         # o RH em 3 computadores: o Professor Escola no prédio, a espera, as 5 provas, a Ana contratada e o Bruno não (porta 47127)
 npm run teste:banco-jogos     # o Banco dos Jogos, sem tela (1 segundo): faixas em reais, XP, nível, bônus, prêmios, limite diário, Digão, cédulas, extrato e retirada
@@ -912,7 +912,7 @@ app/js/praca-funcoes.js  as 39 funções numeradas da Praça (F01...F39) e a tra
 app/js/sincronia-regras.js as regras da sincronização do progresso (juntar dois progressos, código do aluno, cartão);
                          src/sincronia.js: o agente do PC do instrutor; apps/sincronia.js: a janela;
                          scripts/servidor-sincronia.js: o servidor de referência
-app/js/escape-regras.js    as regras do Escape Room (Fuga da Sala de Informática: 5 cadeados em 10 minutos, o tempo que sobra vira reais)
+app/js/escape-regras.js    o pagamento do Escape Room (O Laboratório do Prof. Lúmen: o tempo que sobra vira reais); o jogo fica em app/jogos/escape-lumen/
 app/js/rh-regras.js        as regras do RH (a seleção da turma: sala de espera, 5 provas, notas e contratação)
 app/js/apps/rh.js          a janela do RH (aluno e instrutora)
 app/js/apps/bancojogos.js a janela do Banco dos Jogos (nível por jogo, moedas guardadas, extrato e saque)

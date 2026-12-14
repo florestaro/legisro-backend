@@ -198,17 +198,14 @@ prova por vaga), que reaparecem no diálogo do RH quando a F20 for religada.
 
 ## 6d. Escape Room (sempre ligado)
 
-O prédio `escape` (🔐, ao lado da Estação Madeira-Mamoré, que encolheu de 9 para 7 quadrinhos de largura) abre o jogo
-**Fuga da Sala de Informática** (`app/js/apps/escape.js`; regras em `app/js/escape-regras.js`). Cada aluno joga sozinho:
-explora uma **sala** (computador, arquivo, celular, cofre e porta, cada um com um cadeado) e tem **10 minutos** para abrir os **5 cadeados**, em qualquer ordem, com o que aprendeu no curso (atalhos de teclado, contar arquivos por tipo,
-achar a mensagem de golpe, somar uma lista de compras como na planilha e decifrar uma palavra pela cifra de César).
-Os cadeados são sorteados a cada fuga (dá para jogar de novo). Resposta errada tira **15 s**; cada dica tira **30 s**.
-O gabarito fica só no servidor da sala.
+O prédio `escape` (🔐, ao lado da Estação Madeira-Mamoré, que encolheu de 9 para 7 quadrinhos de largura) abre
+**O Laboratório do Prof. Lúmen**, um escape room 2,5D de 4 salas e 5 missões. O jogo é o HTML gerado, **sem nenhuma alteração**
+(`app/jogos/escape-lumen/index.html`, SHA-256 `a3f35c28…113eca`); a janela (`app/js/apps/escape.js`) só o coloca num quadro e
+observa `window.LumenEscape.estado`. Dificuldades: Explorador 25 min (mostra o próximo passo), Detetive 18 min, Relâmpago 12 min.
 
-**Pagamento em reais no Banco dos Jogos** (pelo tempo que sobra no relógio ao escapar): mais de 60% = **R$ 10**
-(Mestre da fuga), 40% = R$ 6, 20% = R$ 4, qualquer sobra = R$ 2. Quem não escapa mas abriu 2 cadeados ou mais ganha
-**R$ 0,50** (participou). Cada fuga é paga uma só vez e o limite é **R$ 20 por dia** no Escape Room. Não tem nível/XP
-(fica fora da regra "Mestre nos três jogos"). Testes: `npm run teste:escape-regras`.
+**Pagamento em reais no Banco dos Jogos** (`app/js/escape-regras.js`): ao escapar, o tempo que sobrou vira dinheiro:
+R$ 10,00 × (tempo que sobrou ÷ tempo total), no mínimo R$ 1,00. Cada fuga é paga uma só vez e o limite é **R$ 20 por dia**.
+Quem não escapa não ganha. Sem nível/XP. Testes: `npm run teste:escape-regras`.
 
 ## 7. Desafios conhecidos (a resolver na reintrodução)
 

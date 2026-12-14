@@ -106,7 +106,6 @@ function criarCanais(dados, extras = {}) {
   });
   // O Escape Room da Praça (cada aluno na sua sala, na memória): quanto mais tempo sobra no relógio, mais reais no Banco dos Jogos.
   const escape = criarEscape(undefined, {
-    duracao: process.env.CE_ESCAPE_DURACAO ? Number(process.env.CE_ESCAPE_DURACAO) : undefined,
     pagou: (quem, centavos, motivo, chave, limite) => placar.bancoPagarJogo(quem, centavos, motivo, chave, limite, 'escape'),
   });
   const corridas = criarCorridas(); // corrida de digitação da turma (só na memória, como a sala ao vivo)
@@ -412,11 +411,7 @@ function criarCanais(dados, extras = {}) {
     },
 
     // ---------- RH: a seleção da turma (regras em app/js/rh-regras.js) ----------
-    'escape:estado': (s) => { exigirSessao(s); return escape.estado(s.usuario); },
-    'escape:iniciar': (s) => { exigirSessao(s); return escape.iniciar(s.usuario); },
-    'escape:tentar': (s, dados) => { exigirSessao(s); return escape.tentar(s.usuario, dados); },
-    'escape:dica': (s, dados) => { exigirSessao(s); return escape.dica(s.usuario, dados); },
-    'escape:desistir': (s) => { exigirSessao(s); return escape.desistir(s.usuario); },
+    'escape:venceu': (s, dados) => { exigirSessao(s); return escape.venceu(s.usuario, dados); },
     'rh:criar': (s, opcoes = {}) => { exigirInstrutor(s); return rh.criar({ ...opcoes, por: s.usuario.nome }); },
     'rh:iniciar': (s) => { exigirInstrutor(s); return rh.iniciar(); },
     'rh:encerrar': (s) => { exigirInstrutor(s); return rh.encerrar(); },
