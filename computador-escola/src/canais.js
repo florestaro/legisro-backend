@@ -3,19 +3,24 @@
 // no modo sala de aula, o computador do instrutor guarda uma sessão para cada computador de aluno.
 const os = require('os');
 const criarCorridas = require('../app/js/corrida-regras');
+const criarRH = require('../app/js/rh-regras');
+const criarEscape = require('../app/js/escape-regras');
 const criarGincanas = require('../app/js/gincana-regras');
 const jornalRegras = require('../app/js/jornal-regras');
 const criarPraca = require('../app/js/praca-regras');
 const criarNegocio = require('../app/js/negocio-regras');
 const criarAgar = require('../app/js/agar-regras');
 const criarCobrinha = require('../app/js/cobrinha-regras');
+const criarPlacar = require('../app/js/placar-regras');
+const { criarSincronia } = require('./sincronia');
 
 // Chaves que a tela pode usar: "progresso:<id>", "arquivos:<id>", "email:<id>" (a caixa de e-mail do aluno) e
 // "empresa:<id>" (a empresa de treino do Gestão Fácil).
 // Cada aluno só lê e grava os próprios dados; o instrutor pode ler e gravar os de todos.
 const TIPOS_DE_DADOS = ['progresso', 'arquivos', 'email', 'empresa'];
 
-function criarCanais(dados) {
+function criarCanais(dados, extras = {}) {
+  const sincronia = extras.sincronia || criarSincronia({ dados });
   // "semSessao": a tela volta para a entrada (a conta foi aberta em outro computador, foi removida, ou a sessão acabou).
   const erroSemSessao = (texto) => Object.assign(new Error(texto), { semSessao: true });
   function exigirSessao(s) {
@@ -87,11 +92,30 @@ function criarCanais(dados) {
   // A sala de aula ao vivo: quem está em cada computador e o que está fazendo (só na memória).
   const presencas = new Map(); // id do usuário -> { usuario, pc, atividade, em }
   const sala = { pausada: false, mensagens: [] };
+  // O RH da Praça (seleção da turma: sala de espera, 5 provas, o melhor é contratado). Só na memória; todos são contratados
+  // e recebem o salário por produtividade (e o melhor, o bônus de destaque) no Banco dos Jogos (placar-regras.js).
+  const rh = criarRH(undefined, {
+    escala: Number(process.env.CE_RH_ESCALA) || 1,
+    treino: process.env.CE_RH_TREINO != null && process.env.CE_RH_TREINO !== '' ? Number(process.env.CE_RH_TREINO) : 60000, // o tutorial de 1 minuto (só os testes encurtam)
+    esperados: (turma) => [...presencas.values()].filter((p) => Date.now() - p.em < 45000 && p.usuario.papel !== 'instrutor' && (!turma || p.usuario.turma === turma)).length,
+    contagem: process.env.CE_RH_CONTAGEM ? Number(process.env.CE_RH_CONTAGEM) : undefined,
+    pagou: (rank, sel) => rank.forEach((v) => {
+      placar.bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`);
+      if (v.bonus) placar.bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`);
+    }),
+  });
+  // O Escape Room da Praça (cada aluno joga na sua tela): quanto mais tempo sobra no relógio, mais reais no Banco dos Jogos.
+  const escape = criarEscape(undefined, {
+    pagou: (quem, centavos, motivo, chave, limite) => placar.bancoPagarJogo(quem, centavos, motivo, chave, limite, 'escape'),
+  });
   const corridas = criarCorridas(); // corrida de digitação da turma (só na memória, como a sala ao vivo)
   const gincanas = criarGincanas(); // gincana ao vivo (na memória; o resultado final fica guardado para o jornal)
   const negocio = criarNegocio(); // Do Campo ao Balcão: o jogo da hamburgueria (na memória; o resultado final fica guardado)
-  const agar = criarAgar(); // Agar da Turma: a arena das bolinhas de cada turma (só na memória)
-  const cobrinha = criarCobrinha(); // Cobrinha da Turma: a arena das cobrinhas de cada turma (só na memória)
+  // O placar dos jogos: anota as moedas de quem vence (o pódio das rodadas, os anos do Restaurante do Digão) até o
+  // computador do aluno receber (fica no disco do instrutor).
+  const placar = criarPlacar({ ler: () => dados.ler('placar-jogos', null), salvar: (v) => dados.salvar('placar-jogos', v) });
+  const agar = criarAgar(undefined, undefined, { premiar: placar.premiarRodada, proficiencia: placar.proficienciaRodada, valores: placar.REGRAS.agar.podio }); // Agar da Turma: a arena das bolinhas de cada turma (só na memória)
+  const cobrinha = criarCobrinha(undefined, undefined, { premiar: placar.premiarRodada, proficiencia: placar.proficienciaRodada, valores: placar.REGRAS.cobrinha.podio }); // Cobrinha da Turma (só na memória)
   const ajudasContadas = new Set(); // monitor > colega : pedido (cada ajuda conta uma vez só)
   const exigirMonitor = (s) => {
     exigirSessao(s);
@@ -386,6 +410,14 @@ function criarCanais(dados) {
       return m;
     },
 
+    // ---------- RH: a seleção da turma (regras em app/js/rh-regras.js) ----------
+    'escape:venceu': (s, dados) => { exigirSessao(s); return escape.venceu(s.usuario, dados); },
+    'rh:criar': (s, opcoes = {}) => { exigirInstrutor(s); return rh.criar({ ...opcoes, por: s.usuario.nome }); },
+    'rh:iniciar': (s) => { exigirInstrutor(s); return rh.iniciar(); },
+    'rh:encerrar': (s) => { exigirInstrutor(s); return rh.encerrar(); },
+    'rh:estado': (s) => { exigirSessao(s); return rh.estado(s.usuario); },
+    'rh:entrar': (s) => { exigirSessao(s); return rh.entrar(s.usuario); },
+    'rh:responder': (s, dados) => { exigirSessao(s); return rh.responder(s.usuario, dados); },
     // ---------- Corrida de digitação (regras em app/js/corrida-regras.js) ----------
     'corrida:criar': (s, opcoes = {}) => { exigirInstrutor(s); return corridas.criar({ ...opcoes, por: s.usuario.nome }); },
     'corrida:largar': (s) => { exigirInstrutor(s); return corridas.largar(); },
@@ -446,6 +478,21 @@ function criarCanais(dados) {
     },
     'cobrinha:sair': (s) => { exigirSessao(s); return cobrinha.sair(s.usuario); },
     'cobrinha:configurar': (s, d = {}) => { exigirInstrutor(s); return cobrinha.configurar(s.usuario, d); },
+    // ---------- Placar dos jogos: moedas para quem vence (regras em app/js/placar-regras.js) ----------
+    // Sincronização do progresso (só o instrutor; veja src/sincronia.js e docs/SINCRONIZACAO.md)
+    'sincronia:estado': (s) => { exigirInstrutor(s); return { ...sincronia.ver(), alunos: sincronia.alunos() }; },
+    'sincronia:configurar': (s, c) => { exigirInstrutor(s); return sincronia.configurar(c || {}); },
+    'sincronia:agora': async (s) => { exigirInstrutor(s); return sincronia.sincronizarAgora(); },
+    'sincronia:cartao': (s, id) => { exigirInstrutor(s); return sincronia.gerarCartao(id); },
+    'sincronia:importar': (s, texto) => { exigirInstrutor(s); return sincronia.importarCartao(texto); },
+    'sincronia:ligar': (s, id, codigo) => { exigirInstrutor(s); return sincronia.ligar(id, codigo); },
+    'placar:estado': (s, d = {}) => { exigirSessao(s); return placar.estado(s.usuario, d); },
+    'placar:pendentes': (s) => { exigirSessao(s); return placar.pendentes(s.usuario); },
+    'placar:recebi': (s, ids) => { exigirSessao(s); return placar.recebi(s.usuario, ids); },
+    'placar:banco': (s, d = {}) => { exigirSessao(s); return placar.banco(s.usuario, d); },
+    'placar:banco-sacar': (s) => { exigirSessao(s); return placar.bancoSacar(s.usuario); },
+    'placar:digao': (s, d = {}) => { exigirSessao(s); return placar.digao(s.usuario, d); },
+    'placar:premiar-digao': (s, d = {}) => { exigirInstrutor(s); return placar.premiarDigao(s.usuario, d); },
 
     // ---------- Monitoria: alunos que ajudam os colegas que apertaram "🙋 Não entendi" ----------
     'monitor:definir': (s, ids, ligar) => {

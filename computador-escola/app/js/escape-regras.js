@@ -45,5 +45,29 @@
     }
     return { venceu: false, estrelas: 0, texto: `O tempo acabou na missão ${Math.max(1, Math.round(Number(msg.missao)) || 1)} de 6. Tente de novo!` };
   }
-  return { CUSTO_DICA, MODOS, RESPOSTAS, MISTURAS, misturar, conferir, estrelas, formatarTempo, resumo };
+
+  // O pagamento: quanto mais tempo sobrar no relógio ao escapar, mais reais no Banco dos Jogos (R$ 10 x tempo que
+  // sobrou / tempo total, no mínimo R$ 1, no máximo R$ 20 por dia). O servidor da sala (src/canais.js) e o modo de
+  // teste do navegador (app/js/api.js) usam isto; o jogo em si não mexe com dinheiro.
+  const PREMIO_MAXIMO = 1000, PREMIO_MINIMO = 100, LIMITE_DIA = 2000; // em centavos
+  const TOTAIS = [720, 1080, 1500]; // Relâmpago 12, Detetive 18 e Explorador 25 minutos, em segundos
+  const reais = (c) => `R$ ${(c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const valor = (restante, total) => Math.max(PREMIO_MINIMO, Math.round((restante / total) * PREMIO_MAXIMO / 10) * 10);
+  function criarEscape(relogio, opcoes = {}) {
+    return {
+      // O jogo avisa que o aluno escapou: { id da partida, segundos que sobraram, segundos totais }.
+      venceu(usuario, d = {}) {
+        if (!usuario || usuario.papel === 'instrutor') return { ignorado: true };
+        const restante = Number(d.restante), total = Number(d.total);
+        const id = String(d.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40);
+        if (!id || !TOTAIS.includes(total) || !(restante > 0) || restante > total) return { ignorado: true };
+        const r = opcoes.pagou ? opcoes.pagou(usuario, valor(restante, total), `Escape Room do Prof. Lúmen: escapou com ${Math.ceil(restante / 60)} min sobrando`, `escape:${usuario.id}:${id}`, LIMITE_DIA) : null;
+        if (!r) return { ignorado: true };
+        return r.limite
+          ? { limite: true, centavos: 0, texto: `Você chegou ao limite de ${reais(LIMITE_DIA)} por dia no Escape Room.` }
+          : { centavos: r.centavos, texto: `Você ganhou ${reais(r.centavos)} no Banco dos Jogos!` };
+      },
+    };
+  }
+  return Object.assign(criarEscape, { CUSTO_DICA, MODOS, RESPOSTAS, MISTURAS, PREMIO_MAXIMO, PREMIO_MINIMO, LIMITE_DIA, TOTAIS, valor, reais, misturar, conferir, estrelas, formatarTempo, resumo });
 });

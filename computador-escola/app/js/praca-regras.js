@@ -70,7 +70,8 @@
     return j;
   }
 
-  function criarPraca({ ler = () => null, salvar = () => {}, relogio = () => Date.now(), demonstracao = false, alunos = () => [], moedas = () => null } = {}) {
+  function criarPraca({ ler = () => null, salvar = () => {}, relogio = () => Date.now(), demonstracao = false, alunos = () => [], moedas = () => null, funcoes = null } = {}) {
+    const PF = funcoes || (typeof require === 'function' ? require('./praca-funcoes') : (typeof self !== 'undefined' && self.CE ? self.CE.pracaFuncoes : null));
     // O que fica no disco do instrutor só é lido quando alguém usa a praça pela primeira vez: o programa monta os
     // canais antes de saber em que pasta ficam os dados.
     let lido = null;
@@ -963,7 +964,7 @@
       else if (c) falaBot(lia, 'Oi! Vim te ajudar 💁 Me mostra onde travou?', 400);
     }
 
-    return {
+    const objeto = {
       // Chamado de meio em meio segundo por quem está com a praça aberta: "eu estou aqui" e "o que mudou?".
       sincronizar(usuario, eu = {}, desde = 0, extra = {}) {
         const agora = relogio();
@@ -1628,6 +1629,58 @@
       // Para os testes e para o painel: quantas pessoas de verdade estão na praça agora.
       quantos() { return [...pessoas.values()].filter((p) => !p.bot).length; },
     };
+    return protegida(objeto, PF);
+  }
+
+  // As funções numeradas da Praça (praca-funcoes.js): os pedidos de uma função desligada são recusados, e o estado que
+  // a Praça devolve a cada meio segundo (sincronizar) sai sem a parte das funções desligadas. As chamadas de dentro da
+  // própria Praça (this.x) não passam por aqui.
+  function protegida(objeto, PF) {
+    if (!PF) return objeto;
+    const ESPECIAL_DO_ID = (id) => PF.doEspecial(id);
+    const exigirEspecial = (id) => { const f = ESPECIAL_DO_ID(id); if (f) PF.exigir(f); if (id === 'brigada' && !PF.algumaEmergencia()) PF.exigir('F11'); };
+    const filtrarEventos = (lista) => (lista || []).filter((e) => {
+      const f = ({ fala: 'F01', gesto: 'F02', megafone: 'F03', cidade: 'F06', desafio: 'F09', novela: 'F10', final: 'F10', coleta: 'F31', recado: 'F35', tesouro: 'F16', 'bingo-ganhou': 'F17' })[e.tipo];
+      if (f) return PF.ligada(f);
+      if (/^emergencia/.test(e.tipo)) return PF.algumaEmergencia();
+      if (e.tipo === 'professor') return PF.ligada('F14') || PF.algumaEmergencia() || PF.ligada('F10');
+      return true;
+    });
+    const filtrarVagas = (v) => (v && Array.isArray(v.vagas) && !PF.ligada('F21') ? { ...v, vagas: v.vagas.filter((x) => !x.requer && !x.promocao) } : v);
+    return new Proxy(objeto, {
+      get(alvo, nome) {
+        const original = alvo[nome];
+        if (typeof original !== 'function' || typeof nome !== 'string') return original;
+        return (...args) => {
+          const f = PF.doMetodo(nome);
+          if (f) PF.exigir(f);
+          if (nome === 'convite' && !PF.ligada('F04')) return null; // o convite chega a cada batida da presença: desligado, vem vazio
+          if (nome === 'iniciarEmergencia') { const d = PF.daEmergencia(args[1]); if (d) PF.exigir(d); }
+          if (nome === 'iniciarEspecial') exigirEspecial(args[1]);
+          if (nome === 'sincronizar' || nome === 'cidade' || nome === 'vagas') {
+            const r = original.apply(alvo, args);
+            if (nome === 'vagas') return filtrarVagas(r);
+            if (nome === 'cidade') return PF.ligada('F06') ? r : { ...r, lugares: (r.lugares || []).map((l) => ({ ...l, aberto: false })) };
+            return {
+              ...r,
+              dia: PF.ligada('F30') ? r.dia : null,
+              retorno: PF.ligada('F19') ? r.retorno : 0,
+              vendas: PF.ligada('F28') ? r.vendas : undefined,
+              cidade: PF.ligada('F06') ? r.cidade : { turma: r.cidade && r.cidade.turma, abertos: [], selos: [] },
+              novela: PF.ligada('F10') ? r.novela : null,
+              emergencia: PF.algumaEmergencia() ? r.emergencia : null,
+              especial: PF.ligada('F14') ? r.especial : null,
+              coleta: PF.ligada('F31') ? r.coleta : { itens: [] },
+              hora: PF.ligada('F05') ? r.hora : null,
+              mesa: PF.ligada('F34') ? r.mesa : undefined,
+              eventos: filtrarEventos(r.eventos),
+              funcoes: PF.lista(),
+            };
+          }
+          return original.apply(alvo, args);
+        };
+      },
+    });
   }
   criarPraca.FRASES = FRASES;
   criarPraca.jogadaDoComputador = jogadaDoComputador;

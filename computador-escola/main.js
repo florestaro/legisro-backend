@@ -14,7 +14,9 @@ const pastaBase = pastaPortatil || (app.isPackaged ? path.dirname(process.execPa
 const pastaDados = pastaPortatil ? path.join(pastaPortatil, 'dados') : path.join(app.getPath('userData'), 'dados');
 
 let janela = null;
-const canais = criarCanais(dados);
+const { criarSincronia } = require('./src/sincronia');
+const sincronia = criarSincronia({ dados, aqui: () => !sala.ehCliente() });
+const canais = criarCanais(dados, { sincronia });
 const sessaoLocal = { usuario: null, pc: os.hostname() };
 const sala = criarSala({ pastaDados, canais });
 
@@ -87,11 +89,22 @@ function registrarCanais() {
     fs.writeFileSync(destino, pdf);
     return destino;
   });
-  tratar('arquivo:salvar-texto', async ({ nome, conteudo } = {}) => {
-    const destino = await escolherOndeSalvar(nome || 'arquivo.csv', 'Planilha (CSV)', 'csv');
+  tratar('arquivo:salvar-texto', async ({ nome, conteudo, rotulo, extensao } = {}) => {
+    const destino = await escolherOndeSalvar(nome || 'arquivo.csv', rotulo || 'Planilha (CSV)', extensao || 'csv');
     if (!destino) return null;
     fs.writeFileSync(destino, String(conteudo || ''), 'utf8');
     return destino;
+  });
+  // Abrir um arquivo de texto (o cartão de progresso da sincronização). Nos testes, CE_ARQUIVO_ABRIR diz qual.
+  tratar('arquivo:abrir-texto', async ({ rotulo, extensao } = {}) => {
+    let origem = process.env.CE_ARQUIVO_ABRIR;
+    if (!origem) {
+      const r = await dialog.showOpenDialog(janela, { defaultPath: app.getPath('documents'), properties: ['openFile'], filters: [{ name: rotulo || 'Cartão de progresso', extensions: [extensao || 'ce'] }, { name: 'Todos', extensions: ['*'] }] });
+      origem = r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
+    }
+    if (!origem) return null;
+    if (fs.statSync(origem).size > 3 * 1024 * 1024) throw new Error('O arquivo é grande demais para ser um cartão de progresso.');
+    return fs.readFileSync(origem, 'utf8');
   });
   // "Colar" do menu do botão direito: cola o que está na área de transferência do Windows (igual ao Ctrl+V).
   tratar('janela:colar', () => { if (janela && !janela.isDestroyed()) janela.webContents.paste(); return true; });
@@ -115,6 +128,7 @@ app.whenReady().then(() => {
   dados.iniciar(pastaDados);
   registrarCanais();
   sala.iniciar();
+  sincronia.iniciar(); // desligada por padrão: só roda se o instrutor ligar (Sincronizar progresso)
   criarJanela();
   // A IA carrega em segundo plano para a tela abrir rápido (CE_SEM_IA desliga, como nos testes com 21 programas abertos).
   // O modelo também é achado em Documentos\Computador Escola, em Documentos e em Downloads: é só baixar o arquivo .gguf.

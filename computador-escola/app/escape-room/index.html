@@ -1040,7 +1040,7 @@ function vencer(){
   const usado=S.total-S.tempo, e=estrelas();
   const chave="lumen-recorde-"+S.total; const rec=+memoria.ler(chave)||0;
   const novo = !rec || usado<rec; if(novo) memoria.gravar(chave,usado);
-  avisarJanela({ tipo: 'escape:fim', venceu: true, usado, estrelas: e, dicas: S.dicas, total: S.total, novoRecorde: novo });
+  avisarJanela({ tipo: 'escape:fim', venceu: true, id: (S.idPartida = S.idPartida || Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), restante: S.tempo, usado, estrelas: e, dicas: S.dicas, total: S.total, novoRecorde: novo });
   const el=$("#endscreen");
   el.innerHTML=`<h1>Vocês escaparam! 🎉</h1>
     <div class="stars">${"★".repeat(e)}<span style="opacity:.25">${"★".repeat(3-e)}</span></div>

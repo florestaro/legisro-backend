@@ -3,6 +3,7 @@
 //    aparece "Jogar", com o crédito à Molleindustria (licença CC BY-NC-SA 3.0);
 //  • a janela abre o jogo (o Flash roda com o Ruffle, sem internet, num quadro com regra de segurança própria) e o jogo
 //    desenha na tela; os créditos ficam embaixo; dá para passar da abertura, chegar ao menu e começar um jogo novo;
+//  • o jogo avisa a janela a cada mês (saldo, ano, mês) e no fechamento do ano, para o placar dos jogos pagar moedas;
 //  • minimizada, a janela pausa o jogo; de volta, continua; fechada, o jogo some; sem erros na tela.
 // Uso: npm run teste:restaurante (no Linux sem tela: xvfb-run -a npm run teste:restaurante)
 const { _electron: electron } = require('playwright-core');
@@ -87,12 +88,22 @@ const ate = async (f, ms = 8000) => { const fim = Date.now() + ms; while (Date.n
   for (const [x, y] of [[330, 350], [330, 300], [330, 350], [330, 375]]) { await noJogo(x, y); await p.waitForTimeout(2000); }
   const menu = await desenho();
   await p.screenshot({ path: foto('restaurante-03-menu.png') });
+  // os avisos do jogo (cada mês: saldo, ano e mês) que a janela recebe e manda para o placar dos jogos
+  await p.evaluate(() => { window.__digao = []; window.addEventListener('message', (e) => { if (e.data && e.data.de === 'restaurante-do-digao' && e.data.estado === 'mes') window.__digao.push(e.data.detalhe); }); });
   await noJogo(127, 243); await p.waitForTimeout(5000);
   const jogo = await desenho();
   await p.screenshot({ path: foto('restaurante-04-jogo.png') });
   ok(menu.cores > 30 && jogo.cores > 60 && jogo.claros > 0.5, `passa da abertura, chega ao menu e começa um jogo novo (a fazenda aparece: ${jogo.cores} cores)`);
   await noJogo(155, 385); await p.waitForTimeout(3000);
   await p.screenshot({ path: foto('restaurante-05-sede.png') });
+  ok(await ate(async () => (await p.evaluate(() => window.__digao.length)) > 0, 20000), 'o jogo avisa a janela a cada mês (o saldo, o ano e o mês)');
+  const t1 = Date.now();
+  ok(await ate(async () => (await p.evaluate(() => window.__digao.some((d) => d.mes === 12))), 90000), `o jogo avisa o fechamento do 1º ano (mês 12), em ${((Date.now() - t1) / 1000).toFixed(0)} s`);
+  const avisos = await p.evaluate(() => window.__digao);
+  const fechou = avisos.find((d) => d.mes === 12);
+  ok(!!fechou && fechou.ano === 0 && Number.isFinite(fechou.saldo) && avisos.every((d, i) => i === 0 || d.mes === avisos[i - 1].mes + 1 || (avisos[i - 1].mes === 12 && d.mes === 1)),
+    `os avisos vêm em ordem, um por mês (${avisos.map((d) => `${d.ano}/${d.mes}: R$ ${d.saldo}`).join(', ')})`);
+  ok(/Os alunos ganham moedas/.test(await p.textContent(R('[data-placar-digao]'))), 'embaixo do jogo, a instrutora vê como os alunos ganham moedas e o botão do placar');
 
   // ---------------- Minimizar pausa; voltar continua; fechar some ----------------
   await p.click(R('[data-acao="minimizar"]'));

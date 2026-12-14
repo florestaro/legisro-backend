@@ -151,6 +151,9 @@ const ate = async (f, ms = 8000) => { const fim = Date.now() + ms; while (Date.n
   await ir('obs', 'cupula');
   ok(await ate(async () => F.evaluate(() => !document.querySelector('#endscreen').classList.contains('hidden') && /escaparam/.test(document.querySelector('#endscreen').textContent)), 8000), 'a porta da cúpula abre: "Vocês escaparam!"');
   ok(await ate(async () => /Escaparam em/.test(await p.textContent(J('escape', '[data-escape="resultado"]'))), 5000), 'a janela da Praça mostra o resultado da partida');
+  ok(await ate(async () => /Banco dos Jogos/.test(await p.textContent(J('escape', '[data-escape="resultado"]'))), 8000), 'a janela avisa o dinheiro ganho no Banco dos Jogos');
+  const banco = await p.evaluate(() => CE.api.chamar('placar:banco', {}));
+  ok(banco && banco.saldo >= 100 && banco.saldo <= 1000, `o dinheiro do tempo que sobrou está na conta do aluno (R$ ${((banco && banco.saldo) / 100).toFixed(2)})`);
   await p.screenshot({ path: foto('escape-03-vitoria.png') });
   await p.evaluate(() => CE.janelas.fechar('escape'));
   ok(!(await p.$(J('escape', 'iframe'))), 'fechar a janela fecha o jogo');

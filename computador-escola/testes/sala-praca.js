@@ -18,6 +18,8 @@
 //   Linux sem tela: xvfb-run -a npm run teste:praca
 //
 // Precisa da porta 47123 livre (ou outra: PORTA=47199 npm run teste:praca). Leva uns 3 minutos.
+// As funções da Praça estão desligadas por padrão (app/js/praca-funcoes.js): este teste confere o código delas, então liga todas.
+process.env.CE_PRACA_FUNCOES = process.env.CE_PRACA_FUNCOES || 'todas';
 const { _electron: electron } = require('playwright-core');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const CODIGO = '771204', PORTA = Number(process.env.PORTA || 47123), URL = `http://127.0.0.1:${PORTA}`;

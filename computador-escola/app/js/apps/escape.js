@@ -23,6 +23,12 @@ window.CE = window.CE || {};
         resultado.textContent = `${r.venceu ? '🎉' : '⏰'} ${r.texto}`;
         resultado.hidden = false;
         CE.emitir('escape:fim', { venceu: r.venceu, estrelas: r.estrelas });
+        // O tempo que sobrou vira reais no Banco dos Jogos (o servidor confere e paga uma vez só por partida).
+        if (r.venceu && CE.api && CE.api.chamar) {
+          CE.api.chamar('escape:venceu', { id: e.data.id, restante: e.data.restante, total: e.data.total })
+            .then((p) => { if (p && p.texto) { resultado.textContent += ` · ${p.texto}`; } })
+            .catch(() => {});
+        }
       };
       window.addEventListener('message', ouvir);
       return { aoFechar() { window.removeEventListener('message', ouvir); return true; } };

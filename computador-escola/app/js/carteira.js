@@ -27,6 +27,9 @@ window.CE = window.CE || {};
     { tipo: 'agenda', icone: '📅', texto: 'Agendar consulta no Posto sem cair no golpe (uma vez por dia)', valor: 5 },
     { tipo: 'entrevista', icone: '💼', texto: 'Fazer a entrevista de emprego (primeira vez na praça)', valor: 20 },
     { tipo: 'golpe', icone: '🛡️', texto: 'Não cair num golpe do banco (SMS, falso gerente ou boleto falso)', valor: 5 },
+    { tipo: 'jogo-agar', icone: '🟢', texto: 'Ficar no pódio de uma rodada do Agar da Turma (🥇 15, 🥈 10, 🥉 5; até 45 por dia)', valor: 15 },
+    { tipo: 'jogo-cobrinha', icone: '🐍', texto: 'Ficar no pódio de uma rodada da Cobrinha da Turma (🥇 15, 🥈 10, 🥉 5; até 45 por dia)', valor: 15 },
+    { tipo: 'jogo-digao', icone: '🍔', texto: 'Restaurante do Digão: fechar um ano com lucro (+5, até 3 por dia); o pódio do dia (maior saldo) ganha 🥇 20, 🥈 10, 🥉 5', valor: 5 },
   ];
   const VALOR = Object.fromEntries(PREMIOS.map((p) => [p.tipo, p.valor]));
   const ICONE = { ...Object.fromEntries(PREMIOS.map((p) => [p.tipo, p.icone])), gasto: '🎟️', estorno: '↩️', saque: '🏦', deposito: '🏦', feira: '🧺', 'feira-venda': '🧺' };
@@ -47,7 +50,7 @@ window.CE = window.CE || {};
       if (chave && c.chaves[chave]) { saldo = c.saldo; return; }
       if (chave) c.chaves[chave] = Date.now();
       c.saldo += valor;
-      c.extrato = [{ em: Date.now(), valor, motivo, tipo }, ...c.extrato].slice(0, MAX_EXTRATO);
+      c.extrato = [{ em: Date.now(), valor, motivo, tipo, ...(chave ? { chave } : {}) }, ...c.extrato].slice(0, MAX_EXTRATO);
       p.carteira = c;
       pago = valor; saldo = c.saldo;
     }).catch(() => {});
@@ -336,7 +339,9 @@ window.CE = window.CE || {};
     id: 'carteira', nome: 'Minhas moedas', icone: '💰', semIcone: true, largura: 540, altura: 620,
     abrir(corpo) {
       corpo.classList.add('cart-corpo');
-      let aba = CE.carteira.aba || 'carteira';
+      // O banco das moedas é a função F22 da Praça (praca-funcoes.js): desligada, a aba some.
+      const bancoLigado = !CE.pracaFuncoes || CE.pracaFuncoes.ligada('F22');
+      let aba = CE.carteira.aba === 'banco' && !bancoLigado ? 'carteira' : (CE.carteira.aba || 'carteira');
       CE.carteira.aba = null;
       async function desenhar() {
         if (ehAluno() && aba === 'banco') return desenharBanco();
@@ -361,7 +366,7 @@ window.CE = window.CE || {};
       }
       const abas = () => CE.el('div', { class: 'cart-abas', role: 'tablist' },
         CE.el('button', { type: 'button', role: 'tab', 'data-aba': 'carteira', 'aria-selected': String(aba === 'carteira'), onclick: () => { aba = 'carteira'; desenhar(); } }, '💰 Carteira'),
-        CE.el('button', { type: 'button', role: 'tab', 'data-aba': 'banco', 'aria-selected': String(aba === 'banco'), onclick: () => { aba = 'banco'; desenhar(); } }, '🏦 Banco'));
+        !bancoLigado ? null : CE.el('button', { type: 'button', role: 'tab', 'data-aba': 'banco', 'aria-selected': String(aba === 'banco'), onclick: () => { aba = 'banco'; desenhar(); } }, '🏦 Banco'));
       let aviso = '';
       async function operar(f) {
         try { await f(); aviso = ''; } catch (e) { aviso = e.message; }

@@ -177,9 +177,11 @@ A instrutora, com o programa de verdade:
   "Jogar", com o crédito à Molleindustria (licença CC BY-NC-SA 3.0); o jogo vem com o arquivo de licença;
 - a janela abre o jogo (o Flash roda com o Ruffle, sem internet, num quadro à parte) e ele desenha na tela; os créditos
   ficam embaixo; passa da abertura, chega ao menu e começa um jogo novo (a fazenda aparece);
+- o jogo avisa a janela a cada mês (o saldo, o ano e o mês), em ordem, até o fechamento do 1º ano (mês 12): é o que o
+  placar dos jogos usa para pagar moedas; embaixo do jogo, a instrutora vê como os alunos ganham moedas;
 - minimizada, a janela pausa o jogo; de volta, ele continua; fechada, o jogo some; sem erros na tela.
 
-Leva menos de 1 minuto. As fotos ficam na pasta indicada no fim (a porta, a abertura, o menu, a fazenda e a sede).
+Leva uns 2 minutos (o 1º ano do jogo leva uns 40 segundos). As fotos ficam na pasta indicada no fim (a porta, a abertura, o menu, a fazenda e a sede).
 
 ## Teste do jogo Do Campo ao Balcão em 3 computadores
 
@@ -212,6 +214,10 @@ A instrutora e dois alunos (Ana e Bruno, da turma Manhã), com o programa de ver
 - o prédio do Agar (🟢) aparece na Praça da Ana; ela clica nele, o boneco vai até a porta e ela entra na arena;
 - o Bruno entra também: os dois estão na mesma arena (a da Manhã), com 8 robôs, e o ranking dos dois mostra os dois;
 - a bolinha da Ana anda atrás do mouse (a arena anda no computador da instrutora) e a tecla Espaço chega no jogo;
+- a faixa "🏆 Rodada 1 valendo moedas" aparece com o tempo; a instrutora encurta a rodada e a Ana vê o quadro "Fim da
+  rodada"; no Restaurante do Digão, a Ana fecha o 1º ano com lucro e as 5 moedas chegam na carteira dela; a instrutora
+  abre o Placar dos jogos, vê Ana e Bruno no ranking e premia o pódio do dia (+20 para a Ana, +10 para o Bruno); a Ana
+  abre o placar e vê o pódio premiado e quanto já ganhou hoje;
 - a instrutora vê "Manhã: 2 alunos jogando", assiste à arena inteira e vê os dois; desliga os robôs (só gente);
 - a instrutora fecha a arena: os dois saem e veem "fechada" (o botão Jogar apaga e o Bruno não consegue entrar); ela
   abre de novo e a Ana volta;
@@ -255,6 +261,43 @@ crescer, acelerar (anda mais, fica menor e deixa bolinhas; pequena demais não a
 (morre, conta o abate e vira comida), cabeça com cabeça (a menor perde), os robôs (desviam e não perseguem aluno), as
 arenas por turma, a arena fechada, o instrutor assistindo, quem some e 20 alunos grandes jogando.
 
+## A trava das funções da Praça (rápido, sem tela)
+
+```
+npm run teste:praca-funcoes
+```
+
+Confere o catálogo (F01 a F39 sem buracos, todo prédio e todo pedido da Praça com dono), que por padrão só o ambiente e os 3
+jogos funcionam (cada pedido de função desligada é recusado com o número dela e o estado sai sem a parte dela) e que ligar uma
+função (`CE_PRACA_FUNCOES=F01`) liberta só ela. **Os testes das funções da Praça** (`teste:perigos`, `teste:praca`, `teste:sala`,
+`teste:fase2`, `teste:fase3`, o servidor da sala) ligam todas com `CE_PRACA_FUNCOES=todas`. Documentação: `docs/PRACA-ESCOLA.md`.
+
+## A sincronização do progresso (rápido, sem tela; e a janela no programa)
+
+```
+npm run teste:sincronia
+xvfb-run -a npm run teste:sincronia-tela
+```
+
+O primeiro testa sozinho (o servidor de referência sobe numa porta local, sem internet): o código do aluno com
+conferência, a mesclagem (aulas, medalhas, moedas pagas nos dois lados contadas uma vez, liberações do instrutor), o
+cartão de progresso (ida e volta, cartão estragado, importar duas vezes), dois lugares convergindo sem criar moedas,
+ganhos feitos ao mesmo tempo somando, senha errada, desligada por padrão e sem internet (fica pendente, nada se perde).
+O segundo abre o programa de verdade: códigos na janela, cartão gravado em arquivo e importado, configuração sem devolver a senha.
+
+## As regras do placar dos jogos (rápido, sem tela e sem rede)
+
+```
+npm run teste:placar-regras
+```
+
+As regras do placar sozinhas, com um relógio de mentira (1 segundo): o pódio de uma rodada paga 15, 10 e 5 (uma vez
+só), o limite de 45 por dia em cada jogo, robôs e o professor fora, os prêmios pendentes guardados no disco do
+instrutor; no Restaurante do Digão, o ano fechado com lucro paga 5 (até 3 por dia), ano parado (sem fazer nada), com
+prejuízo ou falido não conta, jogo novo é percebido, o pódio do dia (20, 10, 5) uma vez por turma e sozinho no dia
+seguinte. No fim, rodadas de verdade nas arenas do Agar e da Cobrinha: o pódio sai no fim da rodada e quando o professor
+fecha a arena, e as rodadas podem ser desligadas.
+
 ## Eventos urgentes no mapa (rápido, sem tela e sem rede)
 
 ```
@@ -296,7 +339,7 @@ npm run teste:escape
 ```
 
 Instrutora + a Ana: o prédio do Escape Room (🔐) aparece na Praça (a Estação ficou menor, ao lado), a Ana clica nele e abre
-o jogo; no modo Detetive a dica custa 30 s; o teste joga do início ao fim pela tela (cadeado 5816, verde/roxo/laranja,
+o jogo; no modo Detetive a dica custa 30 s; o tempo que sobrou vira reais no Banco dos Jogos; o teste joga do início ao fim pela tela (cadeado 5816, verde/roxo/laranja,
 cartão, senha PIXEL, relógio 3:45, cristal e porta da cúpula) e confere a vitória e o resultado na janela. Porta 47128
 (ou `PORTA=47199 npm run teste:escape`).
 
@@ -305,3 +348,5 @@ cartão, senha PIXEL, relógio 3:45, cristal e porta da cúpula) e confere a vit
 ```
 npm run teste:escape-regras
 ```
+- `banco-jogos.js` (sem tela): faixas em reais, XP, níveis, bônus e prêmios, limite diário, Digão, cédulas e moedas, extrato e retirada do Banco dos Jogos. `banco-jogos-tela.js` (Electron): o prédio na Praça, a janela e o painel da instrutora; o lado do aluno (retirar) está no `sala-agar.js`.
+- `rh-regras.js` (sem tela) e `sala-rh.js` (instrutora + 2 alunos, provas 7x mais rápidas com `CE_RH_ESCALA=0.15`): a seleção do RH, da sala de espera à contratação.

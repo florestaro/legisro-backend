@@ -33,6 +33,46 @@ window.CE = window.CE || {};
   let atual = null;
   // Sala de aula no navegador de teste: só este computador (a rede só funciona no programa instalado).
   const salaTeste = { pausada: false, mensagem: null, presencas: {} };
+  let rhTeste = null; // o RH no navegador de teste (regras em rh-regras.js)
+  // paga o salário do RH no Banco dos Jogos; os colegas de teste (demo-) não têm conta
+  const pagarRH = (rank, sel) => rank.forEach((v) => { if (/^demo-/.test(v.id)) return; placar().bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`); if (v.bonus) placar().bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`); });
+  const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contagem: window.CE_RH_CONTAGEM ? Number(window.CE_RH_CONTAGEM) : undefined, pagou: pagarRH}));
+  // O Escape Room (cada aluno na sua tela): no navegador, usa as mesmas regras do servidor.
+  let escapeTeste = null;
+  const escape = () => (escapeTeste = escapeTeste || CE.escapeRegras(undefined, { pagou: (quem, c, motivo, chave, limite) => placar().bancoPagarJogo(quem, c, motivo, chave, limite, 'escape') }));
+  // 3 colegas de teste para ver o RH funcionando: um forte, um médio e uma que se atrapalha. As provas são 4x mais rápidas.
+  let timerDemoRH = null;
+  function demoRH() {
+    clearInterval(timerDemoRH);
+    rhTeste = CE.rhRegras(undefined, { escala: 0.25, esperados: () => 0, contagem: 14000, pagou: pagarRH });
+    const bots = [{ id: 'demo-ana', nome: 'Ana (teste)', avatar: '👩', f: 0.95 }, { id: 'demo-bruno', nome: 'Bruno (teste)', avatar: '👨', f: 0.6 }, { id: 'demo-carla', nome: 'Carla (teste)', avatar: '🧑', f: 0.3 }];
+    rhTeste.criar({ vaga: 'Escrevente do Cartório', turma: '', por: 'Demonstração', demo: true });
+    bots.forEach((b) => rhTeste.entrar({ ...b, turma: '' }));
+    rhTeste.entrar(atual);
+    rhTeste.iniciar();
+    const enviados = new Set();
+    timerDemoRH = setInterval(() => {
+      try {
+        const st = rhTeste.estado(bots[0]);
+        if (!st || st.fase === 'fim') { clearInterval(timerDemoRH); return; }
+        if (st.fase !== 'prova') return;
+        const g = rhTeste.gabarito(), i = st.indice;
+        bots.forEach((b, n) => {
+          const chave = `${b.id}:${i}`; if (enviados.has(chave)) return;
+          if (st.resta > (st.fim - st.ini) * (1 - 0.35 - n * 0.1)) return; // cada um responde em um momento
+          enviados.add(chave);
+          const f = b.f;
+          const piora = (t) => [...t].map((c, k) => ((k * 7 + n * 3) % 100) / 100 < f ? c : 'x').join('');
+          if (i === 0) rhTeste.responder(b, { prova: 0, texto: piora(g.ditado.slice(0, Math.round(g.ditado.length * Math.min(1, f + 0.15)))) });
+          else if (i === 1) rhTeste.responder(b, { prova: 1, texto: piora(g.copia.slice(0, Math.round(g.copia.length * f * 0.7))) });
+          else if (i === 2) rhTeste.responder(b, { prova: 2, linhas: g.registro.erradas.slice(0, Math.max(1, Math.round(4 * f))) });
+          else if (i === 3) rhTeste.responder(b, { prova: 3, respostas: g.contas.map((q, k) => (((k + n) % 5) / 5 < f ? q.certa : (q.certa + 1) % q.opcoes.length)) });
+          else rhTeste.responder(b, { prova: 4, respostas: g.atendimento.map((q, k) => (((k + n) % 5) / 5 < f ? q.pontos.indexOf(100) : q.pontos.indexOf(50))) });
+        });
+      } catch (erro) { /* a demonstração não derruba o resto */ }
+    }, 800);
+    return rhTeste.estado(atual);
+  }
   let corridasTeste = null; // a corrida de digitação no navegador de teste (regras em corrida-regras.js)
   const corridas = () => (corridasTeste = corridasTeste || CE.corridaRegras());
   let gincanasTeste = null; // a gincana no navegador de teste (regras em gincana-regras.js)
@@ -49,10 +89,13 @@ window.CE = window.CE || {};
   const soInstrutor = () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); };
   // Agar da Turma no navegador de teste: só este computador, com os robôs completando a arena.
   let agarTeste = null;
-  const agar = () => (agarTeste = agarTeste || CE.agarRegras());
+  const agar = () => (agarTeste = agarTeste || CE.agarRegras(undefined, undefined, { premiar: (...x) => placar().premiarRodada(...x), proficiencia: (...x) => placar().proficienciaRodada(...x), valores: placar().REGRAS.agar.podio }));
   // Cobrinha da Turma no navegador de teste: igual, com os robôs completando a arena.
   let cobrinhaTeste = null;
-  const cobrinha = () => (cobrinhaTeste = cobrinhaTeste || CE.cobrinhaRegras());
+  const cobrinha = () => (cobrinhaTeste = cobrinhaTeste || CE.cobrinhaRegras(undefined, undefined, { premiar: (...a) => placar().premiarRodada(...a), proficiencia: (...a) => placar().proficienciaRodada(...a), valores: placar().REGRAS.cobrinha.podio }));
+  // Placar dos jogos: as moedas de quem vence ficam anotadas até o aluno receber (no navegador, no próprio navegador).
+  let placarTeste = null;
+  const placar = () => (placarTeste = placarTeste || CE.placarRegras({ ler: () => ler('placar-jogos', null), salvar: (v) => gravar('placar-jogos', v) }));
   const guardarResumoGincana = (estado) => { if (estado && estado.fase === 'fim') { const r = gincanas().resumo(); if (r && r.participantes) gravar('gincana-ultima', r); } return estado; };
 
   async function simulado(canal, ...a) {
@@ -177,6 +220,15 @@ window.CE = window.CE || {};
           return link.download;
         },
         'sala:pausar': () => (salaTeste.pausada = !!a[0]),
+        // Demonstração (só no navegador): você é candidato e 3 colegas de teste entram e fazem as provas sozinhos.
+        'rh:demo': () => { if (!atual) throw new Error('Entre primeiro.'); return demoRH(); },
+        'escape:venceu': () => escape().venceu(atual, a[0]),
+        'rh:criar': () => { soInstrutor(); return rh().criar({ ...(a[0] || {}), por: atual.nome }); },
+        'rh:iniciar': () => { soInstrutor(); return rh().iniciar(); },
+        'rh:encerrar': () => { soInstrutor(); return rh().encerrar(); },
+        'rh:estado': () => rh().estado(atual),
+        'rh:entrar': () => rh().entrar(atual),
+        'rh:responder': () => rh().responder(atual, a[0]),
         'corrida:criar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().criar({ ...(a[0] || {}), por: atual.nome }); },
         'corrida:largar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().largar(); },
         'corrida:encerrar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().encerrar(); },
@@ -225,6 +277,35 @@ window.CE = window.CE || {};
         'cobrinha:jogar': () => cobrinha().jogar(atual, a[0] || {}),
         'cobrinha:sair': () => (cobrinhaTeste ? cobrinhaTeste.sair(atual) : true),
         'cobrinha:configurar': () => { soInstrutor(); return cobrinha().configurar(atual, a[0] || {}); },
+        // Sincronizar progresso (regras em sincronia-regras.js). No navegador só funciona o cartão de progresso: o servidor é do programa instalado.
+        'sincronia:estado': () => { soInstrutor(); const sr = CE.sincroniaRegras; let mudou = false; usuarios.forEach((u) => { if (u.papel !== 'instrutor' && !u.codigo) { u.codigo = sr.novoCodigo(); mudou = true; } }); if (mudou) gravar('usuarios', usuarios);
+          return { ativo: false, url: '', sala: '', temToken: false, intervaloMin: 15, ultimo: null, pendentes: 0, demonstracao: true, alunos: usuarios.filter((u) => u.papel !== 'instrutor').map((u) => ({ id: u.id, nome: u.nome, turma: u.turma || '', codigo: u.codigo })) }; },
+        'sincronia:configurar': () => { soInstrutor(); throw new Error('A sincronização com servidor só funciona no programa instalado. Aqui, use o cartão de progresso.'); },
+        'sincronia:agora': () => { soInstrutor(); throw new Error('A sincronização com servidor só funciona no programa instalado.'); },
+        'sincronia:cartao': () => { soInstrutor(); const u = usuarios.find((x) => x.id === a[0]); if (!u) throw new Error('Aluno não encontrado.');
+          if (!u.codigo) { u.codigo = CE.sincroniaRegras.novoCodigo(); gravar('usuarios', usuarios); }
+          return { aluno: u.nome, codigo: u.codigo, nome: `cartao-${u.codigo}.ce`, texto: CE.sincroniaRegras.criarCartao({ codigo: u.codigo, nome: u.nome, progresso: ler('progresso:' + u.id, { licoes: {}, digitacao: {} }) }) }; },
+        'sincronia:importar': () => { soInstrutor(); const sr = CE.sincroniaRegras; const c = sr.lerCartao(a[0]); const u = usuarios.find((x) => x.codigo === c.codigo);
+          if (!u) throw new Error(`Este cartão é de ${c.nome || 'um aluno'} (${c.codigo}), que não está cadastrado aqui. Use "Ligar a um código".`);
+          const antes = ler('progresso:' + u.id, { licoes: {}, digitacao: {} }); const vistos = ler('sincronia-vistos', {});
+          const marca = sr.marcaDaCarteira(c.progresso.carteira); const jaVisto = (vistos[u.codigo] || []).includes(marca);
+          const remoto = jaVisto ? { ...c.progresso, carteira: antes.carteira } : c.progresso;
+          const depois = sr.mesclarProgresso(antes, remoto, { base: jaVisto ? sr.baseDe(antes) : ler('sincronia-base', {})[u.codigo], instrutor: 'a' });
+          gravar('progresso:' + u.id, depois); const bases = ler('sincronia-base', {}); bases[u.codigo] = sr.baseDe(depois); gravar('sincronia-base', bases);
+          vistos[u.codigo] = [...(vistos[u.codigo] || []), marca, sr.marcaDaCarteira(depois.carteira)].slice(-20); gravar('sincronia-vistos', vistos);
+          return { aluno: u.nome, codigo: u.codigo, mudou: sr.mudou(antes, depois), ...sr.resumo(antes, depois) }; },
+        'sincronia:ligar': () => { soInstrutor(); const sr = CE.sincroniaRegras; const c = sr.normalizarCodigo(a[1]); if (!c) throw new Error('Código inválido. Confira as letras e os números (exemplo: CE-7K4M-93X).');
+          const u = usuarios.find((x) => x.id === a[0]); if (!u) throw new Error('Aluno não encontrado.'); const o = usuarios.find((x) => x.codigo === c && x.id !== u.id); if (o) throw new Error(`Este código já é de ${o.nome}.`);
+          u.codigo = c; gravar('usuarios', usuarios); return c; },
+        'arquivo:abrir-texto': () => { const t = window.prompt('Cole aqui o texto do cartão de progresso (começa com CE1.):'); return t ? t.trim() : null; },
+        // Placar dos jogos (regras em placar-regras.js)
+        'placar:estado': () => placar().estado(atual, a[0] || {}),
+        'placar:pendentes': () => placar().pendentes(atual),
+        'placar:recebi': () => placar().recebi(atual, a[0]),
+        'placar:banco': () => placar().banco(atual, a[0] || {}),
+        'placar:banco-sacar': () => placar().bancoSacar(atual),
+        'placar:digao': () => placar().digao(atual, a[0] || {}),
+        'placar:premiar-digao': () => { soInstrutor(); return placar().premiarDigao(atual, a[0] || {}); },
         // Monitoria (no navegador de teste, os pedidos vêm das presenças guardadas aqui).
         'monitor:definir': () => {
           if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.');

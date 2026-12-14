@@ -2,6 +2,7 @@
 //   node testes/escape-regras.js   (ou npm run teste:escape-regras)
 const fs = require('fs'); const path = require('path');
 const R = require('../app/js/escape-regras');
+const criarPlacar = require('../app/js/placar-regras');
 let falhas = 0;
 const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if (!c) { falhas++; process.exitCode = 1; } };
 
@@ -20,6 +21,20 @@ ok(v && v.venceu && v.estrelas === 3 && /10:00/.test(v.texto) && /recorde/.test(
 const d = R.resumo({ tipo: 'escape:fim', venceu: false, missao: 3 });
 ok(d && !d.venceu && /missão 3 de 6/.test(d.texto), 'resumo de quem ficou preso');
 ok(R.resumo({ tipo: 'outra' }) === null && R.resumo(null) === null && R.resumo({ tipo: 'escape:fim', venceu: true, estrelas: 'x' }).estrelas === 1, 'mensagem estranha é ignorada ou corrigida');
+// O pagamento: o tempo que sobra vira reais no Banco dos Jogos.
+ok(R.valor(1500, 1500) === 1000 && R.valor(750, 1500) === 500 && R.valor(1, 1500) === 100, 'R$ 10 sem gastar tempo, R$ 5 com metade sobrando, mínimo R$ 1');
+let guardado = null;
+const placar = criarPlacar({ ler: () => guardado, salvar: (v) => { guardado = JSON.parse(JSON.stringify(v)); } });
+const jogo = R(undefined, { pagou: (q, c, m, ch, lim) => placar.bancoPagarJogo(q, c, m, ch, lim, 'escape') });
+const ana = { id: 'a1', nome: 'Ana', papel: 'aluno', turma: 'Manhã', avatar: '👧' };
+const r1 = jogo.venceu(ana, { id: 'p1', restante: 750, total: 1500 });
+ok(r1.centavos === 500 && /R\$\s*5,00/.test(r1.texto), 'escapar com metade do relógio paga R$ 5,00');
+ok(placar.banco(ana).saldo === 500, 'o dinheiro aparece no Banco dos Jogos');
+ok(jogo.venceu(ana, { id: 'p1', restante: 750, total: 1500 }).ignorado, 'a mesma partida não paga duas vezes');
+ok(jogo.venceu({ ...ana, papel: 'instrutor' }, { id: 'p2', restante: 750, total: 1500 }).ignorado, 'o instrutor não ganha');
+ok(jogo.venceu(ana, { id: 'p3', restante: 2000, total: 1500 }).ignorado && jogo.venceu(ana, { id: 'p4', restante: 5, total: 999 }).ignorado && jogo.venceu(ana, { restante: 5, total: 720 }).ignorado, 'dados inventados (tempo maior que o total, total estranho, sem id) não pagam');
+for (let i = 0; i < 4; i++) jogo.venceu(ana, { id: 'x' + i, restante: 1500, total: 1500 });
+ok(placar.banco(ana).saldo === 2000 && jogo.venceu(ana, { id: 'x9', restante: 1500, total: 1500 }).limite, 'no máximo R$ 20,00 por dia');
 // O gabarito tem de bater com o jogo de verdade (a página).
 const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'escape-room', 'index.html'), 'utf8');
 ok(html.includes('"5816"') && html.includes('FORMULA = ["verde","roxo","laranja"]') && html.includes('PIXEL') && html.includes('S.tempo-30'), 'o jogo usa as mesmas respostas e o custo de 30 s por dica');

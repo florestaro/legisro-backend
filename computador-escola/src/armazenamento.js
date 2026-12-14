@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { novoCodigo, normalizarCodigo } = require('../app/js/sincronia-regras');
 
 let pastaDados = null;
 
@@ -73,6 +74,42 @@ function existeInstrutor() {
   return ler('usuarios', []).some((u) => u.papel === 'instrutor');
 }
 
+// Código do aluno: igual em todo lugar onde ele estuda (PC da igreja, link público). É o que liga as duas contas na sincronização.
+function codigoLivre(usuarios) {
+  let c;
+  do { c = novoCodigo(() => crypto.randomInt(0, 1e9) / 1e9); } while (usuarios.some((u) => u.codigo === c));
+  return c;
+}
+
+// Quem já estava cadastrado antes da sincronização ganha o código aqui (uma vez só).
+function garantirCodigos() {
+  const usuarios = ler('usuarios', []);
+  if (!usuarios.some((u) => u.papel !== 'instrutor' && !u.codigo)) return false;
+  usuarios.forEach((u) => { if (u.papel !== 'instrutor' && !u.codigo) u.codigo = codigoLivre(usuarios); });
+  salvar('usuarios', usuarios);
+  return true;
+}
+
+// Os alunos com o código de cada um (só o instrutor vê; não vai na lista pública de usuários).
+function alunosComCodigo() {
+  garantirCodigos();
+  return ler('usuarios', []).filter((u) => u.papel !== 'instrutor').map((u) => ({ id: u.id, nome: u.nome, turma: u.turma || '', codigo: u.codigo }));
+}
+
+// Liga o aluno daqui ao código que ele tem no outro lugar.
+function definirCodigo(id, codigo) {
+  const c = normalizarCodigo(codigo);
+  if (!c) throw new Error('Código inválido. Confira as letras e os números (exemplo: CE-7K4M-93X).');
+  const usuarios = ler('usuarios', []);
+  const u = usuarios.find((x) => x.id === id && x.papel !== 'instrutor');
+  if (!u) throw new Error('Aluno não encontrado.');
+  const outro = usuarios.find((x) => x.codigo === c && x.id !== id);
+  if (outro) throw new Error(`Este código já é de ${outro.nome}.`);
+  u.codigo = c;
+  salvar('usuarios', usuarios);
+  return c;
+}
+
 function criarUsuario({ nome, segredo, papel = 'aluno', turma = '', avatar = '🙂', crianca = false }) {
   nome = String(nome || '').trim();
   if (!nome) throw new Error('Informe o nome.');
@@ -81,7 +118,7 @@ function criarUsuario({ nome, segredo, papel = 'aluno', turma = '', avatar = '�
   if (usuarios.some((u) => u.nome.toLowerCase() === nome.toLowerCase())) {
     throw new Error('Já existe alguém com esse nome.');
   }
-  const novo = { id: crypto.randomUUID(), nome, papel, turma, avatar, crianca: !!crianca, ...gerarHash(segredo), criadoEm: Date.now() };
+  const novo = { id: crypto.randomUUID(), codigo: codigoLivre(usuarios), nome, papel, turma, avatar, crianca: !!crianca, ...gerarHash(segredo), criadoEm: Date.now() };
   usuarios.push(novo);
   salvar('usuarios', usuarios);
   return publico(novo);
@@ -120,5 +157,5 @@ function removerUsuario(id) {
 
 module.exports = {
   iniciar, ler, salvar,
-  listarUsuarios, existeInstrutor, criarUsuario, entrar, trocarSenha, removerUsuario, versaoSenha,
+  listarUsuarios, alunosComCodigo, garantirCodigos, definirCodigo, existeInstrutor, criarUsuario, entrar, trocarSenha, removerUsuario, versaoSenha,
 };

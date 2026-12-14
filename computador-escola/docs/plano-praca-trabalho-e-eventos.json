@@ -1,0 +1,532 @@
+{
+  "versao": 1,
+  "titulo": "Praça Escola: trabalho de verdade e eventos desafiadores (plano para revisar)",
+  "como_usar_este_arquivo": [
+    "É um plano, não código. Edite à vontade: mude valores, apague o que não quer, acrescente ideias.",
+    "Campos com \"decidir\": true são escolhas em aberto; o valor que está lá é a sugestão.",
+    "Os eventos que conferem o que o aluno fez nos programas usam os sinais que o programa já emite (lista em sinais_do_programa).",
+    "Depois de editar, traga o arquivo de volta: eu avalio, corrijo o que não fecha e implemento por etapas."
+  ],
+
+  "principios": [
+    "A cidade é onde o aluno trabalha: emprego, tarefas e eventos são uma coisa só.",
+    "Cada aluno tem uma função; nenhuma sobra, e cada uma depende de outra.",
+    "Cada um vê só uma parte: a turma precisa conversar (chat ou em voz alta, na sala).",
+    "O evento cresce com o número de alunos e fica mais difícil quando a turma vence.",
+    "Dá para perder, e perder tem consequência na cidade.",
+    "As tarefas usam os programas de verdade do Computador Escola (Editor, Planilha, E-mail, Arquivos, Celular).",
+    "Pensado para 12 a 25 alunos na praça ao mesmo tempo."
+  ],
+
+  "publico": {
+    "decidir": true,
+    "sugestao": "adolescentes e adultos (14+)",
+    "modo_leve_para_criancas": {
+      "ativo_por_padrao": false,
+      "o_que_muda": ["sem holerite com INSS", "eventos com metade das fases", "textos curtos", "sem consequência de derrota"]
+    }
+  },
+
+  "mantem": [
+    { "id": "mapa", "o_que": "o mapa da Praça, os prédios, a cidade que cresce, o dia da cidade (8h às 18h)" },
+    { "id": "jogos", "o_que": "Agar da Turma, Cobrinha da Turma e Restaurante do Digão, com o placar dos jogos" },
+    { "id": "banco", "o_que": "Banco das moedas, contas do mês, score, golpes do banco (o salário do novo trabalho cai aqui)" },
+    { "id": "feira", "o_que": "Feira da turma com Pix" },
+    { "id": "comandos_instrutor", "o_que": "megafone, chamar todos, fechar/abrir, 2D/3D, silenciar, Hora da Praça" }
+  ],
+
+  "substitui_ou_remove": [
+    { "id": "tarefa_do_dia_10_lugares", "acao": "substituir", "por": "ordens de serviço do emprego", "decidir": true },
+    { "id": "vagas_prova_rapida", "acao": "substituir", "por": "contratação completa (etapas abaixo); as 4 provas viram a prova prática de 4 vagas" },
+    { "id": "eventos_urgentes_fogo_enchente_chuva", "acao": "refazer por cima", "por": "eventos.queimada e eventos.cheia (aproveitam o mapa, o fogo e a água que já existem)" },
+    { "id": "novela_4_capitulos", "acao": "substituir", "por": "eventos.investigacao (ao vivo, com pistas por aluno)", "decidir": true },
+    { "id": "eventos_comprados_festa_tesouro_bingo_treino", "acao": "manter só festa e bingo como diversão; treino vira 'treinar um evento sem perder nada'", "decidir": true },
+    { "id": "jogo_da_velha", "acao": "manter", "decidir": true },
+    { "id": "moradores", "acao": "manter, e eles passam a dar pistas e pedidos dentro dos eventos", "decidir": true },
+    { "id": "coleta_caixa_agendamento", "acao": "viram ordens de serviço de empregos (gari, banco, posto)", "decidir": true }
+  ],
+
+  "sinais_do_programa": {
+    "explicacao": "Eventos que o Computador Escola já emite e que servem para conferir uma tarefa sozinho (os mesmos da gincana).",
+    "lista": {
+      "app:aberto": "abriu um programa ({app})",
+      "pasta:criada": "criou uma pasta ({nome})",
+      "arquivo:salvo": "salvou um arquivo ({tipo, nome})",
+      "editor:formatado": "formatou no Editor ({comando, ativo, selecionado})",
+      "editor:pdf": "salvou cópia em PDF",
+      "planilha:editada": "escreveu numa célula ({valor})",
+      "planilha:autosoma": "usou a AutoSoma",
+      "planilha:grafico": "fez um gráfico",
+      "planilha:formatada": "formatou células ({comando, valor})",
+      "email:enviado": "mandou um e-mail ({para, assunto, anexos})",
+      "celular:foto": "tirou uma foto no Celular"
+    },
+    "a_criar": [
+      { "id": "email:marcado-golpe", "para": "evento ataque hacker (marcar e-mail como golpe)" },
+      { "id": "senha:trocada", "para": "evento ataque hacker (trocar senha seguindo regras)" },
+      { "id": "arquivo:restaurado", "para": "evento ataque hacker (restaurar do backup)" },
+      { "id": "planilha:linha-conferida", "para": "conferir um cadastro inteiro (cheia do Madeira)" }
+    ]
+  },
+
+  "contratacao": {
+    "resumo": "Do anúncio ao holerite: o aluno procura vaga, se candidata por e-mail, faz entrevista e prova, assina contrato, trabalha em turnos com ordens de serviço e é avaliado.",
+    "etapas": [
+      {
+        "id": "mural",
+        "nome": "Mural de vagas",
+        "onde": "Agência de Empregos e botão 💼 Vagas",
+        "o_que": "Vagas com empresa, cargo, requisitos, salário por turno, horário e quantas vagas restam.",
+        "requisitos_possiveis": ["modulo_concluido", "medalha", "ja_contratado_em", "nota_minima_digitacao_ppm"],
+        "vaga_falsa": {
+          "frequencia": "1 a cada 2 dias da cidade",
+          "exemplos": [
+            "Pague R$ 50 pelo uniforme e comece amanhã",
+            "Trabalhe de casa ganhando R$ 5.000 por semana, só mande seu CPF e foto do cartão",
+            "Vaga no exterior, taxa do visto pelo Pix"
+          ],
+          "denunciar_vale_moedas": 5,
+          "cair_custa": "perde as moedas pagas e o score cai 30"
+        }
+      },
+      {
+        "id": "candidatura",
+        "nome": "Candidatura por e-mail",
+        "o_que": "Mandar e-mail para o endereço da vaga com assunto certo e o currículo anexado.",
+        "confere": { "sinal": "email:enviado", "regra": "para == vaga.email && assunto contém vaga.codigo && anexos inclui um currículo" },
+        "erros_comuns_explicados": ["sem anexo", "assunto vazio", "e-mail errado", "texto sem cumprimento"],
+        "pode_tentar_de_novo": true
+      },
+      {
+        "id": "entrevista",
+        "nome": "Entrevista da vaga",
+        "quem_conduz": "Professor Virtual como recrutador (voz); com IA ligada, pergunta de volta; sem IA, perguntas prontas",
+        "perguntas": "3 gerais + 2 da vaga + 1 situação (ex.: 'O cliente chegou nervoso porque a encomenda atrasou. O que você faz?')",
+        "avaliacao": "situação com 3 a 4 respostas possíveis; as abertas o professor pode comentar depois",
+        "aproveita": "a entrevista de boas-vindas que já existe vira a 1ª etapa do currículo"
+      },
+      {
+        "id": "prova_pratica",
+        "nome": "Prova prática",
+        "o_que": "A primeira ordem de serviço da vaga, valendo. Nota de 0 a 100.",
+        "aprova_com": 60,
+        "supervisor_com": 90
+      },
+      {
+        "id": "contrato",
+        "nome": "Contrato",
+        "o_que": "Ler o contrato e marcar o que está certo: carteira assinada ou 'por fora', horário, salário, férias, período de experiência.",
+        "pegadinha": "1 em cada 4 contratos tem uma cláusula abusiva (ex.: 'o funcionário paga o uniforme e as quebras'); quem percebe ganha 5 moedas e escolhe recusar ou negociar"
+      },
+      {
+        "id": "trabalho",
+        "nome": "Turnos de trabalho",
+        "ponto": "bater o ponto ao chegar no prédio da empresa (o boneco precisa estar na porta); atraso de mais de 1 hora da cidade desconta",
+        "turno": { "duracao_horas_cidade": 4, "ordens_por_turno": 3, "turnos_por_dia_cidade": 2 },
+        "ordens_chegam_por": "e-mail da empresa e aviso no celular",
+        "prazo": "cada ordem tem prazo em horas da cidade; atrasada vale metade"
+      },
+      {
+        "id": "holerite",
+        "nome": "Holerite",
+        "mostra": ["salário bruto", "INSS (7,5%)", "vale-transporte (6%)", "faltas e atrasos", "bônus por desempenho", "líquido"],
+        "paga_em": "conta do Banco das moedas, ao fim do dia da cidade",
+        "escala_moedas": "salário em reais de mentira; o líquido vira moedas na proporção 1 moeda = R$ 10",
+        "decidir": true
+      },
+      {
+        "id": "avaliacao",
+        "nome": "Avaliação da semana",
+        "criterios": ["ordens feitas no prazo", "nota média", "pontualidade", "ajuda aos colegas nos eventos"],
+        "resultado": ["promoção (cargo acima, salário maior)", "elogio no currículo", "advertência (3 faltas)", "carta de recomendação"],
+        "carta_de_recomendacao": "vira um item do currículo do aluno (o do curso), com o nome da empresa"
+      }
+    ],
+
+    "empresas_e_vagas": [
+      {
+        "id": "prefeitura_aux_adm",
+        "empresa": "Prefeitura de Porto Velho (de mentira)",
+        "predio": "prefeitura",
+        "cargo": "Auxiliar administrativo",
+        "email": "rh@prefeitura.escola",
+        "requisitos": { "modulo_concluido": "editor-basico" },
+        "salario_turno": 120,
+        "promocao_para": "prefeitura_assistente",
+        "ordens_de_servico": [
+          {
+            "id": "oficio_resposta",
+            "titulo": "Responder o ofício da Escola Estadual",
+            "app": "email",
+            "instrucao": "Chegou um ofício pedindo a quadra no sábado. Responda pelo e-mail, de forma formal, confirmando das 8h às 12h.",
+            "confere": { "sinal": "email:enviado", "regra": "para == diretoria@escola.escola && texto contém '8h' e '12h' && começa com cumprimento formal" },
+            "prazo_horas": 2,
+            "pontos": 100
+          },
+          {
+            "id": "protocolo_pdf",
+            "titulo": "Protocolar o requerimento",
+            "app": "editor",
+            "instrucao": "Escreva o requerimento do Seu Bené (modelo na pasta Modelos), salve em PDF na pasta Protocolo com o nome PROTOCOLO-0412.",
+            "confere": { "sinal": ["editor:pdf", "arquivo:salvo"], "regra": "pasta == Protocolo && nome == PROTOCOLO-0412" },
+            "prazo_horas": 3,
+            "pontos": 100
+          },
+          {
+            "id": "planilha_atendimentos",
+            "titulo": "Contar os atendimentos da semana",
+            "app": "planilha",
+            "instrucao": "Some os atendimentos de cada dia com a AutoSoma e faça um gráfico de colunas.",
+            "confere": { "sinal": ["planilha:autosoma", "planilha:grafico"] },
+            "prazo_horas": 3,
+            "pontos": 100
+          }
+        ]
+      },
+      {
+        "id": "mercado_caixa",
+        "empresa": "Mercado Beira-Rio",
+        "predio": "feira",
+        "cargo": "Operador(a) de caixa",
+        "email": "vagas@mercadobeirario.escola",
+        "requisitos": {},
+        "salario_turno": 100,
+        "prova_pratica": "a prova de troco que já existe",
+        "promocao_para": "mercado_fiscal",
+        "ordens_de_servico": [
+          {
+            "id": "fechar_caixa",
+            "titulo": "Fechar o caixa do dia",
+            "app": "planilha",
+            "instrucao": "Lance as vendas do turno, some com a AutoSoma, tire a sangria (R$ 200) e formate em R$.",
+            "confere": { "sinal": ["planilha:autosoma", "planilha:formatada"], "regra": "valor final == gabarito do turno" },
+            "prazo_horas": 1,
+            "pontos": 100
+          },
+          {
+            "id": "nota_falsa",
+            "titulo": "Cliente com nota suspeita",
+            "app": "praca",
+            "instrucao": "Um cliente paga com nota de R$ 100. Confira os sinais de segurança (dialogo com imagem) e decida.",
+            "confere": { "regra": "escolha correta entre 3" },
+            "prazo_horas": 0.5,
+            "pontos": 50
+          }
+        ]
+      },
+      {
+        "id": "posto_recepcao",
+        "empresa": "Posto de Saúde do Bairro",
+        "predio": "posto",
+        "cargo": "Recepcionista",
+        "email": "rh@posto.escola",
+        "requisitos": { "modulo_concluido": "planilha-basica" },
+        "salario_turno": 110,
+        "ordens_de_servico": [
+          {
+            "id": "agenda_consultas",
+            "titulo": "Montar a agenda de amanhã",
+            "app": "planilha",
+            "instrucao": "Coloque os 8 pacientes nos horários livres, sem repetir horário, com o número do Cartão SUS.",
+            "confere": { "sinal": "planilha:linha-conferida", "regra": "8 linhas válidas, horários únicos, SUS com 15 dígitos" },
+            "prazo_horas": 2,
+            "pontos": 100
+          },
+          {
+            "id": "aviso_sms_falso",
+            "titulo": "Avisar o paciente do golpe",
+            "app": "email",
+            "instrucao": "A Dona Rosa recebeu um SMS cobrando taxa pela consulta. Mande um e-mail explicando que o SUS não cobra.",
+            "confere": { "sinal": "email:enviado", "regra": "para == dona.rosa@correio.escola && texto contém 'não cobra' ou 'gratuito'" },
+            "prazo_horas": 1,
+            "pontos": 50
+          }
+        ]
+      },
+      {
+        "id": "correios_atendente",
+        "empresa": "Agência dos Correios",
+        "predio": "correios",
+        "cargo": "Atendente",
+        "email": "rh@correios.escola",
+        "requisitos": {},
+        "salario_turno": 100,
+        "ordens_de_servico": [
+          {
+            "id": "cep_encomenda",
+            "titulo": "Achar o CEP certo",
+            "app": "praca",
+            "instrucao": "Três encomendas sem CEP: ache o CEP pelo endereço na lista da agência.",
+            "confere": { "regra": "3 CEPs certos" },
+            "prazo_horas": 1,
+            "pontos": 60
+          },
+          {
+            "id": "resposta_cliente",
+            "titulo": "Responder o cliente da encomenda atrasada",
+            "app": "email",
+            "instrucao": "Peça desculpas, informe o código de rastreio e o novo prazo.",
+            "confere": { "sinal": "email:enviado", "regra": "texto contém código de rastreio e uma data" },
+            "prazo_horas": 2,
+            "pontos": 100
+          }
+        ]
+      },
+      {
+        "id": "cooperativa_escritorio",
+        "empresa": "Cooperativa de Café e Açaí",
+        "predio": "estacao",
+        "cargo": "Auxiliar de escritório",
+        "email": "contato@cooperativa.escola",
+        "requisitos": { "modulo_concluido": "planilha-basica" },
+        "salario_turno": 130,
+        "ordens_de_servico": [
+          {
+            "id": "producao_grafico",
+            "titulo": "Gráfico da produção do mês",
+            "app": "planilha",
+            "instrucao": "Lance a produção de cada sítio, some e faça um gráfico para a reunião.",
+            "confere": { "sinal": ["planilha:autosoma", "planilha:grafico"] },
+            "prazo_horas": 3,
+            "pontos": 100
+          },
+          {
+            "id": "ata_reuniao",
+            "titulo": "Escrever a ata da reunião",
+            "app": "editor",
+            "instrucao": "Use o modelo de ata: título centralizado, data, presentes em lista e decisões.",
+            "confere": { "sinal": ["editor:formatado", "arquivo:salvo"], "regra": "justifyCenter + lista + salvo com nome ATA" },
+            "prazo_horas": 3,
+            "pontos": 100
+          }
+        ]
+      },
+      {
+        "id": "cartorio_datilografo",
+        "empresa": "Cartório do 1º Ofício",
+        "predio": "prefeitura",
+        "cargo": "Datilógrafo(a)",
+        "requisitos": { "nota_minima_digitacao_ppm": 15 },
+        "salario_turno": 110,
+        "prova_pratica": "o ditado que já existe",
+        "promocao_para": "cartorio_escrevente",
+        "ordens_de_servico": [
+          { "id": "ditado_escritura", "titulo": "Ditado da escritura", "app": "praca", "instrucao": "O tabelião dita; digite junto.", "confere": { "regra": "precisão >= 90%" }, "prazo_horas": 1, "pontos": 100 }
+        ]
+      },
+      {
+        "id": "turismo_recepcao",
+        "empresa": "Passeio da Madeira-Mamoré",
+        "predio": "estacao",
+        "cargo": "Recepção turística",
+        "requisitos": { "modulo_concluido": "editor-basico" },
+        "salario_turno": 110,
+        "ordens_de_servico": [
+          {
+            "id": "folheto",
+            "titulo": "Folheto do passeio de trem",
+            "app": "editor",
+            "instrucao": "Título centralizado, uma imagem, horários em lista e o preço em negrito. Salve como FOLHETO.",
+            "confere": { "sinal": ["editor:formatado", "arquivo:salvo"], "regra": "justifyCenter + bold + imagem + nome FOLHETO" },
+            "prazo_horas": 3,
+            "pontos": 100
+          }
+        ]
+      }
+    ],
+
+    "professor": {
+      "cria_vagas": "sim, escolhendo empresa, cargo, requisitos e ordens a partir de modelos (ou texto livre conferido por ele)",
+      "aprova_contratacao": { "decidir": true, "sugestao": "automático; o professor pode desfazer" },
+      "painel": ["quem está empregado onde", "ordens atrasadas", "notas", "faltas", "quem caiu em vaga falsa", "cartas de recomendação"],
+      "corrige_abertas": "ordens com texto livre ficam 'aguardando o supervisor' até o professor dar nota (ou valem 60 automáticos depois de 1 dia)"
+    }
+  },
+
+  "eventos": {
+    "regras_gerais": {
+      "minimo_alunos": 6,
+      "duracao_min": { "min": 6, "max": 10 },
+      "funcoes_distribuidas_por": "o computador do instrutor, equilibrando; quem tem emprego ligado ao evento tem preferência na função dele",
+      "ver_so_uma_parte": true,
+      "ocioso": "quem fica 40 s sem agir aparece com ⏸️ para a turma; a função passa para outro depois de 90 s",
+      "escala": "quantidade de problemas = arredondar(alunos * fator_do_evento); vencer sobe o nível da turma (1 a 5), perder desce 1",
+      "fases": "calma → aperta → reviravolta → final decisivo",
+      "resultado": ["vitória total", "vitória com perdas", "derrota"],
+      "consequencia_derrota": { "decidir": true, "sugestao": "o prédio atingido fica fechado até a turma reconstruir com moedas (custa 60 a 150, vaquinha que já existe)" },
+      "pontuacao_individual": "pontos por ação certa da função; erro tira pontos; o destaque (MVP) de cada função aparece no fim",
+      "moedas": {
+        "vitoria": 15, "vitoria_com_perdas": 8, "participou": 3, "mvp_extra": 10,
+        "limite_dia": 40,
+        "pago_por": "placar dos jogos (placar-regras.js), como no Agar"
+      },
+      "relatorio_final": "o que deu certo, o que falhou e por quê (ex.: '4 cadastros errados deixaram 2 famílias sem abrigo')",
+      "quem_dispara": ["professor (🚨)", "sorteio na Hora da Praça (1 por aula, se ligado)", "treino comprado com moedas (sem consequência)"]
+    },
+
+    "lista": [
+      {
+        "id": "ataque_hacker",
+        "nome": "💻 Ataque hacker na Prefeitura",
+        "prioridade": 1,
+        "fator_escala": 1.5,
+        "historia": "Um vírus entrou pelos computadores da Prefeitura. Os arquivos começam a ser trancados e a caixa de e-mail enche de mensagens falsas em nome da Prefeitura.",
+        "funcoes": [
+          { "id": "triagem", "nome": "Triagem de e-mails", "proporcao": 0.35, "ve": "a caixa de e-mail compartilhada", "faz": "marca cada mensagem como golpe ou verdadeira (remetente, link, urgência, erro de português)", "depende_de": [] },
+          { "id": "senhas", "nome": "Equipe de senhas", "proporcao": 0.2, "ve": "a lista de contas e as regras de senha da vez", "faz": "troca a senha de cada conta seguindo as regras (as regras mudam na reviravolta)", "depende_de": ["triagem"] },
+          { "id": "backup", "nome": "Equipe do backup", "proporcao": 0.25, "ve": "as pastas trancadas e o pen drive de backup", "faz": "restaura cada arquivo na pasta certa (no programa Arquivos), conferindo a data mais nova", "depende_de": ["senhas"] },
+          { "id": "comunicacao", "nome": "Comunicação", "proporcao": 0.1, "ve": "as mensagens dos moradores no celular", "faz": "responde quem pergunta e desmente o boato ('a Prefeitura vai cobrar taxa')", "depende_de": [] },
+          { "id": "coordenacao", "nome": "Coordenador(a)", "proporcao": 0.1, "ve": "o painel inteiro: o que está trancado e quem está fazendo o quê", "faz": "manda recados para as equipes; não age direto", "depende_de": [] }
+        ],
+        "fases": [
+          { "s": 0, "o_que": "10 e-mails chegam; 2 pastas trancadas por minuto" },
+          { "s": 120, "o_que": "o hacker manda e-mails que parecem do chefe; o ritmo dobra" },
+          { "s": 240, "reviravolta": true, "o_que": "a senha de uma conta vazou: as regras de senha mudam e quem já trocou tem que trocar de novo naquela conta" },
+          { "s": 360, "o_que": "final: o hacker ameaça apagar o backup; a turma precisa restaurar as 5 pastas principais em 90 s" }
+        ],
+        "vitoria": "as 5 pastas principais restauradas e menos de 3 golpes deixados passar",
+        "derrota": "o tempo acabou com 2 ou mais pastas principais trancadas",
+        "consequencia_derrota": "a Prefeitura fica fechada (sem as vagas dela) até a turma pagar a 'recuperação dos sistemas'",
+        "ensina": ["reconhecer phishing", "senha forte", "backup", "não espalhar boato"],
+        "sinais": ["email:marcado-golpe", "senha:trocada", "arquivo:restaurado"],
+        "ligacao_emprego": "quem trabalha na Prefeitura começa como coordenação ou backup"
+      },
+      {
+        "id": "cheia_madeira",
+        "nome": "🌊 A cheia do Madeira",
+        "prioridade": 2,
+        "fator_escala": 1.2,
+        "historia": "O Rio Madeira subiu como em 2014. Famílias ilhadas precisam de resgate e o abrigo precisa cadastrar todo mundo.",
+        "aproveita_do_atual": ["a água que sobe fileira por fileira", "a barreira de sacos", "o caminhão da Defesa Civil"],
+        "funcoes": [
+          { "id": "barqueiros", "nome": "Barqueiros", "proporcao": 0.3, "ve": "só a área perto do barco", "faz": "busca as famílias (barco leva 3 pessoas; prioridade: idosa, bebê, remédio)", "depende_de": ["radio"] },
+          { "id": "radio", "nome": "Rádio / Defesa Civil", "proporcao": 0.15, "ve": "o mapa inteiro com as casas que pedem socorro", "faz": "diz pelo chat para onde cada barco vai", "depende_de": [] },
+          { "id": "abrigo", "nome": "Cadastro do abrigo", "proporcao": 0.3, "ve": "a planilha do abrigo e as fichas que chegam", "faz": "cadastra cada família (nome, CPF válido, nº de pessoas, necessidade); cadastro errado = família 'perdida'", "depende_de": ["barqueiros"] },
+          { "id": "barreira", "nome": "Barreira", "proporcao": 0.15, "ve": "a beira da água", "faz": "leva sacos de areia para segurar a água perto do abrigo", "depende_de": [] },
+          { "id": "checagem", "nome": "Checagem de notícias", "proporcao": 0.1, "ve": "o grupo de WhatsApp da cidade", "faz": "confirma ou desmente boatos antes que causem pânico", "depende_de": [] }
+        ],
+        "fases": [
+          { "s": 0, "o_que": "a água cobre a praia; 1 casa pede socorro a cada 20 s" },
+          { "s": 150, "o_que": "a água chega na avenida; os barcos ficam mais lentos" },
+          { "s": 270, "reviravolta": true, "o_que": "boato 'a barragem rompeu': se ninguém desmentir em 40 s, metade dos barqueiros fica parada por 30 s (pânico)" },
+          { "s": 390, "o_que": "final: a água ameaça o abrigo; a barreira precisa aguentar enquanto os últimos chegam" }
+        ],
+        "vitoria": "90% das famílias resgatadas e cadastradas certo, e o abrigo seco",
+        "vitoria_com_perdas": "70% a 89%",
+        "derrota": "menos de 70% ou o abrigo alagado",
+        "consequencia_derrota": "a Feira e o cais ficam fechados por 1 dia da cidade",
+        "ensina": ["prioridade em emergência", "cadastro correto (CPF, dados)", "checar notícia", "199 Defesa Civil"],
+        "sinais": ["planilha:linha-conferida"],
+        "ligacao_emprego": "quem trabalha no Posto vira socorrista (prioridade de idosos e bebês); Correios e Prefeitura vão para o cadastro"
+      },
+      {
+        "id": "queimada",
+        "nome": "🔥 Queimada chegando no bairro",
+        "prioridade": 3,
+        "fator_escala": 1.0,
+        "historia": "Uma queimada na mata vem com o vento na direção do bairro.",
+        "aproveita_do_atual": ["o fogo que pula", "o caminhão dos bombeiros", "o poste de luz"],
+        "funcoes": [
+          { "id": "brigadistas", "nome": "Brigadistas", "proporcao": 0.4, "ve": "só perto de si (fumaça)", "faz": "apaga focos com o abafador ou a água (água é limitada: fila para encher no rio)", "depende_de": ["vigia"] },
+          { "id": "vigia", "nome": "Vigia do drone", "proporcao": 0.1, "ve": "o mapa todo e a direção do vento", "faz": "orienta pelo chat onde abrir o aceiro e onde está o foco novo", "depende_de": [] },
+          { "id": "central", "nome": "Central 193", "proporcao": 0.15, "ve": "os chamados dos moradores", "faz": "despacha o caminhão digitando o endereço exato (endereço errado manda o caminhão para o lugar errado)", "depende_de": [] },
+          { "id": "aceiro", "nome": "Equipe do aceiro", "proporcao": 0.2, "ve": "a faixa de mato seco", "faz": "abre o aceiro (limpa a faixa) no caminho que o vigia indicar", "depende_de": ["vigia"] },
+          { "id": "evacuacao", "nome": "Evacuação", "proporcao": 0.15, "ve": "as casas perto do fogo", "faz": "tira os moradores (alguns não querem sair: precisa convencer escolhendo o argumento certo)", "depende_de": [] }
+        ],
+        "fases": [
+          { "s": 0, "o_que": "3 focos na mata, vento fraco" },
+          { "s": 120, "o_que": "o vento aumenta; os focos pulam mais longe" },
+          { "s": 240, "reviravolta": true, "o_que": "o vento muda de direção: o aceiro feito pode não servir mais" },
+          { "s": 360, "o_que": "final: o fogo chega no poste (só a central desliga a energia) e nas primeiras casas" }
+        ],
+        "vitoria": "nenhuma casa queimada e todos os moradores fora de perigo",
+        "derrota": "3 casas ou um prédio queimado",
+        "consequencia_derrota": "o prédio atingido fica fechado até reconstruir",
+        "ensina": ["193 Bombeiros", "aceiro", "não usar água na rede elétrica", "evacuação"],
+        "ligacao_emprego": "quem trabalha na Prefeitura vai para a central"
+      },
+      {
+        "id": "apagao",
+        "nome": "⚡ Apagão: religar a cidade",
+        "prioridade": 4,
+        "fator_escala": 0.8,
+        "historia": "A cidade apagou. Para religar, os disjuntores precisam ser ligados na ordem certa, e o manual está espalhado.",
+        "funcoes": [
+          { "id": "paineis", "nome": "Técnicos dos painéis", "proporcao": 0.6, "ve": "o próprio painel (cores, números, luzes)", "faz": "liga e desliga disjuntores quando o manual mandar", "depende_de": ["manual"] },
+          { "id": "manual", "nome": "Leitores do manual", "proporcao": 0.3, "ve": "uma página do manual (regras do tipo 'se a luz do painel 3 estiver vermelha, ligue o B antes do A')", "faz": "explica para os técnicos pelo chat ou em voz alta", "depende_de": [] },
+          { "id": "coordenacao", "nome": "Coordenador(a)", "proporcao": 0.1, "ve": "quais bairros já voltaram", "faz": "decide a ordem dos bairros (hospital primeiro)", "depende_de": [] }
+        ],
+        "fases": [
+          { "s": 0, "o_que": "bairro 1: 3 disjuntores" },
+          { "s": 120, "o_que": "bairro 2: 5 disjuntores, regras cruzadas entre dois manuais" },
+          { "s": 240, "reviravolta": true, "o_que": "um painel dá curto: a ordem muda e um leitor perde a página (precisa pedir para outro ler)" },
+          { "s": 330, "o_que": "final: o hospital, sem errar nenhuma vez" }
+        ],
+        "vitoria": "todos os bairros religados, hospital sem erro",
+        "derrota": "3 erros no hospital ou tempo esgotado",
+        "consequencia_derrota": "a cidade fica de noite (escura) até o fim da aula",
+        "ensina": ["comunicação clara", "seguir instruções", "lógica"]
+      },
+      {
+        "id": "investigacao",
+        "nome": "🕵️ O sumiço do cofre",
+        "prioridade": 5,
+        "fator_escala": 1.0,
+        "substitui": "a novela",
+        "historia": "O cofre da turma amanheceu vazio. Há suspeitos, depoimentos e pistas pela cidade.",
+        "funcoes": [
+          { "id": "detetives", "nome": "Detetives", "proporcao": 0.6, "ve": "uma pista diferente cada (algumas falsas)", "faz": "acha a pista no lugar do mapa, resolve a tarefa no computador para 'abrir' a pista e compartilha", "depende_de": [] },
+          { "id": "pericia", "nome": "Perícia", "proporcao": 0.2, "ve": "as provas digitais (extrato, e-mails, fotos com horário)", "faz": "confere horários e contradições numa planilha", "depende_de": ["detetives"] },
+          { "id": "delegado", "nome": "Delegado(a)", "proporcao": 0.2, "ve": "o quadro com todas as pistas compartilhadas", "faz": "organiza o quadro e, no fim, a turma vota o culpado", "depende_de": ["pericia"] }
+        ],
+        "fases": [
+          { "s": 0, "o_que": "4 suspeitos, pistas espalhadas" },
+          { "s": 240, "reviravolta": true, "o_que": "um álibi cai (uma foto mostra outro horário)" },
+          { "s": 480, "o_que": "votação final: 60 s para acusar" }
+        ],
+        "vitoria": "acusou o culpado certo",
+        "derrota": "acusou errado: o culpado foge com metade do cofre",
+        "consequencia_derrota": "o cofre da turma perde 50% (decidir)",
+        "historias": { "quantidade": 6, "decidir": true, "observacao": "cada turma recebe uma por vez; o culpado é sorteado entre os suspeitos para não dar para colar de outra turma" },
+        "ensina": ["ler com atenção", "conferir data e hora", "metadados de foto", "extrato bancário"]
+      }
+    ],
+
+    "eventos_da_cidade_ligados_ao_trabalho": [
+      { "id": "dia_pagamento", "nome": "Dia do pagamento", "efeito": "fila no banco: caixas e bancários recebem o dobro de ordens (e o dobro de bônus); golpes do banco ficam mais frequentes" },
+      { "id": "feirao_empregos", "nome": "Feirão de empregos", "efeito": "vagas novas abrem só por 1 dia da cidade, com entrevista rápida" },
+      { "id": "vacinacao", "nome": "Campanha de vacinação", "efeito": "o Posto precisa de mais gente: ordens extras de agenda e de avisos por e-mail" },
+      { "id": "black_friday", "nome": "Promoção no Mercado", "efeito": "caixas com mais vendas e cliente tentando golpe do troco" }
+    ],
+
+    "mantidos_como_diversao": [
+      { "id": "festa", "custa": 100 },
+      { "id": "bingo", "custa": 200 },
+      { "id": "treino", "custa": 80, "o_que": "qualquer evento acima, sem consequência de derrota e sem moedas" }
+    ]
+  },
+
+  "tecnico": {
+    "onde_roda": "computador do instrutor (como os eventos urgentes e a arena do Agar): regras num arquivo eventos2-regras.js, sem tela, testável",
+    "rede": "cada computador recebe só o que a função dele vê (para não dar para colar olhando o mapa todo)",
+    "conferencia": "o computador do aluno manda os sinais do programa; o do instrutor confere com o gabarito da ordem",
+    "persistencia": "vagas, contratos, holerites e avaliações no disco do instrutor (praca.json ou trabalho.json); eventos só na memória, com o resultado salvo",
+    "testes": ["regras de cada evento sem tela (com 12 e 25 alunos de mentira)", "Electron com 3 computadores para 1 evento e 1 contratação completa"],
+    "ordem_sugerida_de_implementacao": [
+      "1. Contratação completa com 2 empresas (Prefeitura e Mercado) e as ordens de serviço",
+      "2. Base dos eventos (funções, ver só uma parte, fases, escala, resultado, moedas)",
+      "3. Ataque hacker",
+      "4. Cheia do Madeira (refaz a enchente)",
+      "5. Queimada (refaz o fogo), apagão e investigação",
+      "6. Demais empresas e eventos da cidade"
+    ]
+  },
+
+  "perguntas_abertas": [
+    "Idade da maioria da turma da praça (muda dificuldade e leitura).",
+    "Perder deve fechar prédio até reconstruir, ou só 'não ganharam'?",
+    "O professor aprova contratações ou é tudo automático?",
+    "Quantos eventos por aula: 1 sorteado na Hora da Praça, ou só quando o professor disparar?",
+    "A tarefa do dia dos 10 lugares sai de vez ou fica para quem não está empregado?"
+  ]
+}

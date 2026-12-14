@@ -56,6 +56,7 @@ window.CE = window.CE || {};
       const aviso = CE.el('div', { class: 'ag-aviso', role: 'status', hidden: true });
       const capa = CE.el('div', { class: 'ag-capa' });
       const palco = CE.el('div', { class: 'ag-palco' }, canvas, ranking, aviso, capa);
+      const rodadaUI = CE.rodadaMoedas.criar({ palco }); // rodadas valendo moedas (js/rodada-moedas.js)
       corpo.append(topo, palco);
       const ctx = canvas.getContext('2d');
       const focarArena = () => canvas.focus({ preventScroll: true });
@@ -95,6 +96,7 @@ window.CE = window.CE || {};
             ? CE.el('p', { class: 'ag-fechada' }, '🔒 A arena está fechada agora. Quando o professor abrir, o botão Jogar acende.')
             : CE.el('p', { class: 'ag-gente', 'data-agar': 'gente' }, quem),
           e.recorde ? CE.el('p', { class: 'ag-recorde' }, `🏆 Recorde da arena: ${e.recorde.avatar} ${e.recorde.nome}, ${numero(e.recorde.massa)}`) : null,
+          CE.rodadaMoedas.entrada(e),
           instrutor ? painelProfessor(e) : null,
           CE.el('div', { class: 'ag-botoes' },
             instrutor ? CE.el('button', { class: 'botao secundario grande', type: 'button', 'data-acao': 'assistir-agar', onclick: () => entrar(true) }, '👀 Assistir à arena inteira') : null,
@@ -119,6 +121,7 @@ window.CE = window.CE || {};
         return CE.el('div', { class: 'ag-professor' },
           CE.el('h3', {}, '⚙️ Para o professor'),
           marca('aberta', 'Arena aberta para os alunos', e.aberta),
+          ...CE.rodadaMoedas.opcoesProfessor(e, configurar),
           marca('robos', 'Robôs completam a arena (até 10 bolinhas)', e.robos),
           CE.el('label', { class: 'ag-opcao' }, 'Arena da turma: ', sel),
           CE.el('p', { class: 'ag-nota' }, 'Cada turma tem a sua arena. Fechar tira os alunos na hora; você continua assistindo. Para projetar no quadro, use "Assistir".'));
@@ -146,7 +149,7 @@ window.CE = window.CE || {};
         if (fechou) return;
         aviso.hidden = true;
         // Na entrada, só redesenha se mudou alguma coisa (e não no meio de uma escolha do professor).
-        const chave = JSON.stringify([estado.aberta, estado.robos, estado.gente, estado.recorde, estado.salas, estado.robosNaArena, recado]);
+        const chave = JSON.stringify([estado.aberta, estado.robos, estado.gente, estado.recorde, estado.salas, estado.robosNaArena, estado.rodadas, estado.rodadaMin, recado]);
         const mexendo = capa.contains(document.activeElement) && document.activeElement.tagName === 'SELECT';
         if (tela !== 'entrada' || (chave !== chaveEntrada && !mexendo)) { chaveEntrada = chave; telaEntrada(); }
       }
@@ -177,6 +180,7 @@ window.CE = window.CE || {};
         if (tela === 'entrada') { CE.janelas.fechar('agar'); return; }
         await CE.api.chamar('agar:sair').catch(() => {});
         bolinhas.clear(); ultimo = null;
+        rodadaUI.esconder();
         atualizarEstado(null);
       }
       function mostrarMorte(eu) {
@@ -202,6 +206,7 @@ window.CE = window.CE || {};
         if (r.fora) {
           // O professor fechou a arena (ou o computador dele reiniciou): volta para a entrada.
           bolinhas.clear(); ultimo = null;
+          rodadaUI.esconder();
           if (tela !== 'entrada') atualizarEstado(r.fechada ? '🔒 O professor fechou a arena.' : 'Você saiu da arena. Clique em Jogar para voltar.');
           return;
         }
@@ -226,6 +231,7 @@ window.CE = window.CE || {};
           ? `👀 Arena da turma ${r.turma || '(sem turma)'}: ${r.gente === 1 ? '1 aluno' : `${r.gente} alunos`} e ${r.robosVivos === 1 ? '1 robô' : `${r.robosVivos} robôs`}`
           : r.pos ? `${r.pos}º lugar de ${r.total}` : '';
         desenharRanking(r);
+        rodadaUI.atualizar(r.eu.espectador && !r.rodada ? null : r.rodada);
         if (!r.eu.vivo && !r.eu.espectador && tela === 'jogo') mostrarMorte(r.eu);
       }
       function desenharRanking(r) {
@@ -396,6 +402,7 @@ window.CE = window.CE || {};
       return {
         aoFechar() {
           fechou = true;
+          rodadaUI.parar();
           cancelAnimationFrame(quadroId);
           observador.disconnect();
           document.removeEventListener('keydown', tecla);

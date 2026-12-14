@@ -1,6 +1,8 @@
 // Testes do servidor da sala de aula (sem tela, só Node): sessões, limites de senha, e-mail, aulas e gravação segura.
 //   npm run teste:servidor
 // Usa uma pasta de dados temporária e a porta 47199 (mude com PORTA_TESTE).
+// As funções da Praça estão desligadas por padrão (app/js/praca-funcoes.js): este teste confere os pedidos delas, então liga todas.
+process.env.CE_PRACA_FUNCOES = process.env.CE_PRACA_FUNCOES || 'todas';
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const APP = path.join(__dirname, '..');
 const PORTA = Number(process.env.PORTA_TESTE || 47199);
