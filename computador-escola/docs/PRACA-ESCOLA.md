@@ -200,7 +200,7 @@ prova por vaga), que reaparecem no diálogo do RH quando a F20 for religada.
 
 O prédio `escape` (🔐, ao lado da Estação Madeira-Mamoré, que encolheu de 9 para 7 quadrinhos de largura) abre o jogo
 **Fuga da Sala de Informática** (`app/js/apps/escape.js`; regras em `app/js/escape-regras.js`). Cada aluno joga sozinho:
-tem **10 minutos** para abrir **5 cadeados** com o que aprendeu no curso (atalhos de teclado, contar arquivos por tipo,
+explora uma **sala** (computador, arquivo, celular, cofre e porta, cada um com um cadeado) e tem **10 minutos** para abrir os **5 cadeados**, em qualquer ordem, com o que aprendeu no curso (atalhos de teclado, contar arquivos por tipo,
 achar a mensagem de golpe, somar uma lista de compras como na planilha e decifrar uma palavra pela cifra de César).
 Os cadeados são sorteados a cada fuga (dá para jogar de novo). Resposta errada tira **15 s**; cada dica tira **30 s**.
 O gabarito fica só no servidor da sala.

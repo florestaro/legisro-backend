@@ -3000,3 +3000,27 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .esc-app .esc-resultado { text-align: center; display: grid; gap: 10px; padding: 10px; border: 2px solid #90a4ae; border-radius: 12px; }
 .esc-app .esc-resultado.bom { border-color: #2e7d32; background: #f1f8e9; }
 .esc-app .esc-faixa { font-size: 1.2rem; font-weight: 800; }
+
+/* ===== Escape Room: a sala (objetos clicáveis) ===== */
+.esc-app .esc-topo { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; margin-bottom: 8px; }
+.esc-app .esc-contador { font-weight: 800; font-size: 1.15rem; }
+.esc-app .esc-topo .esc-barra { grid-column: 1 / -1; }
+.esc-app .esc-tempo { text-align: right; }
+.esc-app .esc-cena { position: relative; aspect-ratio: 800 / 460; width: 100%; border-radius: 12px; overflow: hidden; border: 3px solid #263238; container-type: inline-size; background: #1b2640; }
+.esc-app .esc-fundo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.esc-app .esc-obj { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; color: #fff; transition: transform .15s, filter .15s; }
+.esc-app .esc-obj .em { font-size: 8cqw; line-height: 1; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .55)); }
+.esc-app .esc-obj[data-esc-obj="cifra"] .em { display: none; }
+.esc-app .esc-obj[data-esc-obj="cifra"] { justify-content: flex-end; }
+.esc-app .esc-obj[data-esc-obj="golpe"] .em { font-size: 5.5cqw; }
+.esc-app .esc-obj .rot { margin-top: 2px; background: rgba(0, 0, 0, .72); padding: 2px 8px; border-radius: 999px; font-size: max(11px, 1.7cqw); font-weight: 700; white-space: nowrap; }
+.esc-app .esc-obj .tr { position: absolute; top: 2%; right: 6%; font-size: max(16px, 2.6cqw); background: rgba(0, 0, 0, .65); border-radius: 50%; padding: 2px; }
+.esc-app .esc-obj:not(.aberto) { animation: esc-brilho 2.4s ease-in-out infinite; }
+.esc-app .esc-obj:hover, .esc-app .esc-obj:focus-visible { transform: scale(1.08); filter: drop-shadow(0 0 14px #ffd54f); outline: none; }
+.esc-app .esc-obj.aberto { opacity: .75; filter: drop-shadow(0 0 8px #66bb6a); }
+@keyframes esc-brilho { 50% { filter: drop-shadow(0 0 10px rgba(255, 213, 79, .85)); } }
+.esc-app .esc-cena.com-painel .esc-obj { pointer-events: none; }
+.esc-app .esc-painel { position: absolute; inset: 0; background: rgba(8, 12, 26, .84); overflow: auto; padding: 14px; display: flex; align-items: flex-start; justify-content: center; }
+.esc-app .esc-painel .esc-sala { width: min(640px, 100%); box-shadow: 0 8px 30px rgba(0, 0, 0, .5); }
+.esc-app .esc-aberto { color: #2e7d32; font-weight: 800; margin: 0; }
+.esc-app .esc-rodape { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; color: #546e7a; }

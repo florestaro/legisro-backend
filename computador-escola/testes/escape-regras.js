@@ -4,6 +4,7 @@ const criarPlacar = require('../app/js/placar-regras');
 let falhas = 0;
 const ok = (c, m) => { if (c) console.log('✔ ' + m); else { falhas++; console.log('✘ ' + m); } };
 
+const ID = ['atalhos', 'arquivos', 'golpe', 'planilha', 'cifra'];
 let t = 1000000;
 const pagos = [];
 const e = criar(() => t, { pagou: (quem, c, motivo, chave, lim) => { pagos.push({ quem, c, motivo, chave, lim }); return { centavos: c }; } });
@@ -24,32 +25,36 @@ const n = c[4].enunciado.match(/(\d) casa/)[1] | 0;
 ok(e.cifra(c[4].resposta, n) === c[4].itens[0], 'cadeado 5: a palavra cifrada volta à palavra certa');
 ok(JSON.stringify(e.montar(7)) === JSON.stringify(e.montar(7)) && JSON.stringify(e.montar(7)) !== JSON.stringify(e.montar(8)), 'a mesma semente dá os mesmos cadeados; outra semente, cadeados diferentes');
 
-// ---- uma fuga perfeita ----
+// ---- uma fuga perfeita (os cadeados abrem em qualquer ordem) ----
 let s = e.iniciar(ana);
-ok(s.sessao && s.etapa === 0 && s.total === 5 && s.resta === e.DURACAO && s.cadeado && !JSON.stringify(s).includes('resposta'), 'começa com 10 minutos e o gabarito não vai na tela');
+ok(s.sessao && s.etapa === 0 && s.total === 5 && s.resta === e.DURACAO && s.cadeados.length === 5 && !JSON.stringify(s).includes('resposta'), 'começa com 10 minutos, a sala mostra os 5 cadeados e o gabarito não vai na tela');
+ok(s.cadeados.every((x) => ID.includes(x.id) && !x.aberto && x.dica === null), 'nenhum cadeado começa aberto e nenhuma dica aparece de graça');
 const outra = e.iniciar(ana);
 ok(outra.sessao === s.sessao, 'entrar de novo com a fuga valendo continua a mesma');
-const gab = e.gabarito(ana);
+const gab = e.gabarito(ana); // na mesma ordem de ID
+const resp = Object.fromEntries(ID.map((id, i) => [id, gab[i]]));
 t += 20000;
-let r = e.tentar(ana, { etapa: 0, resposta: 'xxx' });
+let r = e.tentar(ana, { id: 'atalhos', resposta: 'xxx' });
 ok(r.certo === false && r.estado.erros === 1 && r.estado.perdido === -15000 && r.estado.resta === e.DURACAO - 20000 - 15000, 'resposta errada tira 15 segundos');
-r = e.tentar(ana, { etapa: 1, resposta: gab[1] });
-ok(r.ok === false, 'não dá para responder um cadeado que ainda não é o da vez');
-r = e.tentar(ana, { etapa: 0, resposta: gab[0].toLowerCase() });
-ok(r.certo && r.estado.etapa === 1, 'acerta o cadeado 1 (maiúscula ou minúscula não importa)');
-r = e.dica(ana);
-ok(r.dica && r.dicas === 1 && r.perdido === -45000, 'a dica aparece e tira 30 segundos');
-r = e.dica(ana);
-ok(r.dicas === 1, 'pedir a dica da mesma etapa outra vez não cobra de novo');
-t += 10000; r = e.tentar(ana, { etapa: 1, resposta: ' ' + gab[1] + ' ' }); ok(r.certo, 'acerta o cadeado 2 (espaços não atrapalham)');
-t += 10000; r = e.tentar(ana, { etapa: 2, resposta: gab[2] }); ok(r.certo, 'acerta o cadeado 3');
-t += 10000; r = e.tentar(ana, { etapa: 3, resposta: gab[3] }); ok(r.certo, 'acerta o cadeado 4');
-t += 10000; r = e.tentar(ana, { etapa: 4, resposta: gab[4].toLowerCase() }); 
+r = e.tentar(ana, { id: 'cifra', resposta: resp.cifra.toLowerCase() });
+ok(r.certo && r.estado.etapa === 1 && r.estado.cadeados.find((x) => x.id === 'cifra').aberto, 'dá para abrir a porta primeiro: a ordem é livre (minúscula não importa)');
+r = e.dica(ana, { id: 'planilha' });
+ok(r.cadeados.find((x) => x.id === 'planilha').dica && r.dicas === 1 && r.perdido === -45000, 'a dica de um cadeado aparece e tira 30 segundos');
+r = e.dica(ana, { id: 'planilha' });
+ok(r.dicas === 1, 'pedir a dica do mesmo cadeado outra vez não cobra de novo');
+r = e.tentar(ana, { id: 'cifra', resposta: resp.cifra });
+ok(r.ok === false, 'um cadeado já aberto não abre de novo');
+r = e.tentar(ana, { id: 'nada', resposta: 'x' });
+ok(r.ok === false, 'um cadeado que não existe é ignorado');
+t += 10000; r = e.tentar(ana, { id: 'planilha', resposta: ' ' + resp.planilha + ' ' }); ok(r.certo, 'abre o cofre (espaços não atrapalham)');
+t += 10000; r = e.tentar(ana, { id: 'atalhos', resposta: resp.atalhos }); ok(r.certo, 'abre o computador');
+t += 10000; r = e.tentar(ana, { id: 'golpe', resposta: resp.golpe }); ok(r.certo && !r.estado.fim, 'abre o celular: faltam só o arquivo');
+t += 10000; r = e.tentar(ana, { id: 'arquivos', resposta: resp.arquivos });
 ok(r.certo && r.estado.fim && r.estado.resultado.motivo === 'escapou', 'abre o último cadeado e escapa');
 const R = r.estado.resultado;
 ok(R.sobrou > 0 && R.centavos === 1000 && R.pago === 1000 && R.faixa === 'Mestre da fuga', `sobrou ${Math.round(R.sobrou / 1000)} s (mais de 60%): Mestre da fuga, R$ 10 pagos`);
 ok(pagos.length === 1 && pagos[0].lim === 2000 && /^escape:/.test(pagos[0].chave) && pagos[0].quem.id === 'a1', 'o pagamento vai uma vez, com chave da sessão e limite diário de R$ 20');
-r = e.tentar(ana, { etapa: 4, resposta: gab[4] });
+r = e.tentar(ana, { id: 'arquivos', resposta: resp.arquivos });
 ok(r.fim && pagos.length === 1, 'depois do fim não paga de novo');
 ok(e.estado(ana).resultado.pago === 1000, 'consultar o estado depois mostra o mesmo resultado');
 
@@ -61,14 +66,14 @@ ok(f(0.7).valor === 1000 && f(0.5).valor === 600 && f(0.3).valor === 400 && f(0.
 const bia = { id: 'b1', nome: 'Bia', avatar: '👧', turma: 'A' };
 pagos.length = 0;
 e.iniciar(bia); const gb = e.gabarito(bia);
-t += 1000; e.tentar(bia, { etapa: 0, resposta: gb[0] });
-t += 1000; e.tentar(bia, { etapa: 1, resposta: gb[1] });
+t += 1000; e.tentar(bia, { id: ID[0], resposta: gb[0] });
+t += 1000; e.tentar(bia, { id: ID[1], resposta: gb[1] });
 t += e.DURACAO;
 let ee = e.estado(bia);
 ok(ee.fim && ee.resultado.motivo === 'tempo' && ee.resultado.cadeados === 2 && ee.resultado.centavos === 50, 'o tempo acabou com 2 cadeados abertos: participação de R$ 0,50');
-ok(e.tentar(bia, { etapa: 2, resposta: gb[2] }).fim, 'depois que o tempo acabou, não dá mais para responder');
+ok(e.tentar(bia, { id: ID[2], resposta: gb[2] }).fim, 'depois que o tempo acabou, não dá mais para responder');
 const caio = { id: 'c1', nome: 'Caio', avatar: '👦', turma: 'A' };
-e.iniciar(caio); t += 1000; e.tentar(caio, { etapa: 0, resposta: e.gabarito(caio)[0] });
+e.iniciar(caio); t += 1000; e.tentar(caio, { id: ID[0], resposta: e.gabarito(caio)[0] });
 ee = e.desistir(caio);
 ok(ee.fim && ee.resultado.motivo === 'desistiu' && ee.resultado.centavos === 0, 'desistir com 1 cadeado não paga nada');
 // refazer depois do fim: sessão nova com cadeados novos
@@ -77,8 +82,8 @@ ok(s2.sessao && s2.sessao !== ee.sessao && s2.etapa === 0 && !s2.fim, 'depois do
 // erros acumulados podem esgotar o tempo
 const dani = { id: 'd1', nome: 'Dani', avatar: '🧒', turma: 'A' };
 e.iniciar(dani); t += e.DURACAO - 20000;
-let x = e.tentar(dani, { etapa: 0, resposta: 'zzz' }); ok(!x.estado.fim && x.estado.resta === 5000, 'errar perto do fim tira o tempo, mas ainda sobra um pouco');
-x = e.tentar(dani, { etapa: 0, resposta: 'yyy' }); ok(x.estado.fim && x.estado.resultado.motivo === 'tempo', 'o segundo erro esgota o relógio');
+let x = e.tentar(dani, { id: ID[0], resposta: 'zzz' }); ok(!x.estado.fim && x.estado.resta === 5000, 'errar perto do fim tira o tempo, mas ainda sobra um pouco');
+x = e.tentar(dani, { id: ID[0], resposta: 'yyy' }); ok(x.estado.fim && x.estado.resultado.motivo === 'tempo', 'o segundo erro esgota o relógio');
 
 // ---- no banco: limite de R$ 20 por dia e uma vez por sessão ----
 let doc = null;

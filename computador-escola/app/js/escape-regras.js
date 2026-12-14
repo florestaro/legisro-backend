@@ -141,11 +141,11 @@
       const sobrou = motivo === 'escapou' ? Math.max(0, s.inicio + duracao + s.perdido - t) : 0;
       let centavos = 0, faixa = null;
       if (motivo === 'escapou') { const f = faixaDe(sobrou * (DURACAO / duracao)); if (f) { centavos = f.valor; faixa = f.nome; } }
-      else if (s.etapa >= MIN_PARTICIPACAO) { centavos = PARTICIPACAO; faixa = 'Participou'; }
-      s.resultado = { motivo, sobrou, gasto: Math.max(0, t - s.inicio), cadeados: s.etapa, faixa, centavos, pago: 0 };
+      else if (s.abertos.length >= MIN_PARTICIPACAO) { centavos = PARTICIPACAO; faixa = 'Participou'; }
+      s.resultado = { motivo, sobrou, gasto: Math.max(0, t - s.inicio), cadeados: s.abertos.length, faixa, centavos, pago: 0 };
       try {
         if (centavos > 0 && opcoes.pagou) {
-          const r = opcoes.pagou(s.usuario, centavos, `Escape Room: ${motivo === 'escapou' ? `fugiu com ${Math.ceil(sobrou / 1000)} s sobrando` : `abriu ${s.etapa} cadeado${s.etapa > 1 ? 's' : ''}`} (${faixa})`, `escape:${s.id}`, LIMITE_DIA);
+          const r = opcoes.pagou(s.usuario, centavos, `Escape Room: ${motivo === 'escapou' ? `fugiu com ${Math.ceil(sobrou / 1000)} s sobrando` : `abriu ${s.abertos.length} cadeado${s.abertos.length > 1 ? 's' : ''}`} (${faixa})`, `escape:${s.id}`, LIMITE_DIA);
           s.resultado.pago = r && r.centavos ? r.centavos : 0;
         }
       } catch (erro) { /* quem paga não derruba o jogo */ }
@@ -155,12 +155,12 @@
 
     function visao(s, t) {
       confere(s, t);
-      const c = s.cadeados[Math.min(s.etapa, s.cadeados.length - 1)];
       const out = {
-        agora: t, sessao: s.id, duracao, penalidade: PENALIDADE, custoDica: CUSTO_DICA, etapa: s.etapa, total: s.cadeados.length,
+        agora: t, sessao: s.id, duracao, penalidade: PENALIDADE, custoDica: CUSTO_DICA, etapa: s.abertos.length, total: s.cadeados.length,
         resta: s.fim ? 0 : restante(s, t), perdido: s.perdido, erros: s.erros, dicas: s.dicas,
-        fim: !!s.fim, abertos: s.cadeados.slice(0, s.etapa).map((x) => ({ id: x.id, icone: x.icone, titulo: x.titulo })),
-        cadeado: s.fim && s.etapa >= s.cadeados.length ? null : publico(c), dica: s.dicaDada === s.etapa ? c.dica : null,
+        fim: !!s.fim,
+        // a sala: todos os cadeados (sem resposta), em qualquer ordem; cada um mostra se já abriu e a dica, se foi pedida
+        cadeados: s.cadeados.map((x) => ({ ...publico(x), aberto: s.abertos.includes(x.id), dica: s.dicas_.includes(x.id) ? x.dica : null })),
         regras: { faixas: FAIXAS.map((f) => ({ de: f.de, valor: f.valor, nome: f.nome })), participacao: PARTICIPACAO, minParticipacao: MIN_PARTICIPACAO, limiteDia: LIMITE_DIA },
       };
       if (s.fim) out.resultado = s.resultado;
@@ -176,7 +176,7 @@
         if (antiga) { confere(antiga, t); if (!antiga.fim) return visao(antiga, t); }
         contador += 1;
         const sem = semente != null ? semente : ((t ^ (contador * 2654435761)) >>> 0);
-        const s = { id: `${usuario.id}-${t}-${contador}`, usuario: { id: usuario.id, nome: usuario.nome, avatar: usuario.avatar, turma: usuario.turma }, inicio: t, cadeados: montar(sem), etapa: 0, perdido: 0, erros: 0, dicas: 0, dicaDada: -1, fim: 0 };
+        const s = { id: `${usuario.id}-${t}-${contador}`, usuario: { id: usuario.id, nome: usuario.nome, avatar: usuario.avatar, turma: usuario.turma }, inicio: t, cadeados: montar(sem), abertos: [], dicas_: [], etapa: 0, perdido: 0, erros: 0, dicas: 0, fim: 0 };
         sessoes.set(usuario.id, s);
         return visao(s, t);
       },
@@ -190,22 +190,23 @@
         if (!s) throw new Error('Você ainda não entrou na sala.');
         confere(s, t);
         if (s.fim) return { ok: false, fim: true, estado: visao(s, t) };
-        if (Number(dados.etapa) !== s.etapa) return { ok: false, estado: visao(s, t) };
-        const c = s.cadeados[s.etapa];
+        const c = s.cadeados.find((x) => x.id === dados.id);
+        if (!c || s.abertos.includes(c.id)) return { ok: false, estado: visao(s, t) };
         if (limpa(dados.resposta) === limpa(c.resposta)) {
-          s.etapa += 1; s.dicaDada = -1;
-          if (s.etapa >= s.cadeados.length) encerrar(s, t, 'escapou');
-          return { ok: true, certo: true, estado: visao(s, t) };
+          s.abertos.push(c.id); s.etapa = s.abertos.length;
+          if (s.abertos.length >= s.cadeados.length) encerrar(s, t, 'escapou');
+          return { ok: true, certo: true, id: c.id, estado: visao(s, t) };
         }
         s.erros += 1; s.perdido -= PENALIDADE;
         confere(s, t);
-        return { ok: true, certo: false, estado: visao(s, t) };
+        return { ok: true, certo: false, id: c.id, estado: visao(s, t) };
       },
-      dica(usuario) {
+      dica(usuario, dados = {}) {
         const s = sessoes.get(usuario.id), t = relogio();
         if (!s) throw new Error('Você ainda não entrou na sala.');
         confere(s, t);
-        if (!s.fim && s.dicaDada !== s.etapa) { s.dicaDada = s.etapa; s.dicas += 1; s.perdido -= CUSTO_DICA; confere(s, t); }
+        const c = s.cadeados.find((x) => x.id === dados.id);
+        if (!s.fim && c && !s.abertos.includes(c.id) && !s.dicas_.includes(c.id)) { s.dicas_.push(c.id); s.dicas += 1; s.perdido -= CUSTO_DICA; confere(s, t); }
         return visao(s, t);
       },
       desistir(usuario) {

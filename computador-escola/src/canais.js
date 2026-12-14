@@ -415,7 +415,7 @@ function criarCanais(dados, extras = {}) {
     'escape:estado': (s) => { exigirSessao(s); return escape.estado(s.usuario); },
     'escape:iniciar': (s) => { exigirSessao(s); return escape.iniciar(s.usuario); },
     'escape:tentar': (s, dados) => { exigirSessao(s); return escape.tentar(s.usuario, dados); },
-    'escape:dica': (s) => { exigirSessao(s); return escape.dica(s.usuario); },
+    'escape:dica': (s, dados) => { exigirSessao(s); return escape.dica(s.usuario, dados); },
     'escape:desistir': (s) => { exigirSessao(s); return escape.desistir(s.usuario); },
     'rh:criar': (s, opcoes = {}) => { exigirInstrutor(s); return rh.criar({ ...opcoes, por: s.usuario.nome }); },
     'rh:iniciar': (s) => { exigirInstrutor(s); return rh.iniciar(); },
