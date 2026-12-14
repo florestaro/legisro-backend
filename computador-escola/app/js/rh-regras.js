@@ -6,15 +6,15 @@
 //  2. Quando todos entram (ou o instrutor inicia), começa a contagem e as 5 provas, uma depois da outra, no mesmo
 //     relógio para todo mundo: Ditado do cartório (o Professor Escola narra e o aluno digita enquanto ouve), Digitação,
 //     Conferência de registros, Contas do balcão e Atendimento ao público. Cada prova vale de 0 a 100.
-//  3. No fim, a maior média é contratada (precisa de pelo menos 50 pontos); os demais não são contratados, mas veem
-//     as próprias notas. Quem corrige é o servidor (o gabarito não vai para o computador do aluno).
+//  3. Todos são contratados e pagos por produtividade: quanto mais perto de 100% de acertos, maior o pagamento (R$ 0,50
+//     por ponto da média), creditado no Banco dos Jogos. O melhor (mínimo 50 pontos) ganha ainda R$ 20 de destaque. Quem corrige é o servidor (o gabarito não vai para o computador do aluno).
 (function (raiz, fabrica) {
   if (typeof module === 'object' && module.exports) module.exports = fabrica();
   else { raiz.CE = raiz.CE || {}; raiz.CE.rhRegras = fabrica(); }
 })(typeof self !== 'undefined' ? self : this, function () {
   // O ditado começa com o preparo: o Professor Escola pede que todos se preparem e conta de 10 até 1; só depois narra.
   const PREPARO = 16000;
-  const CONTAGEM = 6000, INTERVALO = 10000, TOLERANCIA = 3000, NOTA_MINIMA = 50, MAX_PARTICIPANTES = 60;
+  const CONTAGEM_PADRAO = 20000, INTERVALO = 10000, TOLERANCIA = 3000, NOTA_MINIMA = 50, MAX_PARTICIPANTES = 60, PAGO_POR_PONTO = 50, BONUS_DESTAQUE = 2000;
   const texto = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
 
@@ -142,6 +142,7 @@
   }
 
   return function criarRH(relogio = () => Date.now(), opcoes = {}) {
+    const CONTAGEM = opcoes.contagem != null ? opcoes.contagem : CONTAGEM_PADRAO; // a abertura (texto do Professor Escola) antes do tutorial
     const escala = Number(opcoes.escala) > 0 ? Number(opcoes.escala) : 1; // só para os testes: encurta as provas
     let atual = null, ultimoId = 0;
     const TREINO = opcoes.treino == null ? 60000 : Math.max(0, Number(opcoes.treino) || 0); // o tutorial de 1 minuto antes das provas
@@ -179,10 +180,12 @@
         const n = notas(p, s);
         return { id: p.id, nome: p.nome, avatar: p.avatar, notas: n, media: Math.round(n.reduce((a, b) => a + b, 0) / PROVAS.length), entrouEm: p.entrouEm };
       }).sort((a, b) => (b.media - a.media) || (b.notas[0] - a.notas[0]) || (b.notas[1] - a.notas[1]) || (a.entrouEm - b.entrouEm) || a.nome.localeCompare(b.nome));
-      rank.forEach((x, i) => { x.lugar = i + 1; x.contratado = i === 0 && x.media >= NOTA_MINIMA; });
-      const venc = rank.find((x) => x.contratado) || null;
-      s.resultado = { ranking: rank, contratado: venc ? { id: venc.id, nome: venc.nome, avatar: venc.avatar, media: venc.media } : null, notaMinima: NOTA_MINIMA, vaga: s.vaga };
-      try { if (venc && opcoes.contratou) opcoes.contratou(venc, s); } catch (erro) { /* quem paga não derruba a seleção */ }
+      // todos são contratados e pagos por produtividade: R$ 0,50 por ponto da média (100 pontos = R$ 50,00);
+      // o melhor (média de pelo menos 50) ainda ganha o bônus de "funcionário destaque"
+      rank.forEach((x, i) => { x.lugar = i + 1; x.pagamento = x.media * PAGO_POR_PONTO; x.destaque = i === 0 && x.media >= NOTA_MINIMA; x.bonus = x.destaque ? BONUS_DESTAQUE : 0; });
+      const venc = rank.find((x) => x.destaque) || null;
+      s.resultado = { ranking: rank, destaque: venc ? { id: venc.id, nome: venc.nome, avatar: venc.avatar, media: venc.media } : null, notaMinima: NOTA_MINIMA, vaga: s.vaga, porPonto: PAGO_POR_PONTO, bonus: BONUS_DESTAQUE };
+      try { if (opcoes.pagou) opcoes.pagou(rank, s); } catch (erro) { /* quem paga não derruba a seleção */ }
       return s.resultado;
     }
 
@@ -215,7 +218,7 @@
     }
 
     return {
-      PROVAS, NOTA_MINIMA, PREPARO, montar, corrigir, distancia,
+      PROVAS, NOTA_MINIMA, PREPARO, PAGO_POR_PONTO, BONUS_DESTAQUE, montar, corrigir, distancia,
       // só para a demonstração no navegador: os colegas de teste precisam do gabarito para responder
       gabarito: () => (atual ? atual.conteudo : null),
       criar({ vaga, turma, por, semente, demo } = {}) {

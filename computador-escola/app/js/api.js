@@ -34,12 +34,12 @@ window.CE = window.CE || {};
   // Sala de aula no navegador de teste: só este computador (a rede só funciona no programa instalado).
   const salaTeste = { pausada: false, mensagem: null, presencas: {} };
   let rhTeste = null; // o RH no navegador de teste (regras em rh-regras.js)
-  const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contratou: (v, sel) => !/^demo-/.test(v.id) && placar().bancoCreditar(v, 5000, `RH: contratado como ${sel.vaga}`, `rh:${sel.id}:${v.id}`) }));
+  const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contagem: window.CE_RH_CONTAGEM ? Number(window.CE_RH_CONTAGEM) : undefined, pagou: (rank, sel) => rank.forEach((v) => { if (/^demo-/.test(v.id)) return; placar().bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`); if (v.bonus) placar().bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`); }) }));
   // 3 colegas de teste para ver o RH funcionando: um forte, um médio e uma que se atrapalha. As provas são 4x mais rápidas.
   let timerDemoRH = null;
   function demoRH() {
     clearInterval(timerDemoRH);
-    rhTeste = CE.rhRegras(undefined, { escala: 0.25, esperados: () => 0, contratou: () => {} });
+    rhTeste = CE.rhRegras(undefined, { escala: 0.25, esperados: () => 0, contagem: 14000, pagou: () => {} });
     const bots = [{ id: 'demo-ana', nome: 'Ana (teste)', avatar: '👩', f: 0.95 }, { id: 'demo-bruno', nome: 'Bruno (teste)', avatar: '👨', f: 0.6 }, { id: 'demo-carla', nome: 'Carla (teste)', avatar: '🧑', f: 0.3 }];
     rhTeste.criar({ vaga: 'Escrevente do Cartório', turma: '', por: 'Demonstração', demo: true });
     bots.forEach((b) => rhTeste.entrar({ ...b, turma: '' }));

@@ -746,7 +746,7 @@ npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: co
 npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
 npm run teste:praca-funcoes   # a trava das 39 funções da Praça (sem tela): catálogo, tudo desligado recusado, ligar uma só liberta só ela
 npm run teste:sincronia       # a sincronização do progresso, sem tela: mesclagem, moedas sem duplicar, cartão, servidor de referência e sem internet
-npm run teste:rh-regras      # o RH sem tela (1 segundo): sala de espera, as 5 provas no mesmo relógio, notas, contratação e nota mínima
+npm run teste:rh-regras      # o RH sem tela (1 segundo): sala de espera, as 5 provas no mesmo relógio, notas, pagamento por produtividade e destaque
 npm run teste:sala-rh         # o RH em 3 computadores: o Professor Escola no prédio, a espera, as 5 provas, a Ana contratada e o Bruno não (porta 47127)
 npm run teste:banco-jogos     # o Banco dos Jogos, sem tela (1 segundo): faixas em reais, XP, nível, bônus, prêmios, limite diário, Digão, cédulas, extrato e retirada
 npm run teste:banco-jogos-tela # o prédio do Banco dos Jogos na Praça e a janela da instrutora, no programa de verdade

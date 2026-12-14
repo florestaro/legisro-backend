@@ -192,7 +192,7 @@ Restaurante do Digão, o desempenho dá XP (nível por jogo: Novato, Aprendiz, C
 ## 6c. RH (antiga Agência de Empregos, sempre ligado)
 
 O prédio `empregos` é agora o **RH**: seleção da turma com sala de espera, 5 provas sincronizadas (ditado narrado pelo Professor
-Escola, digitação, conferência, contas, atendimento) e contratação do melhor (R$ 50 no Banco dos Jogos). Detalhes no README
+Escola, digitação, conferência, contas, atendimento) e todos contratados e pagos por produtividade (R$ 0,50 por ponto da média, R$ 20 de destaque ao melhor) no Banco dos Jogos. Detalhes no README
 ("RH: a seleção da turma"). A F20 deixou de ser dona do prédio: ela segue desligada e guarda só as vagas antigas (entrevista e
 prova por vaga), que reaparecem no diálogo do RH quando a F20 for religada.
 

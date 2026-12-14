@@ -4,7 +4,7 @@ let falhas = 0;
 const ok = (c, m) => { console.log(`${c ? '✔' : '✘'} ${m}`); if (!c) falhas++; };
 
 let t = 1000000, esperados = 3, contratou = [];
-const rh = criar(() => t, { treino: 0, esperados: () => esperados, contratou: (v, s) => contratou.push({ v, vaga: s.vaga }) });
+const rh = criar(() => t, { treino: 0, esperados: () => esperados, pagou: (rank, s) => contratou.push({ rank, vaga: s.vaga }) });
 const [ana, bruno, caio] = ['Ana', 'Bruno', 'Caio'].map((n, i) => ({ id: 'a' + (i + 1), nome: n, avatar: '🙂', turma: 'T1', papel: 'aluno' }));
 const fora = { id: 'z', nome: 'Zeca', turma: 'T2', papel: 'aluno' };
 
@@ -71,23 +71,24 @@ ok(s.fase === 'apurando', 'logo após a última prova, apura (espera as resposta
 t += 4000;
 s = rh.estado(ana);
 ok(s.fase === 'fim' && s.resultado.ranking.length === 3, 'a seleção termina com o ranking');
-ok(s.resultado.ranking[0].nome === 'Ana' && s.resultado.ranking[0].contratado, 'a melhor média (Ana) é contratada');
-ok(s.resultado.ranking.slice(1).every((x) => !x.contratado), 'os demais não são contratados');
+ok(s.resultado.ranking[0].nome === 'Ana' && s.resultado.ranking[0].destaque && s.resultado.ranking[0].bonus === 2000, 'a melhor média (Ana) é a funcionária destaque, com bônus de R$ 20');
+ok(s.resultado.ranking.slice(1).every((x) => !x.destaque && x.bonus === 0), 'os demais não ganham o bônus');
+ok(s.resultado.ranking.every((x) => x.pagamento === x.media * 50), 'todos são pagos por produtividade: R$ 0,50 por ponto da média');
 ok(s.resultado.ranking[0].notas[0] === 100 && s.resultado.ranking[0].notas[2] === 100, 'a Ana tirou 100 no ditado e na conferência');
 ok(s.resultado.ranking[1].notas[0] < 100 && s.resultado.ranking[1].notas[0] > 30, 'o Bruno, com metade do ditado, tem nota parcial');
 ok(s.meu && s.meu.id === 'a1' && s.meu.lugar === 1, 'cada aluno vê a própria nota');
-ok(contratou.length === 1 && contratou[0].v.id === 'a1', 'quem paga a contratação é chamado uma vez só');
+ok(contratou.length === 1 && contratou[0].rank.length === 3 && contratou[0].rank[0].id === 'a1', 'quem paga os salários é chamado uma vez só, com todos');
 rh.estado(bruno); rh.estado(ana);
-ok(contratou.length === 1, 'consultar de novo não contrata duas vezes');
+ok(contratou.length === 1, 'consultar de novo não paga duas vezes');
 ok(rh.convite(ana) === null, 'depois do fim não há mais convite');
 
 // ---- nota mínima ----
 t += 1000;
-const r2 = criar(() => t, { treino: 0, contratou: (v) => contratou.push(v) });
+const r2 = criar(() => t, { treino: 0, pagou: (r) => contratou.push(r) });
 r2.criar({ turma: '' }); r2.entrar(ana); r2.iniciar();
 t += 7000; t += 200000; t += 200000; t += 400000; t += 4000;
 const f2 = r2.estado(ana);
-ok(f2.fase === 'fim' && f2.resultado.contratado === null && !f2.resultado.ranking[0].contratado, 'quem não faz nem 50 pontos não é contratado (a vaga fica aberta)');
+ok(f2.fase === 'fim' && f2.resultado.destaque === null && f2.resultado.ranking[0].bonus === 0, 'quem não faz nem 50 pontos não ganha o bônus de destaque (mas recebe pela produtividade)');
 
 // ---- tutorial de 1 minuto antes das provas ----
 let t3 = 5000000;

@@ -91,13 +91,17 @@ function criarCanais(dados, extras = {}) {
   // A sala de aula ao vivo: quem está em cada computador e o que está fazendo (só na memória).
   const presencas = new Map(); // id do usuário -> { usuario, pc, atividade, em }
   const sala = { pausada: false, mensagens: [] };
-  // O RH da Praça (seleção da turma: sala de espera, 5 provas, o melhor é contratado). Só na memória; quem é contratado
-  // recebe R$ 50 de "salário de contratado" no Banco dos Jogos (placar-regras.js).
+  // O RH da Praça (seleção da turma: sala de espera, 5 provas, o melhor é contratado). Só na memória; todos são contratados
+  // e recebem o salário por produtividade (e o melhor, o bônus de destaque) no Banco dos Jogos (placar-regras.js).
   const rh = criarRH(undefined, {
     escala: Number(process.env.CE_RH_ESCALA) || 1,
     treino: process.env.CE_RH_TREINO != null && process.env.CE_RH_TREINO !== '' ? Number(process.env.CE_RH_TREINO) : 60000, // o tutorial de 1 minuto (só os testes encurtam)
     esperados: (turma) => [...presencas.values()].filter((p) => Date.now() - p.em < 45000 && p.usuario.papel !== 'instrutor' && (!turma || p.usuario.turma === turma)).length,
-    contratou: (v, sel) => placar.bancoCreditar(v, 5000, `RH: contratado como ${sel.vaga}`, `rh:${sel.id}:${v.id}`),
+    contagem: process.env.CE_RH_CONTAGEM ? Number(process.env.CE_RH_CONTAGEM) : undefined,
+    pagou: (rank, sel) => rank.forEach((v) => {
+      placar.bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`);
+      if (v.bonus) placar.bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`);
+    }),
   });
   const corridas = criarCorridas(); // corrida de digitação da turma (só na memória, como a sala ao vivo)
   const gincanas = criarGincanas(); // gincana ao vivo (na memória; o resultado final fica guardado para o jornal)

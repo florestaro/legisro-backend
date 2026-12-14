@@ -24,7 +24,7 @@ const pastaPc = (nome) => { const d = path.join(RAIZ, nome); fs.mkdirSync(path.j
 const DI = pastaPc('instrutor');
 fs.writeFileSync(path.join(DI, 'dados', 'sala.json'), JSON.stringify({ modo: 'servidor', codigo: CODIGO, porta: PORTA }));
 const abrir = async (D, rotulo) => {
-  const app = await electron.launch({ executablePath: EXE, args: ['--no-sandbox', '--disable-gpu', `--user-data-dir=${path.join(D, 'perfil')}`, APP, '--janela'], env: { ...process.env, CE_RH_ESCALA: '0.15', CE_RH_TREINO: '9000', PORTABLE_EXECUTABLE_DIR: D, CE_SEM_IA: '1' }, timeout: 120000 });
+  const app = await electron.launch({ executablePath: EXE, args: ['--no-sandbox', '--disable-gpu', `--user-data-dir=${path.join(D, 'perfil')}`, APP, '--janela'], env: { ...process.env, CE_RH_ESCALA: '0.15', CE_RH_TREINO: '9000', CE_RH_CONTAGEM: '6000', PORTABLE_EXECUTABLE_DIR: D, CE_SEM_IA: '1' }, timeout: 120000 });
   const p = await app.firstWindow(); await p.setViewportSize({ width: 1366, height: 768 });
   p.on('pageerror', (e) => erros.push(`${rotulo}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') erros.push(`${rotulo} (console): ${m.text().slice(0, 200)}`); });
@@ -146,15 +146,16 @@ const estadoDe = (p) => p.evaluate(() => CE.api.chamar('agar:estado'));
   // ---- resultado ----
   ok(await ate(async () => (await estado(A)).fase === 'fim', 40000), 'a seleção termina e o RH confere as provas');
   ok(await ate(async () => await p1.isVisible(R('[data-rh="contratado"]')), 10000), 'a Ana vê "Parabéns! Você foi contratado!"');
-  ok(await ate(async () => await p2.isVisible(R('[data-rh="nao-contratado"]')), 10000), 'o Bruno vê "Não foi dessa vez"');
+  ok(await ate(async () => await p2.isVisible(R('[data-rh="contratado"]')), 10000), 'o Bruno também é contratado e vê o pagamento');
+  ok(/Banco dos Jogos/.test(await p2.textContent(R('[data-rh="contratado"]'))), 'a tela indica onde fica o Banco dos Jogos');
   await p1.screenshot({ path: foto('rh-05-contratada.png') });
   await p2.screenshot({ path: foto('rh-06-nao-contratado.png') });
   const rank = (await estado(A)).resultado.ranking;
-  ok(rank[0].nome === 'Ana Souza' && rank[0].contratado && !rank[1].contratado, `ranking: ${rank.map((x) => x.nome + ' ' + x.media).join(', ')}`);
+  ok(rank[0].nome === 'Ana Souza' && rank[0].destaque && !rank[1].destaque && rank[1].pagamento > 0, `ranking: ${rank.map((x) => x.nome + ' ' + x.media).join(', ')}`);
   const conta = await p1.evaluate(() => CE.api.chamar('placar:banco'));
-  ok(conta.saldo >= 5000 && conta.extrato.some((e) => /contratado/.test(e.motivo)), `a Ana recebe o salário de contratada: R$ ${conta.saldo / 100} no Banco dos Jogos`);
+  ok(conta.saldo >= 2000 + rank[0].pagamento && conta.extrato.some((e) => /produtividade/.test(e.motivo)), `a Ana recebe o salário por produtividade e o destaque: R$ ${conta.saldo / 100} no Banco dos Jogos`);
   const conta2 = await p2.evaluate(() => CE.api.chamar('placar:banco'));
-  ok(conta2.saldo === 0, 'o Bruno não recebe o prêmio de contratado');
+  ok(conta2.saldo === rank[1].pagamento, `o Bruno recebe só o salário por produtividade (R$ ${conta2.saldo / 100})`);
   ok(erros.length === 0, `nenhum erro de JavaScript nas telas${erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''}`);
   for (const x of [...pcs, I]) await x.app.close().catch(() => {});
   console.log(`\nFALHAS ${falhas}`);

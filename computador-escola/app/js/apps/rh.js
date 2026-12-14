@@ -51,7 +51,7 @@ window.CE = window.CE || {};
         const vaga = el('input', { class: 'campo', 'data-campo': 'rh-vaga', value: 'Escrevente do Cartório', maxlength: 60 });
         const turma = el('input', { class: 'campo', 'data-campo': 'rh-turma', placeholder: 'Turma (vazio: todas)', maxlength: 40 });
         return [
-          el('p', { class: 'rh-nota' }, 'Abra uma seleção: os alunos entram na sala, esperam todo mundo chegar e fazem 5 provas ao mesmo tempo. A melhor média é contratada (mínimo 50 pontos) e ganha R$ 50 no Banco dos Jogos.'),
+          el('p', { class: 'rh-nota' }, 'Abra uma seleção: os alunos entram na sala, esperam todo mundo chegar e fazem 5 provas ao mesmo tempo. Todos são contratados e pagos por produtividade (R$ 0,50 por ponto da média); o melhor ganha R$ 20 de destaque no Banco dos Jogos.'),
           el('label', {}, 'Vaga: ', vaga), el('label', {}, ' Turma: ', turma),
           ...botaoDemo(), el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-abrir', onclick: () => chamar('rh:criar', { vaga: vaga.value, turma: turma.value }).then(atualizar, erro) }, '📋 Abrir a seleção'),
         ];
@@ -95,7 +95,7 @@ window.CE = window.CE || {};
         { de: 54, titulo: '🤝 Atendimento ao público', fala: 'No atendimento, seja educado, honesto e proteja os dados e as senhas. Agora, preparem-se: a primeira prova vai começar!',
           cena: () => el('div', { class: 'rh-cartoes' }, ...[['😊', 'Educação', 'cumprimente e escute'], ['🤝', 'Honestidade', 'diga a verdade e corrija erros'], ['🔒', 'Cuidado', 'dados e senhas são pessoais']].map(([i, a, b], k) => el('div', { class: 'rh-anim rh-cartao', style: `--d:${0.4 + k * 1.2}s` }, el('div', { class: 'rh-cartao-ic' }, i), el('strong', {}, a), el('small', {}, b)))) },
       ];
-      let slideFalado = -1;
+      let slideFalado = -1, fimFalado = false;
       function slideAtual() {
         const dec = Math.min(0.999, Math.max(0, (agora() - E.inicio) / E.treino)) * 60;
         let k = 0; SLIDES.forEach((x, i) => { if (dec >= x.de) k = i; });
@@ -109,9 +109,14 @@ window.CE = window.CE || {};
           el('p', { class: 'rh-legenda', 'data-rh': 'legenda-treino' }, S.fala),
           el('div', { class: 'rh-passos' }, ...SLIDES.map((_, i) => el('i', { class: i === k ? 'on' : i < k ? 'feito' : '' })))];
       }
+      const ABERTURA = 'Todos vocês foram contratados para trabalhar no cartório e serão pagos por produtividade. Quanto mais perto de cem por cento de acertos, maior o seu pagamento, que vira crédito na sua conta. No final, confira o seu saldo no Banco dos Jogos.';
+      let aberturaFalada = false;
+      const reais = (c) => `R$ ${((Number(c) || 0) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       function contagem() {
         const n = Math.max(1, Math.ceil((E.inicio - agora()) / 1000));
-        return [el('p', { class: 'rh-espera' }, '🎬 Todos entraram! A prova começa em:'), el('div', { class: 'rh-contagem', 'data-rh': 'contagem' }, String(n)), el('p', { class: 'rh-nota' }, `Cinco provas, uma depois da outra: ${E.provas.map((p) => p.icone + ' ' + p.nome).join(' · ')}`)];
+        if (!aberturaFalada) { aberturaFalada = true; if (CE.voz && CE.voz.disponivel()) CE.voz.falar(ABERTURA, { forcar: true, velocidade: 0.9 }); }
+        return [el('p', { class: 'rh-espera' }, '🎬 Todos entraram! Ouça o Professor Escola:'), el('p', { class: 'rh-abertura', 'data-rh': 'abertura' }, '💼 ' + ABERTURA),
+          el('p', { class: 'rh-nota' }, 'O treinamento começa em:'), el('div', { class: 'rh-contagem', 'data-rh': 'contagem' }, String(n)), el('p', { class: 'rh-nota' }, `Cinco provas, uma depois da outra: ${E.provas.map((p) => p.icone + ' ' + p.nome).join(' · ')}`)];
       }
       function cabecalho() {
         const p = E.provas[E.indice];
@@ -183,7 +188,7 @@ window.CE = window.CE || {};
             corpo.dataset.chave = ''; // redesenha: libera a digitação e mostra a legenda (sem voz)
             desenhar();
             const ta = corpo.querySelector('[data-campo="rh-texto"]'); if (ta) ta.focus();
-            if (voz) CE.voz.falar('Agora!', { forcar: true, velocidade: 1.0, aoTerminar: () => CE.voz.falar(texto, { forcar: true, velocidade: 0.95 }) });
+            if (voz) CE.voz.falar('Agora!', { forcar: true, velocidade: 1.0, aoTerminar: () => CE.voz.falar(texto, { forcar: true, velocidade: 0.8 }) });
           }
         }, 150);
       }
@@ -199,14 +204,17 @@ window.CE = window.CE || {};
         const R = E.resultado;
         const partes = [];
         if (!ehInstr() && E.meu) {
-          partes.push(E.meu.contratado
-            ? el('div', { class: 'rh-resultado bom', 'data-rh': 'contratado' }, el('h3', {}, '🎉 Parabéns! Você foi contratado!'), el('p', {}, `Vaga: ${R.vaga}. Sua média foi ${E.meu.media}, a maior da turma. Seu prêmio de R$ 50 já está no Banco dos Jogos.`))
-            : el('div', { class: 'rh-resultado', 'data-rh': 'nao-contratado' }, el('h3', {}, 'Não foi dessa vez'), el('p', {}, `Sua média foi ${E.meu.media} e você ficou em ${E.meu.lugar}º lugar. ${R.contratado ? `Quem foi contratado fez ${R.contratado.media} pontos.` : `Ninguém chegou aos ${R.notaMinima} pontos da vaga.`} Treine e tente na próxima: o mérito vem do esforço!`)));
+          const m = E.meu;
+          if (!fimFalado) { fimFalado = true; if (CE.voz && CE.voz.disponivel()) CE.voz.falar('Confira agora o seu saldo no banco. O Banco dos Jogos fica ao lado do coreto, no meio da praça. Com esse saldo você poderá participar dos outros jogos: a Cobrinha, o Agar e o Restaurante do Digão.', { forcar: true, velocidade: 0.9 }); }
+          partes.push(el('div', { class: 'rh-resultado bom', 'data-rh': 'contratado' }, el('h3', {}, '🎉 Você foi contratado!'),
+            el('p', {}, `Vaga: ${R.vaga}. Produtividade: ${m.media}% de acertos. Pagamento: ${reais(m.pagamento)}${m.bonus ? ` + ${reais(m.bonus)} de ⭐ funcionário destaque` : ''}, já creditado na sua conta.`),
+            el('p', {}, 'Confira o saldo no 🏆 Banco dos Jogos (ao lado do coreto, no meio da praça). Com ele você poderá participar da Cobrinha, do Agar e do Restaurante do Digão.'),
+            el('button', { class: 'botao', type: 'button', 'data-acao': 'abrir-banco', onclick: () => CE.janelas && CE.janelas.abrir('bancojogos') }, '🏆 Abrir o Banco dos Jogos')));
         } else if (ehInstr()) {
-          partes.push(el('div', { class: 'rh-resultado' }, el('h3', {}, R.contratado ? `🎉 Contratado: ${R.contratado.avatar} ${R.contratado.nome} (média ${R.contratado.media})` : 'Ninguém atingiu a nota mínima: a vaga continua aberta.')));
+          partes.push(el('div', { class: 'rh-resultado' }, el('h3', {}, R.destaque ? `⭐ Funcionário destaque: ${R.destaque.avatar} ${R.destaque.nome} (${R.destaque.media}%)` : 'Ninguém atingiu a nota mínima para o destaque.'), el('p', {}, `Todos foram pagos por produtividade (${reais(R.porPonto)} por ponto da média).`)));
         }
-        partes.push(el('table', { class: 'rh-tabela', 'data-rh': 'ranking' }, el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Candidato'), ...E.provas.map((p) => el('th', {}, p.icone)), el('th', {}, 'Média'), el('th', {}, ''))),
-          el('tbody', {}, ...R.ranking.map((x, k) => el('tr', { class: x.id === meuId ? 'eu' : '' }, el('td', {}, MEDALHA[k] || `${k + 1}º`), el('td', {}, `${x.avatar} ${x.nome}`), ...x.notas.map((n) => el('td', {}, String(n))), el('td', {}, el('strong', {}, String(x.media))), el('td', {}, x.contratado ? '✅ Contratado' : '—'))))));
+        partes.push(el('table', { class: 'rh-tabela', 'data-rh': 'ranking' }, el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Candidato'), ...E.provas.map((p) => el('th', {}, p.icone)), el('th', {}, 'Média'), el('th', {}, 'Pagamento'))),
+          el('tbody', {}, ...R.ranking.map((x, k) => el('tr', { class: x.id === meuId ? 'eu' : '' }, el('td', {}, MEDALHA[k] || `${k + 1}º`), el('td', {}, `${x.avatar} ${x.nome}`), ...x.notas.map((n) => el('td', {}, String(n))), el('td', {}, el('strong', {}, String(x.media))), el('td', {}, reais(x.pagamento + x.bonus) + (x.destaque ? ' ⭐' : '')))))));
         if (ehInstr()) partes.push(el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-nova', onclick: () => { respostas = {}; partesDitado = null; provaVista = -1; chamar('rh:encerrar').then(atualizar, erro); } }, '📋 Nova seleção'));
         if (emDemo()) partes.push(...botaoDemo());
         return partes;
