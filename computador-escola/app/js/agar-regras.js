@@ -324,6 +324,8 @@
       s.rodada = null;
       if (!r) return;
       const lista = [...r.pontos.values()].filter((x) => x.pontos >= MIN_PONTOS).sort((a, b) => b.pontos - a.pontos || a.em - b.em);
+      // Banco dos Jogos: todo aluno que jogou a rodada recebe pela proficiência (o tamanho que alcançou), não só o pódio.
+      try { if (opcoes && opcoes.proficiencia) opcoes.proficiencia(JOGO, s.turma, `${JOGO}:${s.turma}:${r.inicio}`, [...r.pontos.values()]); } catch (erro) { /* o banco não derruba a arena */ }
       let podio = [];
       if (lista.length >= MIN_ALUNOS) {
         podio = lista.slice(0, 3);

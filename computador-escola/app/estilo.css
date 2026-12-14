@@ -2901,3 +2901,12 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 
 /* Praça Escola: partes desligadas (funções numeradas em praca-funcoes.js) */
 .pr-funcao-off { display: none !important; }
+
+/* Banco dos Jogos */
+.banco-jogos-app .bj-saldo { text-align: center; background: #FFF6D8; border-color: #E0A800; }
+.banco-jogos-app .bj-valor { display: block; font-size: 2rem; margin: 4px 0 8px; }
+.banco-jogos-app .bj-nivel { margin: 2px 0 6px; }
+.banco-jogos-app .bj-barra { height: 12px; border-radius: 6px; background: #e4e7ec; overflow: hidden; margin: 4px 0; }
+.banco-jogos-app .bj-barra i { display: block; height: 100%; background: linear-gradient(90deg, #2EAD5B, #E0A800); }
+.banco-jogos-app .bj-tabela { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.banco-jogos-app .bj-tabela th, .banco-jogos-app .bj-tabela td { border-bottom: 1px solid var(--borda, #d9dde3); padding: 4px 6px; text-align: left; }

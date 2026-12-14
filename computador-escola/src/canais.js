@@ -96,8 +96,8 @@ function criarCanais(dados, extras = {}) {
   // O placar dos jogos: anota as moedas de quem vence (o pódio das rodadas, os anos do Restaurante do Digão) até o
   // computador do aluno receber (fica no disco do instrutor).
   const placar = criarPlacar({ ler: () => dados.ler('placar-jogos', null), salvar: (v) => dados.salvar('placar-jogos', v) });
-  const agar = criarAgar(undefined, undefined, { premiar: placar.premiarRodada, valores: placar.REGRAS.agar.podio }); // Agar da Turma: a arena das bolinhas de cada turma (só na memória)
-  const cobrinha = criarCobrinha(undefined, undefined, { premiar: placar.premiarRodada, valores: placar.REGRAS.cobrinha.podio }); // Cobrinha da Turma (só na memória)
+  const agar = criarAgar(undefined, undefined, { premiar: placar.premiarRodada, proficiencia: placar.proficienciaRodada, valores: placar.REGRAS.agar.podio }); // Agar da Turma: a arena das bolinhas de cada turma (só na memória)
+  const cobrinha = criarCobrinha(undefined, undefined, { premiar: placar.premiarRodada, proficiencia: placar.proficienciaRodada, valores: placar.REGRAS.cobrinha.podio }); // Cobrinha da Turma (só na memória)
   const ajudasContadas = new Set(); // monitor > colega : pedido (cada ajuda conta uma vez só)
   const exigirMonitor = (s) => {
     exigirSessao(s);
@@ -463,6 +463,8 @@ function criarCanais(dados, extras = {}) {
     'placar:estado': (s, d = {}) => { exigirSessao(s); return placar.estado(s.usuario, d); },
     'placar:pendentes': (s) => { exigirSessao(s); return placar.pendentes(s.usuario); },
     'placar:recebi': (s, ids) => { exigirSessao(s); return placar.recebi(s.usuario, ids); },
+    'placar:banco': (s, d = {}) => { exigirSessao(s); return placar.banco(s.usuario, d); },
+    'placar:banco-sacar': (s) => { exigirSessao(s); return placar.bancoSacar(s.usuario); },
     'placar:digao': (s, d = {}) => { exigirSessao(s); return placar.digao(s.usuario, d); },
     'placar:premiar-digao': (s, d = {}) => { exigirInstrutor(s); return placar.premiarDigao(s.usuario, d); },
 

@@ -584,6 +584,19 @@ uma vitória), paga na carteira dele e avisa. Cada prêmio tem a sua chave, ent�
   o ranking do Digão e, para o aluno, quanto ele já ganhou hoje em cada jogo. O instrutor escolhe a turma e premia o
   pódio do Digão. O placar fica guardado no computador do instrutor (`placar-jogos`, os últimos 14 dias).
 
+### 🏆 Banco dos Jogos: a recompensa pela proficiência (prédio da Praça)
+Além do pódio, **todo aluno que joga recebe pelo desempenho** no fim de cada sessão: cada rodada do Agar/Cobrinha
+(5 minutos) e cada ano fechado no Restaurante do Digão cai numa **faixa** (Participou, Bom, Ótimo, Excelente, Fera) que dá
+**XP** e **moedas**. O XP sobe o **nível do aluno em cada jogo** (🌱 Novato → 🌿 Aprendiz 40 XP → ⭐ Craque 120 → 🏅 Mestre 300
+→ 👑 Lenda 600) e cada nível dá um **bônus** (+1, +2, +3, +5 moedas por sessão). As moedas ficam **guardadas no Banco dos
+Jogos** (🏆, na praça, ao lado do coreto), onde o aluno vê o nível e a barrinha de cada jogo, o extrato e **saca** para a
+carteira (💰) quando quiser. Faixas: Agar/Cobrinha pelo quanto a bolinha/cobrinha cresceu (2×, 4×, 8×, 15× o tamanho
+inicial = 2, 4, 7, 10 moedas); Digão pelo lucro do ano (R$ 1, 10.000, 30.000, 80.000 = 2, 4, 7, 10 moedas; ano no
+prejuízo só dá 1 XP). Limite de **30 moedas de proficiência por jogo por dia**; cada sessão paga uma vez só (chave) e o saque
+vira um prêmio com chave única, então nunca paga duas vezes. Os prêmios do pódio continuam como antes. A instrutora abre o
+mesmo prédio e vê o nível de cada aluno por jogo, por turma. O prédio é sempre ligado (não é uma das funções F01–F39).
+Regras em `app/js/placar-regras.js` (`proficienciaRodada`, `banco`, `bancoSacar`), janela em `app/js/apps/bancojogos.js`.
+
 ### 🔄 Sincronizar progresso: PC da igreja ↔ link público (pronto, desligado)
 Cada aluno ganha um **código** (`CE-7K4M-93X`), igual nos dois lugares, e o progresso dos dois lados é juntado sem
 perder nada e sem pagar moeda duas vezes (aulas, medalhas e missões por união; moedas por conta de 3 vias com a última
@@ -704,6 +717,8 @@ npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: co
 npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
 npm run teste:praca-funcoes   # a trava das 39 funções da Praça (sem tela): catálogo, tudo desligado recusado, ligar uma só liberta só ela
 npm run teste:sincronia       # a sincronização do progresso, sem tela: mesclagem, moedas sem duplicar, cartão, servidor de referência e sem internet
+npm run teste:banco-jogos     # o Banco dos Jogos, sem tela (1 segundo): faixas, XP, nível, bônus, limite diário, Digão, extrato e saque
+npm run teste:banco-jogos-tela # o prédio do Banco dos Jogos na Praça e a janela da instrutora, no programa de verdade
 npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem rede (1 segundo): pódio das rodadas, limite do dia, anos com lucro do Digão, pódio do dia e prêmios pendentes
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando
 npm run teste:cobrinha        # a Cobrinha da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, virar com o mouse, acelerar, o professor assistindo, robôs e arena fechada
@@ -865,7 +880,8 @@ app/js/praca-funcoes.js  as 39 funções numeradas da Praça (F01...F39) e a tra
 app/js/sincronia-regras.js as regras da sincronização do progresso (juntar dois progressos, código do aluno, cartão);
                          src/sincronia.js: o agente do PC do instrutor; apps/sincronia.js: a janela;
                          scripts/servidor-sincronia.js: o servidor de referência
-app/js/placar-regras.js  as regras do placar dos jogos (o pódio das rodadas do Agar e da Cobrinha, os anos com lucro
+app/js/apps/bancojogos.js a janela do Banco dos Jogos (nível por jogo, moedas guardadas, extrato e saque)
+app/js/placar-regras.js  as regras do placar (e do Banco dos Jogos: níveis, XP e proficiência) dos jogos (o pódio das rodadas do Agar e da Cobrinha, os anos com lucro
                          e o pódio do dia do Restaurante do Digão, o limite de moedas por dia e os prêmios a pagar);
                          rodada-moedas.js: a faixa da rodada e o pódio na arena; premios.js: paga na carteira do aluno;
                          apps/placar.js: a janela "Placar dos jogos"

@@ -4,6 +4,7 @@
 //  • Restaurante do Digão: cada ano do jogo que a empresa fecha com lucro (mais dinheiro do que no começo do ano, sem falir) vale 5 moedas (até 3 por dia); e o pódio do
 //    dia de cada turma (o melhor saldo ao fechar um ano) ganha 🥇 20, 🥈 10 e 🥉 5, quando o professor premia (ou sozinho,
 //    no dia seguinte).
+// Banco dos Jogos: além do pódio, todo aluno que joga recebe XP e moedas pelo desempenho da sessão (níveis por jogo).
 // Cada jogo tem um limite de moedas por aluno por dia, para o jogo não valer mais do que as aulas.
 //
 // As regras ficam aqui, num lugar só: o computador do instrutor usa no servidor da sala (src/canais.js) e o modo de
@@ -21,6 +22,34 @@
     digao: { nome: 'Restaurante do Digão', icone: '🍔', tipo: 'dia', podio: [20, 10, 5], limiteDia: 35, minimo: 2,
       ano: 5, anosDia: 3, falencia: -30000, inicial: 50000, pontos: 'o melhor saldo ao fechar um ano com lucro' },
   };
+  // ---------- Banco dos Jogos: a proficiência de cada aluno em cada jogo ----------
+  // No fim de cada sessão (rodada do Agar/Cobrinha, ano do Restaurante do Digão) o desempenho cai numa faixa que dá
+  // XP (sobe o nível do aluno naquele jogo) e moedas (guardadas no Banco dos Jogos; o aluno saca na Praça). Quanto
+  // maior o nível, maior o bônus nas moedas. Cada jogo tem um limite diário de moedas de proficiência.
+  const NIVEIS = [
+    { n: 0, nome: 'Novato', icone: '🌱', xp: 0, bonus: 0 },
+    { n: 1, nome: 'Aprendiz', icone: '🌿', xp: 40, bonus: 1 },
+    { n: 2, nome: 'Craque', icone: '⭐', xp: 120, bonus: 2 },
+    { n: 3, nome: 'Mestre', icone: '🏅', xp: 300, bonus: 3 },
+    { n: 4, nome: 'Lenda', icone: '👑', xp: 600, bonus: 5 },
+  ];
+  // Faixas de desempenho da sessão. Agar e Cobrinha: quantas vezes a bolinha/cobrinha cresceu (tamanho final ÷ 20);
+  // Digão: o lucro do ano (saldo ao fechar − saldo do começo do ano).
+  const MASSA_INICIAL = 20;
+  const FAIXAS = {
+    rodada: [
+      { nome: 'Participou', min: 1, xp: 1, moedas: 0 }, { nome: 'Bom', min: 2, xp: 3, moedas: 2 }, { nome: 'Ótimo', min: 4, xp: 6, moedas: 4 },
+      { nome: 'Excelente', min: 8, xp: 10, moedas: 7 }, { nome: 'Fera', min: 15, xp: 15, moedas: 10 },
+    ],
+    ano: [
+      { nome: 'Fechou o ano', min: -Infinity, xp: 1, moedas: 0 }, { nome: 'Bom', min: 1, xp: 3, moedas: 2 }, { nome: 'Ótimo', min: 10000, xp: 6, moedas: 4 },
+      { nome: 'Excelente', min: 30000, xp: 10, moedas: 7 }, { nome: 'Fera', min: 80000, xp: 15, moedas: 10 },
+    ],
+  };
+  for (const j of Object.keys(REGRAS)) REGRAS[j].limiteProf = 30; // moedas de proficiência por aluno por dia, em cada jogo
+  const nivelDeXp = (xp) => NIVEIS.reduce((a, n) => (xp >= n.xp ? n : a), NIVEIS[0]);
+  const faixaDe = (tipo, valor) => FAIXAS[tipo].reduce((a, f) => (valor >= f.min ? f : a), null);
+  const EXTRATO_BANCO = 40, CHAVES_BANCO = 300;
   const DIAS_GUARDADOS = 14, PODIOS_GUARDADOS = 200;
   const dois = (n) => String(n).padStart(2, '0');
   const diaDe = (t) => { const d = new Date(t); return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`; };
@@ -30,13 +59,13 @@
   const lugar = (i) => `${i + 1}º lugar`;
 
   return function criarPlacar({ ler = () => null, salvar = () => {}, relogio = () => Date.now() } = {}) {
-    const vazio = () => ({ v: 1, pendentes: {}, ganhos: {}, podios: [], digao: {}, digaoPodio: {} });
+    const vazio = () => ({ v: 1, pendentes: {}, ganhos: {}, podios: [], digao: {}, digaoPodio: {}, banco: {} });
     let dados = null;
     const doc = () => {
       if (!dados) {
         const lido = ler();
         dados = lido && lido.v === 1 ? lido : vazio();
-        for (const k of ['pendentes', 'ganhos', 'digao', 'digaoPodio']) dados[k] = dados[k] || {};
+        for (const k of ['pendentes', 'ganhos', 'digao', 'digaoPodio', 'banco']) dados[k] = dados[k] || {};
         dados.podios = Array.isArray(dados.podios) ? dados.podios : [];
       }
       return dados;
@@ -99,8 +128,45 @@
       if (mudou) gravar();
     }
 
+    // ---------- Banco dos Jogos: a conta de cada aluno (XP por jogo, moedas guardadas, extrato) ----------
+    function conta(alunoId, quem) {
+      const b = doc().banco;
+      const c = (b[alunoId] = b[alunoId] || { xp: {}, saldo: 0, total: 0, saques: 0, chaves: [], extrato: [] });
+      if (quem) { c.nome = apelido(quem.nome); c.avatar = String(quem.avatar || '🙂').slice(0, 8); c.turma = turmaDe(quem); }
+      return c;
+    }
+    // Deposita a recompensa de uma sessão (uma vez por chave): sobe o XP do jogo e guarda as moedas (com o bônus do
+    // nível e respeitando o limite diário do jogo). Devolve o resultado, ou null se a sessão já tinha sido paga.
+    function depositar(quem, jogo, tipo, valor, motivo, chave) {
+      const c = conta(quem.id, quem);
+      if (c.chaves.includes(chave)) return null;
+      const f = faixaDe(tipo, valor);
+      if (!f) return null;
+      const antes = nivelDeXp(c.xp[jogo] || 0);
+      c.xp[jogo] = (c.xp[jogo] || 0) + f.xp;
+      const depois = nivelDeXp(c.xp[jogo]);
+      // o bônus é o do nível que o aluno tinha ao começar a sessão
+      const bruto = f.moedas ? f.moedas + antes.bonus : 0;
+      const g = ((doc().ganhos[hoje()] = doc().ganhos[hoje()] || {})[quem.id] = doc().ganhos[hoje()][quem.id] || {});
+      const moedas = Math.max(0, Math.min(bruto, REGRAS[jogo].limiteProf - (g['prof-' + jogo] || 0)));
+      g['prof-' + jogo] = (g['prof-' + jogo] || 0) + moedas;
+      c.saldo += moedas; c.total += moedas;
+      c.chaves = [...c.chaves, chave].slice(-CHAVES_BANCO);
+      const r = { id: quem.id, jogo, faixa: f.nome, xp: f.xp, moedas, bonus: moedas ? antes.bonus : 0, nivel: depois.n, subiu: depois.n > antes.n };
+      c.extrato = [{ em: relogio(), jogo, motivo: `${REGRAS[jogo].nome}: ${motivo} (${f.nome}, +${f.xp} XP)`, moedas, xp: f.xp, subiu: r.subiu ? depois.nome : undefined }, ...c.extrato].slice(0, EXTRATO_BANCO);
+      return r;
+    }
+    function resumoConta(c, alunoId) {
+      const jogos = Object.fromEntries(Object.keys(REGRAS).map((j) => {
+        const xp = c.xp[j] || 0, n = nivelDeXp(xp), prox = NIVEIS[n.n + 1] || null;
+        const g = (doc().ganhos[hoje()] || {})[alunoId] || {};
+        return [j, { xp, nivel: n.n, nome: n.nome, icone: n.icone, bonus: n.bonus, proximo: prox ? prox.nome : null, faltam: prox ? prox.xp - xp : 0, de: n.xp, ate: prox ? prox.xp : null, hoje: g['prof-' + j] || 0, limite: REGRAS[j].limiteProf }];
+      }));
+      return { saldo: c.saldo, total: c.total, saques: c.saques, jogos, extrato: c.extrato.map((e) => ({ ...e })) };
+    }
+
     const api = {
-      REGRAS,
+      REGRAS, NIVEIS, FAIXAS,
       hoje,
       // A arena (Agar ou Cobrinha) terminou uma rodada: o pódio (até 3, por ordem) ganha moedas. Devolve quanto cada um ganhou.
       premiarRodada(jogo, turma, chave, podio) {
@@ -110,6 +176,48 @@
         guardarPodio(jogo, turma, chave, lista.map((x, i) => ({ id: x.id, nome: x.nome, avatar: x.avatar, pontos: Math.round(x.pontos), lugar: i + 1, moedas: valores[i] })));
         gravar();
         return valores;
+      },
+
+      // Fim de uma rodada do Agar/Cobrinha: TODOS os alunos que jogaram (não só o pódio) recebem pela proficiência.
+      proficienciaRodada(jogo, turma, chave, lista) {
+        if (!REGRAS[jogo] || REGRAS[jogo].tipo !== 'rodada') throw new Error('Jogo desconhecido.');
+        const out = [];
+        for (const x of (lista || []).slice(0, 60)) {
+          if (!x || !x.id) continue;
+          const quem = { id: x.id, nome: x.nome, avatar: x.avatar, turma, papel: 'aluno' };
+          const vezes = Math.floor((Number(x.pontos) || 0) / MASSA_INICIAL);
+          if (vezes < 1) continue;
+          const r = depositar(quem, jogo, 'rodada', vezes, `rodada com tamanho ${Math.round(x.pontos)}`, `prof:${chave}:${x.id}`);
+          if (r) out.push(r);
+        }
+        if (out.length) gravar();
+        return out;
+      },
+      // A conta do aluno no Banco dos Jogos (o instrutor vê a turma toda, com o nível de cada um).
+      banco(usuario, { turma } = {}) {
+        if (!usuario || !usuario.id) throw new Error('Entre no sistema primeiro.');
+        const base = { niveis: NIVEIS, faixas: FAIXAS, regras: Object.fromEntries(Object.entries(REGRAS).map(([j, r]) => [j, { nome: r.nome, icone: r.icone, tipo: r.tipo, limite: r.limiteProf }])) };
+        if (usuario.papel === 'instrutor') {
+          const t = typeof turma === 'string' ? turma.trim().slice(0, 40) : null;
+          const alunos = Object.entries(doc().banco).filter(([, c]) => t == null || c.turma === t)
+            .map(([id, c]) => ({ id, nome: c.nome, avatar: c.avatar, turma: c.turma, saldo: c.saldo, total: c.total, nivel: Object.fromEntries(Object.keys(REGRAS).map((j) => [j, nivelDeXp(c.xp[j] || 0).n])), xp: Object.values(c.xp).reduce((a, b) => a + b, 0) }))
+            .sort((a, b) => b.xp - a.xp);
+          return { ...base, instrutor: true, turmas: [...new Set(Object.values(doc().banco).map((c) => c.turma))].sort(), alunos };
+        }
+        return { ...base, ...resumoConta(conta(usuario.id), usuario.id) };
+      },
+      // O aluno saca o que tem no banco: vira um prêmio a receber (o computador dele paga na carteira, uma vez só).
+      bancoSacar(usuario) {
+        if (!ehAluno(usuario)) throw new Error('Só os alunos têm conta no Banco dos Jogos.');
+        const c = conta(usuario.id);
+        if (c.saldo <= 0) throw new Error('Você ainda não tem moedas guardadas no Banco dos Jogos. Jogue uma rodada!');
+        const valor = c.saldo;
+        c.saques++; c.saldo = 0;
+        const chave = `banco-jogos:saque:${usuario.id}:${c.saques}`;
+        (doc().pendentes[usuario.id] = doc().pendentes[usuario.id] || []).push({ id: chave, jogo: 'banco', valor, motivo: `Banco dos Jogos: saque de ${valor} moedas`, chave, em: relogio() });
+        c.extrato = [{ em: relogio(), jogo: 'banco', motivo: 'Saque para a carteira', moedas: -valor, xp: 0 }, ...c.extrato].slice(0, EXTRATO_BANCO);
+        gravar();
+        return { sacou: valor, ...api.banco(usuario) };
       },
       // O Restaurante do Digão manda, a cada mês do jogo, o saldo, o ano e o mês (o "mês 12" é o fechamento do ano).
       digao(usuario, d = {}) {
@@ -122,7 +230,7 @@
         const r = (tabela[usuario.id] = tabela[usuario.id] || { id: usuario.id, nome: apelido(usuario.nome), avatar: String(usuario.avatar || '🙂').slice(0, 8), turma: turmaDe(usuario), anos: 0, melhor: null, saldo, ano: 0, mes: 0, partida: 1, anosPagos: 0, fechados: [], falencias: 0, em: relogio() });
         // Começou outro jogo? (o tempo voltou: ano menor, ou o mesmo ano com o mês para trás)
         if (ano < r.ano || (ano === r.ano && mes < r.mes && !(r.mes >= 12 && mes === 0))) r.partida++;
-        let premio = 0, fechou = false, semLucro = false;
+        let premio = 0, fechou = false, semLucro = false, profAno = null;
         const chaveAno = `${r.partida}:${ano}`;
         // Vale o ano que fecha com lucro: termina com mais dinheiro do que começou (o 1º ano começa com 50.000) e sem
         // falir. Quem só deixa o jogo correr, sem fazer nada, não ganha.
@@ -130,6 +238,7 @@
           r.fechados = [...r.fechados, chaveAno].slice(-40);
           const base = r.basePartida === r.partida ? r.base : REGRAS.digao.inicial;
           r.base = saldo; r.basePartida = r.partida;
+          profAno = depositar({ id: usuario.id, nome: usuario.nome, avatar: usuario.avatar, turma: turmaDe(usuario) }, 'digao', 'ano', saldo - base, `fechou o ${ano + 1}º ano (${saldo >= base ? '+' : '−'}R$ ${Math.abs(saldo - base).toLocaleString('pt-BR')})`, `prof:digao:${usuario.id}:${chaveAno}`);
           if (saldo > base) {
             fechou = true;
             r.anos++;
@@ -145,7 +254,7 @@
         gravar();
         const ranking = rankingDigao(dia, r.turma).filter((x) => x.anos > 0);
         const pos = ranking.findIndex((x) => x.id === usuario.id);
-        return { fechou, semLucro, premio, anos: r.anos, melhor: r.melhor, posicao: pos >= 0 ? pos + 1 : null, naTurma: ranking.length };
+        return { fechou, semLucro, premio, proficiencia: profAno, anos: r.anos, melhor: r.melhor, posicao: pos >= 0 ? pos + 1 : null, naTurma: ranking.length };
       },
       // O instrutor premia o pódio de hoje do Restaurante do Digão (uma vez por turma por dia).
       premiarDigao(usuario, { turma } = {}) {

@@ -48,6 +48,9 @@
     // A arena das cobrinhas: clicando nela, o jogo "Cobrinha da Turma" (app/js/apps/cobrinha.js), no último terreno
     // livre (entre a horta e a estação; saiu a árvore [17, 23]). O rótulo também é curto, como o do Agar.
     { id: 'cobrinha', nome: 'Cobrinha', emoji: '🐍', r: [17, 22, 2, 2], portas: [17], telhado: '#2E7D32', parede: '#F4F1DE', faixa: '#F9A825', placa: '🐍', placaFundo: '#1B5E20' },
+    // O Banco dos Jogos: onde o aluno vê o nível em cada jogo e saca as moedas da proficiência (app/js/apps/bancojogos.js).
+    // Fica na praça, ao lado do coreto (terreno livre de 2×2 no canto de cima, à esquerda).
+    { id: 'bancojogos', nome: 'Banco dos Jogos', emoji: '🏆', r: [12, 9, 2, 2], portas: [13], telhado: '#B8860B', parede: '#FFF6D8', faixa: '#E0A800', placa: '🏆', placaFundo: '#6B4E00' },
     { id: 'rio', nome: 'Cais do Rio Madeira', emoji: '⛵', area: true, r: [29, 26, 7, 4], morador: 'bene', entradas: [[31, 26], [32, 26], [31, 27], [32, 27], [31, 28]] },
   ];
   // Coisas da praça.
@@ -111,7 +114,7 @@
 
   // A altura de cada prédio (em quadrinhos) na Praça em 3D (isométrica) e na abertura (a maquete): a Escola e a
   // Prefeitura são as mais altas, as casas baixas. "bico" é o telhado de duas águas (casas e estação).
-  const ALTURAS = { escola: 3, prefeitura: 3, banco: 2.3, empregos: 2.1, correios: 2, posto: 2, estacao: 1.5, lanchonete: 1.4, arena: 1.3, cobrinha: 1.3 };
+  const ALTURAS = { escola: 3, prefeitura: 3, banco: 2.3, empregos: 2.1, correios: 2, posto: 2, estacao: 1.5, lanchonete: 1.4, arena: 1.3, cobrinha: 1.3, bancojogos: 1.6 };
   const alturaDe = (L) => (L.casa ? 1.25 : ALTURAS[L.id] || 2);
   const bicoDe = (L) => (L.casa || L.id === 'estacao' ? 0.45 : 0);
 

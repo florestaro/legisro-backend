@@ -183,6 +183,12 @@ Arquivos da Praça (`app/js/`): `apps/praca.js` (a janela e toda a tela), `praca
 - **Medalhas ligadas à praça:** Passeio na praça, Professor por um dia, Caixa da feira, Olho vivo, Bom de jogo (velha), Detetive da novela, Brigada da praça, Contratado(a), Promovido(a), Cidade limpa, Mão na massa.
 - **Dados no disco do instrutor:** `praca.json` (mural, votação, escolhas do instrutor, módulos concluídos, prédios acesos, tarefas feitas, novela, entrevistas, vagas, feira, loja); posição e conversa só na memória.
 
+## 6b. Banco dos Jogos (prédio novo, sempre ligado)
+
+Não é uma função F: fica ao lado do coreto (`bancojogos`, 🏆). No fim de cada rodada do Agar/Cobrinha e de cada ano do
+Restaurante do Digão, o desempenho dá XP (nível por jogo: Novato, Aprendiz, Craque, Mestre, Lenda) e moedas guardadas no banco
+(com bônus do nível, até 30 por jogo por dia); o aluno saca para a carteira. Regras e números no README ("Banco dos Jogos").
+
 ## 7. Desafios conhecidos (a resolver na reintrodução)
 
 - Os eventos e tarefas atuais foram considerados **fáceis demais para 12 ou mais alunos**: ver `docs/plano-praca-trabalho-e-eventos.json` (contratação em 7 etapas, 7 empresas com ordens de serviço, 5 eventos desafiadores: ataque hacker, cheia do Madeira, queimada, apagão, investigação).

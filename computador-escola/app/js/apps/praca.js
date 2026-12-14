@@ -40,6 +40,7 @@ window.CE = window.CE || {};
     lanchonete: { texto: 'O Restaurante do Digão! Aqui você comanda uma rede de lanchonetes inteira: o pasto e a plantação, o abatedouro, as lojas e a sede da marca. Cada decisão tem consequência: o lucro, as pessoas e a natureza.' },
     arena: { texto: 'A arena das bolinhas! Aqui é o Agar da Turma: cada um é uma bolinha que segue o mouse, come as bolinhas do chão para crescer e foge de quem é maior.' },
     cobrinha: { texto: 'A arena das cobrinhas! Aqui é a Cobrinha da Turma: cada um é uma cobrinha que segue o mouse, come as bolinhas para ficar comprida e quem bate a cabeça no corpo de outra perde.' },
+    bancojogos: { texto: 'O Banco dos Jogos! No fim de cada rodada do Agar e da Cobrinha, e de cada ano no Restaurante do Digão, o seu desempenho vira XP e moedas guardadas aqui. Quanto maior o seu nível em cada jogo, maior o bônus. Venha ver o seu nível e sacar as moedas.' },
     lote: { texto: 'Terreno da turma. Todos votam no que construir aqui; as moedas vêm das aulas concluídas.' },
     banco: { texto: 'O banco de treino: Pix, boleto, cartão e empréstimo, sem dinheiro de verdade.', botao: 'Entrar no Banco Escola', abrir: navegar('https://bancoescola.com.br') },
     correios: { texto: 'Mande uma carta para um colega: ela chega no E-mail dele.', botao: 'Escrever uma carta (E-mail)', abrir: () => CE.janelas.abrir('email') },
@@ -1978,6 +1979,12 @@ window.CE = window.CE || {};
           return abrirDialogo({ tipo: 'lugar', rosto: '🐍', titulo: 'Cobrinha da Turma', subtitulo: 'A arena das cobrinhas', fala: info.texto,
             nota: souInstrutor ? 'Lá dentro você abre ou fecha a arena para os alunos, liga os robôs e pode assistir à arena inteira de uma turma.' : 'Mova o mouse para guiar a sua cobrinha. Segure o Espaço para acelerar.',
             opcoes: [{ rotulo: '🐍 Entrar na arena', principal: true, id: 'entrar-cobrinha', acao: () => { CE.janelas.abrir('cobrinha'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
+        }
+        if (L.id === 'bancojogos') {
+          // O Banco dos Jogos: o nível de cada aluno em cada jogo e as moedas que ele ganhou pela proficiência.
+          return abrirDialogo({ tipo: 'lugar', rosto: '🏆', titulo: 'Banco dos Jogos', subtitulo: 'Seu nível e suas moedas dos jogos', fala: info.texto,
+            nota: souInstrutor ? 'Aqui você vê o nível de cada aluno nos jogos.' : 'Jogue rodadas e feche anos para subir de nível e guardar mais moedas.',
+            opcoes: [{ rotulo: '🏆 Abrir o banco', principal: true, id: 'entrar-banco-jogos', acao: () => { CE.janelas.abrir('bancojogos'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
         }
         if (L.id === 'fonte') {
           return abrirDialogo({ tipo: 'lugar', rosto: '⛲', titulo: 'Fonte', subtitulo: 'No meio da praça', fala: info.texto,

@@ -331,3 +331,5 @@ qualquer emoji assim. Rode sempre que mudar ou criar aulas, sites e programas.
 | PowerShell (Windows) | `$env:PORTA=47130; npm run teste:sala` | `$env:PORTA_TESTE=47200; npm run teste:servidor` |
 | Prompt de Comando (Windows) | `set PORTA=47130&& npm run teste:sala` | `set PORTA_TESTE=47200&& npm run teste:servidor` |
 | Linux / macOS | `PORTA=47130 npm run teste:sala` | `PORTA_TESTE=47200 npm run teste:servidor` |
+
+- `banco-jogos.js` (sem tela): faixas, XP, níveis e bônus, limite diário, Digão, extrato e saque do Banco dos Jogos. `banco-jogos-tela.js` (Electron): o prédio na Praça, a janela e o painel da instrutora; o lado do aluno (sacar para a carteira) está no `sala-agar.js`.

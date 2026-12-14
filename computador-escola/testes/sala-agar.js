@@ -155,6 +155,22 @@ const estadoDe = (p) => p.evaluate(() => CE.api.chamar('agar:estado'));
   await p1.screenshot({ path: foto('agar-02d-placar-ana.png') });
   await p1.evaluate(() => CE.janelas.fechar('placar'));
 
+  // Banco dos Jogos: o ano do Digão rendeu XP e moedas pela proficiência (lucro de 11.000: "Ótimo"); a Ana saca para a carteira.
+  const conta = await p1.evaluate(() => CE.api.chamar('placar:banco'));
+  ok(conta.jogos.digao.xp >= 6 && conta.saldo >= 4 && conta.extrato.some((e) => /Ótimo/.test(e.motivo)), `Banco dos Jogos: a Ana guardou ${conta.saldo} moedas e ${conta.jogos.digao.xp} XP no Digão ("Ótimo")`);
+  await p1.evaluate(() => CE.janelas.abrir('bancojogos'));
+  const BJ = (x) => J('bancojogos', x);
+  await p1.waitForSelector(BJ('[data-acao="sacar-banco"]'), { timeout: 15000 });
+  ok(await ate(async () => !(await p1.isDisabled(BJ('[data-acao="sacar-banco"]')).catch(() => true)), 8000), 'na janela do Banco dos Jogos o botão "Sacar" está ligado');
+  await p1.screenshot({ path: foto('agar-02e-banco-jogos-ana.png') });
+  const antesSaque = await saldo(p1);
+  await p1.click(BJ('[data-acao="sacar-banco"]'));
+  ok(await ate(async () => (await saldo(p1)) === antesSaque + conta.saldo, 10000), `sacar: as ${conta.saldo} moedas chegam na carteira da Ana`);
+  ok(await ate(async () => (await p1.isDisabled(BJ('[data-acao="sacar-banco"]')).catch(() => false)), 8000), 'depois de sacar, o banco fica zerado (botão desligado)');
+  await p1.evaluate(() => CE.janelas.fechar('bancojogos'));
+  const painel = await A.evaluate(() => CE.api.chamar('placar:banco', {}));
+  ok(painel.instrutor && painel.alunos.some((a) => a.nome === 'Ana' && a.nivel.digao >= 0), 'a instrutora vê a Ana no painel de níveis do Banco dos Jogos');
+
   // ================= A instrutora assiste, desliga os robôs, fecha e abre a arena =================
   await A.evaluate(() => CE.janelas.abrir('agar'));
   await A.waitForSelector(G('[data-campo="turma-agar"]'), { timeout: 15000 });
