@@ -1,0 +1,103 @@
+﻿COMPUTADOR ESCOLA — LEVAR PARA OS COMPUTADORES DA IGREJA
+=======================================================
+
+O que você vai precisar
+-----------------------
+- Um pen drive com:
+    • Instalar-Computador-Escola.exe   (página de downloads do projeto)
+    • esta pasta do kit (os arquivos 1, 2 e 3)
+    • (opcional) o arquivo .gguf da IA do Professor Virtual
+- Todos os computadores com Windows 10 ou 11 de 64 bits.
+- Um roteador Wi-Fi (ou cabo) ligando TODOS os computadores na MESMA rede.
+- A senha de administrador do Windows de cada computador (só para o arquivo 1).
+
+
+PASSO 0 — Antes de sair de casa: salvar os dados atuais
+-------------------------------------------------------
+No computador onde você já cadastrou os alunos (o seu):
+  1. Feche o Computador Escola.
+  2. Copie esta pasta do kit para o pen drive.
+  3. No pen drive, dê dois cliques em  2-Salvar-Dados-no-Pendrive.bat.
+     Ele cria a pasta "dados-computador-escola" no pen drive (alunos, senhas,
+     progresso, arquivos, banco dos jogos).
+  Obs.: o que foi feito só no link de demonstração (navegador) NÃO vem junto:
+  aquilo fica guardado só naquele navegador.
+
+
+PASSO 1 — O roteador Wi-Fi
+--------------------------
+  • Use a rede PRINCIPAL do roteador (não a "rede de convidados/visitantes").
+  • Se o roteador tiver a opção "Isolamento de clientes", "AP Isolation" ou
+    "Isolar dispositivos", deixe DESLIGADA (senão um computador não enxerga o outro).
+  • Internet não é necessária para as aulas: o programa funciona só com a rede local.
+  • (Recomendado) No roteador, reserve um endereço fixo (DHCP reservado) para o
+    computador do professor. Assim o endereço dele não muda de um dia para o outro.
+
+
+PASSO 2 — Em TODOS os computadores (professor e alunos)
+-------------------------------------------------------
+  1. Ligue o computador no Wi-Fi da igreja.
+  2. Instale: dois cliques em Instalar-Computador-Escola.exe.
+     Se aparecer "O Windows protegeu o computador": Mais informações >
+     Executar assim mesmo. Ele instala sozinho e cria o ícone na área de trabalho.
+  3. Clique com o BOTÃO DIREITO em 1-Preparar-Computador.bat >
+     "Executar como administrador". Ele:
+       - marca a rede como PRIVADA,
+       - libera o programa no Firewall (portas 47123 TCP e 47124 UDP),
+       - impede o computador de dormir na tomada,
+       - mostra o endereço do computador na rede (anote o do professor).
+
+
+PASSO 3 — Computador do PROFESSOR
+---------------------------------
+  1. Com o Computador Escola FECHADO, rode 3-Restaurar-Dados-do-Pendrive.bat
+     (traz os alunos e o progresso do seu computador antigo).
+     Se for começar do zero, pule este item.
+  2. Abra o Computador Escola. Na tela de entrada, clique em  🖧 Rede da sala
+     (embaixo, à direita) > Computador do INSTRUTOR > Salvar.
+  3. Abra  🖧 Rede da sala  de novo e ANOTE:
+       - o endereço deste computador (ex.: 192.168.0.10)
+       - o código da sala (6 números)
+  4. Se o Windows perguntar sobre o Firewall: marque "Redes privadas" > Permitir acesso.
+  5. Deixe este computador LIGADO e com o programa ABERTO durante as aulas:
+     ele guarda os dados de todos.
+
+
+PASSO 4 — Cada computador de ALUNO
+----------------------------------
+  1. Abra o Computador Escola > 🖧 Rede da sala > Computador de ALUNO.
+  2. 🔎 Procurar o computador do instrutor > escolha o que aparecer
+     (se não aparecer, escreva o endereço anotado no passo 3).
+  3. Digite o código da sala > Salvar.
+  4. A tela de entrada mostra os alunos cadastrados no computador do professor.
+     O aluno pode sentar em QUALQUER computador e continuar de onde parou.
+
+
+PASSO 5 — Conferir que está tudo certo (5 minutos)
+-------------------------------------------------
+  [ ] Entre como professor: Painel do Instrutor > 🖥️ Sala ao vivo.
+  [ ] Entre com um aluno em outro computador: ele aparece na Sala ao vivo.
+  [ ] Abra a Praça Escola em dois computadores: um vê o boneco do outro andando.
+  [ ] Mande uma mensagem pelo Painel: ela aparece na tela do aluno.
+
+
+Se algo não funcionar
+---------------------
+  • "Sem conexão com o computador do instrutor":
+      - o computador do professor está ligado e com o programa aberto?
+      - os dois estão no MESMO Wi-Fi (não na rede de convidados)?
+      - rodou o 1-Preparar-Computador.bat nos dois (como administrador)?
+      - o "Isolamento de clientes" do roteador está desligado?
+      - o endereço do professor mudou? Abra 🖧 Rede da sala no professor e
+        confira; no aluno, escreva o endereço novo.
+  • O "Procurar" não acha o professor, mas o endereço digitado funciona:
+      normal em alguns roteadores Wi-Fi; use o endereço anotado.
+  • Antivírus de terceiros (Avast, AVG, Norton...): libere o Computador Escola
+    nele também, ou ele pode bloquear a rede.
+
+
+Cópia de segurança (faça toda semana)
+-------------------------------------
+  No computador do PROFESSOR, com o programa fechado, rode
+  2-Salvar-Dados-no-Pendrive.bat a partir de um pen drive.
+  Os dados ficam em: %APPDATA%\Computador Escola\dados

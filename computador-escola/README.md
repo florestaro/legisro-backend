@@ -774,7 +774,15 @@ npm run teste:emojis          # todos os emojis aparecem direito no Windows 10 (
 No modo **sozinho** (o padrão), cada computador guarda os próprios dados. No **modo sala de aula** (abaixo), tudo fica
 no computador do instrutor.
 
-## Modo sala de aula (rede por cabo)
+## Levar para outra sala (ex.: os computadores da igreja)
+Baixe também **Kit-Sala-de-Aula.zip** na página de downloads (pasta `implantacao/` do projeto). Ele tem:
+- `0-LEIA-PRIMEIRO.txt`: o passo a passo (roteador Wi-Fi, instalar, computador do professor, alunos e conferência final);
+- `1-Preparar-Computador.bat` (rodar como administrador em **todos** os computadores): rede como privada, Firewall
+  liberado (TCP 47123 e UDP 47124) e computador sem dormir na tomada;
+- `2-Salvar-Dados-no-Pendrive.bat` e `3-Restaurar-Dados-do-Pendrive.bat`: levam alunos, senhas e progresso do computador
+  antigo para o computador do professor (e servem de cópia de segurança semanal).
+
+## Modo sala de aula (rede por cabo ou Wi-Fi)
 O computador do instrutor guarda os dados de todos e os outros computadores se ligam nele pela rede. Assim o aluno pode
 sentar em **qualquer computador** e continuar de onde parou, e o instrutor acompanha a turma **ao vivo**.
 
