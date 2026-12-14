@@ -95,6 +95,7 @@ function criarCanais(dados, extras = {}) {
   // recebe R$ 50 de "salário de contratado" no Banco dos Jogos (placar-regras.js).
   const rh = criarRH(undefined, {
     escala: Number(process.env.CE_RH_ESCALA) || 1,
+    treino: process.env.CE_RH_TREINO != null && process.env.CE_RH_TREINO !== '' ? Number(process.env.CE_RH_TREINO) : 60000, // o tutorial de 1 minuto (só os testes encurtam)
     esperados: (turma) => [...presencas.values()].filter((p) => Date.now() - p.em < 45000 && p.usuario.papel !== 'instrutor' && (!turma || p.usuario.turma === turma)).length,
     contratou: (v, sel) => placar.bancoCreditar(v, 5000, `RH: contratado como ${sel.vaga}`, `rh:${sel.id}:${v.id}`),
   });

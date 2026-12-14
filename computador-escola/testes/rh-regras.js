@@ -4,7 +4,7 @@ let falhas = 0;
 const ok = (c, m) => { console.log(`${c ? '✔' : '✘'} ${m}`); if (!c) falhas++; };
 
 let t = 1000000, esperados = 3, contratou = [];
-const rh = criar(() => t, { esperados: () => esperados, contratou: (v, s) => contratou.push({ v, vaga: s.vaga }) });
+const rh = criar(() => t, { treino: 0, esperados: () => esperados, contratou: (v, s) => contratou.push({ v, vaga: s.vaga }) });
 const [ana, bruno, caio] = ['Ana', 'Bruno', 'Caio'].map((n, i) => ({ id: 'a' + (i + 1), nome: n, avatar: '🙂', turma: 'T1', papel: 'aluno' }));
 const fora = { id: 'z', nome: 'Zeca', turma: 'T2', papel: 'aluno' };
 
@@ -30,24 +30,26 @@ t = ini + 1000;
 s = rh.estado(ana);
 ok(s.fase === 'prova' && s.indice === 0 && s.conteudo.ditado.length > 100 && !s.conteudo.certa, 'começa o ditado (o texto vai, sem gabarito)');
 const dit = s.conteudo.ditado;
+ok(s.narraEm === ini + 16000, 'o ditado tem 16 segundos de preparo: a narração só começa em narraEm (todos no mesmo relógio)');
+ok(s.provas[0].duracao === 136, 'o ditado dura 2 min de prova + 16 s de preparo');
 rh.responder(ana, { prova: 0, texto: dit });                       // perfeito
 rh.responder(bruno, { prova: 0, texto: dit.slice(0, 120) });         // metade
 rh.responder(caio, { prova: 0, texto: 'abc' });
-t = ini + 119000; rh.responder(ana, { prova: 0, texto: dit });
-t = ini + 125000;
+t = ini + 135000; rh.responder(ana, { prova: 0, texto: dit });
+t = ini + 140000;
 erro = ''; try { rh.responder(ana, { prova: 0, texto: dit }); } catch (e) { erro = e.message; }
 ok(/acabou/.test(erro), 'depois do tempo (e da tolerância) a resposta é recusada');
 s = rh.estado(ana);
 ok(s.fase === 'intervalo' && s.proximo === 1, 'entre as provas há um intervalo');
 
 // ---- prova 2: digitação ----
-t = ini + 130000 + 1000;
+t = ini + 147000;
 s = rh.estado(bruno); const copia = s.conteudo.copia;
 ok(s.indice === 1 && copia.length > 150, 'prova 2: digitação de documento');
 rh.responder(ana, { prova: 1, texto: copia.slice(0, 150) });
 rh.responder(bruno, { prova: 1, texto: copia.slice(0, 150).replace(/a/g, 'o') });
 // ---- prova 3: conferência ----
-t = ini + 130000 + 70000 + 1000;
+t = ini + 217000;
 s = rh.estado(ana);
 ok(s.indice === 2 && s.conteudo.a.length === 8 && s.conteudo.b.length === 8, 'prova 3: conferência de registros');
 const dif = s.conteudo.a.map((l, i) => (l !== s.conteudo.b[i] ? i : -1)).filter((i) => i >= 0);
@@ -59,11 +61,11 @@ t += 100000;
 s = rh.estado(ana);
 ok(s.indice === 3 && s.conteudo.questoes.length === 5 && s.conteudo.questoes.every((q) => q.opcoes.length >= 3 && q.certa === undefined), 'prova 4: 5 contas de múltipla escolha, sem gabarito');
 // ---- prova 5: atendimento ----
-t = ini + 431000;
+t = ini + 447000;
 s = rh.estado(ana);
 ok(s.indice === 4 && s.conteudo.questoes.length === 5, 'prova 5: atendimento ao público');
 // ---- fim ----
-t = ini + 521000;
+t = ini + 537000;
 s = rh.estado(ana);
 ok(s.fase === 'apurando', 'logo após a última prova, apura (espera as respostas pela rede)');
 t += 4000;
@@ -81,11 +83,25 @@ ok(rh.convite(ana) === null, 'depois do fim não há mais convite');
 
 // ---- nota mínima ----
 t += 1000;
-const r2 = criar(() => t, { contratou: (v) => contratou.push(v) });
+const r2 = criar(() => t, { treino: 0, contratou: (v) => contratou.push(v) });
 r2.criar({ turma: '' }); r2.entrar(ana); r2.iniciar();
 t += 7000; t += 200000; t += 200000; t += 400000; t += 4000;
 const f2 = r2.estado(ana);
 ok(f2.fase === 'fim' && f2.resultado.contratado === null && !f2.resultado.ranking[0].contratado, 'quem não faz nem 50 pontos não é contratado (a vaga fica aberta)');
+
+// ---- tutorial de 1 minuto antes das provas ----
+let t3 = 5000000;
+const r3 = criar(() => t3, { esperados: () => 0 });
+r3.criar({ turma: '' }); r3.entrar(ana); r3.iniciar();
+const i3 = r3.estado(ana).inicio;
+t3 = i3 + 1000;
+let e3 = r3.estado(ana);
+ok(e3.fase === 'treino' && e3.treino === 60000 && !e3.conteudo, 'depois da contagem vem o tutorial de 1 minuto (sem nenhuma pergunta ainda)');
+let er = ''; try { r3.responder(ana, { prova: 0, texto: 'x' }); } catch (e) { er = e.message; }
+ok(/ainda não começou/.test(er), 'não dá para responder durante o tutorial');
+t3 = i3 + 61000;
+e3 = r3.estado(ana);
+ok(e3.fase === 'prova' && e3.indice === 0 && e3.narraEm === i3 + 60000 + 16000, 'terminado o tutorial, começa a prova 1 (o ditado, com o preparo)');
 
 // ---- correção ----
 const c = rh.montar(7);

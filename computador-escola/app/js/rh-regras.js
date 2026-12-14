@@ -12,6 +12,8 @@
   if (typeof module === 'object' && module.exports) module.exports = fabrica();
   else { raiz.CE = raiz.CE || {}; raiz.CE.rhRegras = fabrica(); }
 })(typeof self !== 'undefined' ? self : this, function () {
+  // O ditado começa com o preparo: o Professor Escola pede que todos se preparem e conta de 10 até 1; só depois narra.
+  const PREPARO = 16000;
   const CONTAGEM = 6000, INTERVALO = 10000, TOLERANCIA = 3000, NOTA_MINIMA = 50, MAX_PARTICIPANTES = 60;
   const texto = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
@@ -55,7 +57,7 @@
 
   // ---------- as 5 provas ----------
   const PROVAS = [
-    { id: 'ditado', nome: 'Ditado do cartório', icone: '🎧', duracao: 120, descricao: 'O Professor Escola vai narrar um texto. Digite o que você ouve, enquanto ele fala, com atenção às letras e aos acentos.' },
+    { id: 'ditado', nome: 'Ditado do cartório', icone: '🎧', duracao: 120, descricao: 'Preparem-se: o Professor Escola conta de 10 até 1 e então vai narrar um texto. Digite o que você ouve, enquanto ele fala, com atenção às letras e aos acentos.' },
     { id: 'digitacao', nome: 'Digitação de documento', icone: '⌨️', duracao: 60, descricao: 'Copie o texto que aparece na tela o mais rápido que puder, sem errar. Velocidade e precisão valem pontos.' },
     { id: 'conferencia', nome: 'Conferência de registros', icone: '🔎', duracao: 90, descricao: 'Compare o registro original com a cópia e marque as linhas da cópia que têm algum erro.' },
     { id: 'contas', nome: 'Contas do balcão', icone: '🧮', duracao: 120, descricao: 'Resolva as contas do dia a dia do cartório: troco, taxas, desconto e parcelas. Cada acerto vale 20 pontos.' },
@@ -142,12 +144,13 @@
   return function criarRH(relogio = () => Date.now(), opcoes = {}) {
     const escala = Number(opcoes.escala) > 0 ? Number(opcoes.escala) : 1; // só para os testes: encurta as provas
     let atual = null, ultimoId = 0;
-    const dur = (i) => Math.max(1, Math.round(PROVAS[i].duracao * escala));
+    const TREINO = opcoes.treino == null ? 60000 : Math.max(0, Number(opcoes.treino) || 0); // o tutorial de 1 minuto antes das provas
+    const dur = (i) => Math.max(1, Math.round(PROVAS[i].duracao * escala) + (i === 0 ? PREPARO / 1000 : 0)); // o ditado ganha os segundos do preparo
     const naTurma = (s, u) => !s.turma || (u && u.turma === s.turma);
 
     // A linha do tempo: [{ i, ini, fim }] a partir do início.
     const linha = (s) => {
-      let t = s.inicio; const l = [];
+      let t = s.inicio + TREINO; const l = [];
       PROVAS.forEach((p, i) => { l.push({ i, ini: t, fim: t + dur(i) * 1000 }); t += dur(i) * 1000 + Math.round(INTERVALO * escala); });
       return l;
     };
@@ -155,6 +158,7 @@
       if (s.encerrada) return { fase: 'fim' };
       if (!s.inicio) return { fase: 'espera' };
       if (t < s.inicio) return { fase: 'contagem', resta: s.inicio - t };
+      if (t < s.inicio + TREINO) return { fase: 'treino', resta: s.inicio + TREINO - t, ini: s.inicio, fim: s.inicio + TREINO };
       const l = linha(s);
       for (const x of l) {
         if (t < x.fim) return { fase: 'prova', indice: x.i, resta: x.fim - t, ini: x.ini, fim: x.fim };
@@ -194,7 +198,7 @@
         id: s.id, vaga: s.vaga, turma: s.turma, por: s.por, agora: t, ...f, esperados, nota: NOTA_MINIMA,
         provas: PROVAS.map((p, i) => ({ id: p.id, nome: p.nome, icone: p.icone, duracao: dur(i), descricao: p.descricao })),
         participantes: lista(s).map((p) => ({ id: p.id, nome: p.nome, avatar: p.avatar, respondeu: PROVAS.map((_, i) => p.respostas[i] != null) })),
-        entrou: !!eu, inicio: s.inicio, demo: s.demo,
+        entrou: !!eu, inicio: s.inicio, demo: s.demo, treino: TREINO, narraEm: s.inicio ? s.inicio + TREINO + PREPARO : null,
       };
       if (f.fase === 'prova') {
         const c = s.conteudo, i = f.indice;
@@ -211,7 +215,7 @@
     }
 
     return {
-      PROVAS, NOTA_MINIMA, montar, corrigir, distancia,
+      PROVAS, NOTA_MINIMA, PREPARO, montar, corrigir, distancia,
       // só para a demonstração no navegador: os colegas de teste precisam do gabarito para responder
       gabarito: () => (atual ? atual.conteudo : null),
       criar({ vaga, turma, por, semente, demo } = {}) {

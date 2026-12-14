@@ -2932,3 +2932,31 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .rh-app .rh-tabela th, .rh-app .rh-tabela td { border-bottom: 1px solid #d9dde3; padding: 4px 8px; text-align: left; }
 .rh-app .rh-resultado { border: 2px solid #d9dde3; border-radius: 10px; padding: 8px 14px; margin: 8px 0; }
 .rh-app .rh-resultado.bom { border-color: #2EAD5B; background: #EAF8EF; }
+
+/* RH: tutorial animado */
+.rh-app .rh-slide-titulo { margin: 10px 0 4px; }
+.rh-app .rh-slide { min-height: 250px; background: #F5F8FD; border-radius: 12px; padding: 12px 16px; overflow: hidden; }
+.rh-app .rh-anim { opacity: 0; transform: translateY(14px); animation: rh-entra .6s ease-out forwards; animation-delay: var(--d, 0s); }
+@keyframes rh-entra { to { opacity: 1; transform: none; } }
+.rh-app .rh-certidao { max-width: 440px; margin: 0 auto; background: #FFFDF2; border: 3px double #B8860B; border-radius: 6px; padding: 10px 18px; position: relative; }
+.rh-app .rh-cert-titulo { text-align: center; font-weight: 800; letter-spacing: .08em; margin-bottom: 6px; }
+.rh-app .rh-linhat { display: flex; justify-content: space-between; gap: 18px; padding: 3px 0; border-bottom: 1px dotted #c9c3a8; }
+.rh-app .rh-linhat.grande { font-size: 1.2rem; }
+.rh-app .rh-linhat.resultado strong { color: #1f7a3f; font-size: 1.1em; }
+.rh-app .rh-carimbo { position: absolute; right: 14px; bottom: 10px; color: #2EAD5B; border: 3px solid #2EAD5B; border-radius: 8px; padding: 2px 10px; font-weight: 800; transform: rotate(-10deg); }
+.rh-app .rh-tabelinha { max-width: 440px; margin: 10px auto; }
+.rh-app .rh-contas { display: flex; gap: 14px; flex-wrap: wrap; }
+.rh-app .rh-conta { flex: 1 1 190px; background: #fff; border-radius: 10px; padding: 8px 12px; border: 1px solid #d9dde3; }
+.rh-app .rh-conta h4 { margin: 0 0 6px; color: #1B4F8C; }
+.rh-app .rh-conf-ex { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; font-family: ui-monospace, monospace; }
+.rh-app .rh-erro { color: #c62828; font-weight: 800; animation: rh-pisca 1s ease-in-out infinite; }
+@keyframes rh-pisca { 50% { background: #ffd9d9; } }
+.rh-app .rh-cartoes { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.rh-app .rh-cartao { background: #fff; border: 1px solid #d9dde3; border-radius: 12px; padding: 12px 16px; width: 170px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.rh-app .rh-cartao-ic { font-size: 2.4rem; }
+.rh-app .rh-legenda { font-style: italic; color: #2b3440; margin: 8px 0; }
+.rh-app .rh-passos { display: flex; gap: 6px; justify-content: center; }
+.rh-app .rh-passos i { width: 28px; height: 6px; border-radius: 3px; background: #d9dde3; }
+.rh-app .rh-passos i.on { background: #E0A800; } .rh-app .rh-passos i.feito { background: #2EAD5B; }
+.rh-app .rh-lembrete { background: #FFF6D8; border-left: 4px solid #E0A800; padding: 6px 10px; border-radius: 6px; margin: 6px 0; }
+.rh-app .rh-preparo { text-align: center; background: #EAF1FB; border-radius: 10px; padding: 8px; margin: 8px 0; }

@@ -612,8 +612,10 @@ O antigo prédio da Agência de Empregos agora é o **RH**. Ao clicar nele, o **
 explica: "o RH é o local onde acontecem as contratações; aqui você vê as suas aptidões e participa de seleções de trabalho". A
 instrutora abre uma **seleção** (vaga e turma; a primeira é *Escrevente do Cartório*) e os alunos **entram na sala**: enquanto
 faltam colegas, todos veem **"Aguardando a entrada de todos para iniciar a prova"**. Quando todos os alunos conectados da
-turma entram (ou a instrutora clica em "Iniciar agora"), começa a contagem e as **5 provas** correm no mesmo relógio para todos:
-1. 🎧 **Ditado do cartório** (2 min): o Professor Escola narra um texto e o aluno digita enquanto ouve (sem voz no computador, a legenda aparece);
+turma entram (ou a instrutora clica em "Iniciar agora"), começa a contagem e, antes de qualquer pergunta, um **treinamento de 1 minuto**
+com animações (motion graphics) narradas pelo Professor Escola: o que é uma certidão e seus campos, a tabela de taxas (exemplo), como
+calcular troco, total, 10% de desconto, parcelas e multiplicação, como conferir registros e as regras do atendimento. Só então vêm as **5 provas** correm no mesmo relógio para todos:
+1. 🎧 **Ditado do cartório** (2 min): antes, o Professor Escola diz "Todos na sala, preparem-se! Eu vou ditar para vocês" e conta de **10 até 1** (16 segundos, no mesmo relógio para todos, com a digitação travada); no "agora" ele narra o texto e o aluno digita enquanto ouve (sem voz no computador, os números e a legenda aparecem na tela);
 2. ⌨️ **Digitação de documento** (1 min): copiar um texto, valendo velocidade e precisão;
 3. 🔎 **Conferência de registros** (1 min 30): achar as 4 linhas erradas da cópia de um registro;
 4. 🧮 **Contas do balcão** (2 min): troco, taxas, desconto e parcelas (5 contas, 20 pontos cada);

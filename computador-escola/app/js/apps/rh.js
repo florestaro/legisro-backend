@@ -19,7 +19,7 @@ window.CE = window.CE || {};
       const emDemo = () => !!(E && E.demo);
       const meuId = CE.sessao.usuario && CE.sessao.usuario.id;
       let desvio = 0, fechou = false, ocupado = false;
-      let provaVista = -1, avisoVisto = '', respostas = {}, enviando = null, partesDitado = null;
+      let tickPreparo = null, provaVista = -1, avisoVisto = '', respostas = {}, enviando = null, partesDitado = null;
 
       const ehInstr = () => !!papelInstrutor && !emDemo();
       const botaoDemo = () => (window.api ? [] : [el('button', { class: 'botao secundario', type: 'button', 'data-acao': 'rh-demo', onclick: () => { respostas = {}; partesDitado = null; provaVista = -1; corpo.dataset.chave = ''; chamar('rh:demo').then(atualizar, erro); } }, '🎬 Demonstração com 3 colegas de teste')]);
@@ -69,6 +69,46 @@ window.CE = window.CE || {};
         } else bloco.push(el('p', { class: 'rh-nota' }, 'Você está na sala. Fique aqui: ninguém começa antes de todos entrarem.'));
         return bloco;
       }
+
+      // ---------- o tutorial de 1 minuto (motion graphics em CSS, narrado pelo Professor Escola) ----------
+      const T = (t, d) => el('span', { class: 'rh-anim', style: `--d:${d}s` }, t);
+      const linhaT = (a, b, d, cls = '') => el('div', { class: `rh-anim rh-linhat ${cls}`, style: `--d:${d}s` }, el('span', {}, a), el('strong', {}, b));
+      const SLIDES = [
+        { de: 0, titulo: '📜 O que é uma certidão', fala: 'No cartório ficam guardados os documentos mais importantes da vida: nascimento e casamento. Esta é uma certidão: tem nome, CPF, nascimento, livro, pais, cidade e protocolo. Cada letra e cada número precisam estar certos.',
+          cena: () => el('div', { class: 'rh-certidao' }, el('div', { class: 'rh-anim rh-cert-titulo', style: '--d:.2s' }, 'CERTIDÃO DE NASCIMENTO'),
+            ...[['Nome', 'Maria das Dores Silva'], ['CPF', '123.456.789-00'], ['Nascimento', '14/03/1985'], ['Livro / folha', 'A-045 / 112'], ['Pais', 'Francisca e José'], ['Cidade', 'Porto Velho - RO'], ['Protocolo', '2026/004871']].map(([a, b], k) => linhaT(a + ':', b, 1 + k * 0.9)),
+            el('div', { class: 'rh-anim rh-carimbo', style: '--d:8s' }, '✔ CONFERIDO')) },
+        { de: 12, titulo: '💰 A tabela de taxas (exemplo)', fala: 'Cada serviço do cartório tem um preço. Esta é uma tabela de exemplo: certidão, selo, cópia e reconhecimento de firma. Nas provas, os valores sempre estarão escritos na pergunta.',
+          cena: () => el('div', { class: 'rh-tabelinha' }, ...[['📄 Certidão', 'R$ 15,00'], ['🔖 Selo', 'R$ 12,50'], ['🖨️ Cópia', 'R$ 4,50'], ['✍️ Reconhecer firma', 'R$ 8,00']].map(([a, b], k) => linhaT(a, b, 0.5 + k * 1.6, 'grande'))) },
+        { de: 22, titulo: '🧮 Troco e total', fala: 'Troco: o que o cliente pagou menos o preço. Total: some todos os serviços. Veja os exemplos na tela e acompanhe a conta.',
+          cena: () => el('div', { class: 'rh-contas' },
+            el('div', { class: 'rh-conta' }, el('h4', {}, 'TROCO = pago − preço'), linhaT('Cliente paga', '💵 R$ 20,00', 0.5), linhaT('Certidão custa', '− R$ 15,00', 2.2), linhaT('Troco', '= R$ 5,00', 4.5, 'resultado')),
+            el('div', { class: 'rh-conta' }, el('h4', {}, 'TOTAL = somar tudo'), linhaT('Certidão', 'R$ 15,00', 1), linhaT('Selo', '+ R$ 12,50', 2.8), linhaT('Cópia', '+ R$ 4,50', 4.6), linhaT('Total', '= R$ 32,00', 7, 'resultado'))) },
+        { de: 33, titulo: '➗ Desconto, parcelas e multiplicação', fala: 'Desconto de dez por cento: divida o valor por dez e tire do preço. Parcelas: divida o valor pelo número de vezes. Para saber o total de pessoas atendidas, multiplique pessoas por horas.',
+          cena: () => el('div', { class: 'rh-contas' },
+            el('div', { class: 'rh-conta' }, el('h4', {}, '10% de desconto'), linhaT('R$ 50,00 ÷ 10', '= R$ 5,00', 0.8), linhaT('R$ 50,00 − R$ 5,00', '= R$ 45,00', 3, 'resultado')),
+            el('div', { class: 'rh-conta' }, el('h4', {}, 'Parcelas'), linhaT('R$ 120,00 em 4 vezes', '÷ 4', 4), linhaT('Cada parcela', '= R$ 30,00', 6.5, 'resultado')),
+            el('div', { class: 'rh-conta' }, el('h4', {}, 'Vezes (×)'), linhaT('8 pessoas por hora, 5 horas', '8 × 5', 7.5), linhaT('Total', '= 40 pessoas', 10, 'resultado'))) },
+        { de: 46, titulo: '🔎 Conferir registros', fala: 'Na conferência, compare o original com a cópia, linha por linha. Procure letras trocadas, números diferentes e datas erradas.',
+          cena: () => el('div', { class: 'rh-conf-ex' }, el('div', { class: 'rh-anim', style: '--d:.4s' }, el('h4', {}, 'Original'), el('p', {}, 'CPF: 123.456.789-00'), el('p', {}, 'Nome: Maria das Dores')),
+            el('div', { class: 'rh-anim', style: '--d:2s' }, el('h4', {}, 'Cópia'), el('p', { class: 'rh-erro' }, 'CPF: 123.456.798-00 ❌'), el('p', {}, 'Nome: Maria das Dores ✅'))) },
+        { de: 54, titulo: '🤝 Atendimento ao público', fala: 'No atendimento, seja educado, honesto e proteja os dados e as senhas. Agora, preparem-se: a primeira prova vai começar!',
+          cena: () => el('div', { class: 'rh-cartoes' }, ...[['😊', 'Educação', 'cumprimente e escute'], ['🤝', 'Honestidade', 'diga a verdade e corrija erros'], ['🔒', 'Cuidado', 'dados e senhas são pessoais']].map(([i, a, b], k) => el('div', { class: 'rh-anim rh-cartao', style: `--d:${0.4 + k * 1.2}s` }, el('div', { class: 'rh-cartao-ic' }, i), el('strong', {}, a), el('small', {}, b)))) },
+      ];
+      let slideFalado = -1;
+      function slideAtual() {
+        const dec = Math.min(0.999, Math.max(0, (agora() - E.inicio) / E.treino)) * 60;
+        let k = 0; SLIDES.forEach((x, i) => { if (dec >= x.de) k = i; });
+        return k;
+      }
+      function treinoTela() {
+        const k = slideAtual(), S = SLIDES[k];
+        if (slideFalado !== k) { slideFalado = k; if (CE.voz && CE.voz.disponivel()) CE.voz.falar(S.fala, { forcar: true, velocidade: 1.15 }); }
+        return [el('div', { class: 'rh-topo' }, el('strong', {}, '🎓 Treinamento rápido (1 minuto): veja antes de fazer as provas'), el('span', { class: 'rh-tempo', 'data-rh': 'treino-tempo' }, `⏱️ ${mmss(E.fim - agora())}`)),
+          el('h3', { class: 'rh-slide-titulo' }, S.titulo), el('div', { class: 'rh-slide', 'data-rh': 'treino', 'data-slide': String(k) }, S.cena()),
+          el('p', { class: 'rh-legenda', 'data-rh': 'legenda-treino' }, S.fala),
+          el('div', { class: 'rh-passos' }, ...SLIDES.map((_, i) => el('i', { class: i === k ? 'on' : i < k ? 'feito' : '' })))];
+      }
       function contagem() {
         const n = Math.max(1, Math.ceil((E.inicio - agora()) / 1000));
         return [el('p', { class: 'rh-espera' }, '🎬 Todos entraram! A prova começa em:'), el('div', { class: 'rh-contagem', 'data-rh': 'contagem' }, String(n)), el('p', { class: 'rh-nota' }, `Cinco provas, uma depois da outra: ${E.provas.map((p) => p.icone + ' ' + p.nome).join(' · ')}`)];
@@ -85,17 +125,21 @@ window.CE = window.CE || {};
         const partes = [cabecalho(), el('p', { class: 'rh-nota' }, p.descricao)];
         const r = (respostas[i] = respostas[i] || {});
         if (i === 0 || i === 1) {
+          const preparando = i === 0 && agora() < E.narraEm;
           const area = el('textarea', { class: 'campo rh-texto', 'data-campo': 'rh-texto', rows: 7, spellcheck: false, autocomplete: 'off', placeholder: i === 0 ? 'Digite aqui o que o Professor Escola está narrando…' : 'Copie o texto aqui…' });
           area.value = r.texto || '';
+          area.disabled = preparando;
           area.addEventListener('input', () => { r.texto = area.value; agendar(i); });
           area.addEventListener('paste', (ev) => { ev.preventDefault(); CE.avisar('Colar não vale: digite você mesmo!'); });
           if (i === 1) partes.push(el('blockquote', { class: 'rh-modelo', 'data-rh': 'modelo' }, c.copia));
+          else if (preparando) partes.push(el('div', { class: 'rh-preparo', 'data-rh': 'preparo' }, el('p', {}, '🎧 Todos na sala, preparem-se! O Professor Escola vai ditar.'), el('div', { class: 'rh-contagem', 'data-rh': 'preparo-numero' }, '…')));
           else partes.push(el('p', { class: 'rh-voz', 'data-rh': 'voz' }, CE.voz && CE.voz.disponivel() ? '🔊 O Professor Escola está narrando. Ouça e digite!' : '🔇 Sem voz neste computador: leia a legenda abaixo e digite.'));
-          if (i === 0 && !(CE.voz && CE.voz.disponivel())) partes.push(el('blockquote', { class: 'rh-modelo', 'data-rh': 'legenda' }, c.ditado));
+          if (i === 0 && !preparando && !(CE.voz && CE.voz.disponivel())) partes.push(el('blockquote', { class: 'rh-modelo', 'data-rh': 'legenda' }, c.ditado));
           partes.push(area);
-          if (i === 0) narrar(c.ditado);
+          if (i === 0) preparoENarracao(c.ditado);
         } else if (i === 2) {
           r.linhas = r.linhas || [];
+          partes.push(el('p', { class: 'rh-lembrete' }, '💡 Dica: compare linha por linha: letras trocadas, números diferentes e datas erradas.'));
           partes.push(el('div', { class: 'rh-conf' }, el('div', {}, el('h4', {}, 'Original'), ...c.a.map((l) => el('p', { class: 'rh-linha' }, l))),
             el('div', {}, el('h4', {}, 'Cópia: marque as linhas com erro'), ...c.b.map((l, k) => {
               const cx = el('input', { type: 'checkbox', 'data-linha': k }); cx.checked = r.linhas.includes(k);
@@ -104,6 +148,8 @@ window.CE = window.CE || {};
             }))));
         } else {
           r.respostas = r.respostas || [];
+          if (i === 3) partes.push(el('div', { class: 'rh-lembrete' }, '💡 Lembrete: TROCO = pago − preço · TOTAL = somar tudo · 10% de desconto = dividir por 10 e subtrair · PARCELA = dividir pelo número de vezes · VEZES = multiplicar.'));
+          else partes.push(el('p', { class: 'rh-lembrete' }, '💡 Lembrete: educação, honestidade e cuidado com dados e senhas.'));
           partes.push(...c.questoes.map((q, k) => el('fieldset', { class: 'rh-questao' }, el('legend', {}, `${k + 1}. ${q.enunciado || q.cena}`),
             ...q.opcoes.map((o, m) => {
               const rb = el('input', { type: 'radio', name: `q${i}-${k}`, 'data-questao': `${k}-${m}` }); rb.checked = r.respostas[k] === m;
@@ -114,11 +160,32 @@ window.CE = window.CE || {};
         partes.push(el('p', { class: 'rh-nota' }, 'Suas respostas são enviadas sozinhas. Quando o tempo acabar, a próxima prova começa.'));
         return partes;
       }
-      // o Professor Escola narra o ditado (uma vez); sem voz, a legenda aparece na tela
-      function narrar(texto) {
+      // O ditado: primeiro o Professor Escola pede que todos se preparem e conta de 10 até 1 (todos no mesmo relógio, o do
+      // servidor); no "agora" ele começa a narrar. Sem voz no computador, os números aparecem na tela e a legenda vem no "agora".
+      function preparoENarracao(texto) {
         if (partesDitado === texto) return;
         partesDitado = texto;
-        if (CE.voz && CE.voz.disponivel()) CE.voz.falar(texto, { forcar: true, velocidade: 0.95 });
+        const voz = CE.voz && CE.voz.disponivel();
+        const dizer = (t, v = 1.05) => { if (voz) CE.voz.falar(t, { forcar: true, velocidade: v }); };
+        if (agora() < E.narraEm - 11000) dizer('Todos na sala, preparem-se! Eu vou ditar para vocês. Preparem-se!');
+        let ultimo = null;
+        clearInterval(tickPreparo);
+        tickPreparo = setInterval(() => {
+          if (fechou || !E || E.fase !== 'prova' || E.indice !== 0) { clearInterval(tickPreparo); return; }
+          const resta = E.narraEm - agora(), n = Math.ceil(resta / 1000);
+          if (n === ultimo) return;
+          ultimo = n;
+          if (resta > 0 && n <= 10) {
+            const num = corpo.querySelector('[data-rh="preparo-numero"]'); if (num) num.textContent = String(n);
+            dizer(String(n), 1.0);
+          } else if (resta <= 0) {
+            clearInterval(tickPreparo);
+            corpo.dataset.chave = ''; // redesenha: libera a digitação e mostra a legenda (sem voz)
+            desenhar();
+            const ta = corpo.querySelector('[data-campo="rh-texto"]'); if (ta) ta.focus();
+            if (voz) CE.voz.falar('Agora!', { forcar: true, velocidade: 1.0, aoTerminar: () => CE.voz.falar(texto, { forcar: true, velocidade: 0.95 }) });
+          }
+        }, 150);
       }
       function painelRespostas() {
         return el('table', { class: 'rh-tabela', 'data-rh': 'painel' }, el('thead', {}, el('tr', {}, el('th', {}, 'Aluno'), ...E.provas.map((p) => el('th', {}, p.icone)))),
@@ -153,6 +220,7 @@ window.CE = window.CE || {};
           partes = [el('p', { class: 'rh-vaga', 'data-rh': 'vaga' }, `Vaga: ${E.vaga}${E.turma ? ` · turma ${E.turma}` : ''}`)];
           if (E.fase === 'espera') partes.push(...espera());
           else if (E.fase === 'contagem') partes.push(...contagem());
+          else if (E.fase === 'treino') partes.push(...treinoTela());
           else if (E.fase === 'prova') {
             if (provaVista !== E.indice) { provaVista = E.indice; if (E.indice !== 0) CE.voz && CE.voz.falar && !ehInstr() && CE.voz.falar(E.provas[E.indice].descricao, { forcar: true, velocidade: 1.1 }); }
             partes.push(...prova());
@@ -161,8 +229,9 @@ window.CE = window.CE || {};
           else partes.push(...fim());
         }
         // não recria a tela de digitação a cada segundo (perderia o foco): só quando muda de fase ou de prova
-        const chave = E ? `${E.fase}|${E.indice}|${E.participantes.length}|${E.entrou}|${E.resultado ? 1 : 0}` : 'sem';
+        const chave = E ? `${E.fase}|${E.fase === 'treino' ? slideAtual() : ''}|${E.indice}|${E.indice === 0 && E.fase === 'prova' && agora() < E.narraEm ? 'prep' : 'ok'}|${E.participantes.length}|${E.entrou}|${E.resultado ? 1 : 0}` : 'sem';
         if (corpo.dataset.chave === chave && E && E.fase === 'prova') { const t = corpo.querySelector('[data-rh="tempo"]'); if (t) t.textContent = `⏱️ ${mmss(E.fim - agora())}`; if (ehInstr()) { const old = corpo.querySelector('[data-rh="painel"]'); if (old) old.replaceWith(painelRespostas()); } return; }
+        if (corpo.dataset.chave === chave && E && E.fase === 'treino') { const t = corpo.querySelector('[data-rh="treino-tempo"]'); if (t) t.textContent = `⏱️ ${mmss(E.fim - agora())}`; return; }
         if (corpo.dataset.chave === chave && E && E.fase === 'contagem') { const c = corpo.querySelector('[data-rh="contagem"]'); if (c) { c.textContent = String(Math.max(1, Math.ceil((E.inicio - agora()) / 1000))); return; } }
         corpo.dataset.chave = chave;
         corpo.replaceChildren(topo, ...partes);
@@ -171,7 +240,7 @@ window.CE = window.CE || {};
       corpo.replaceChildren(el('p', { class: 'rh-nota' }, 'Abrindo o RH…'));
       atualizar();
       const timer = setInterval(atualizar, 1000);
-      return { aoFechar() { fechou = true; clearInterval(timer); clearTimeout(enviando); if (E && E.fase === 'prova') enviar(E.indice); CE.voz && CE.voz.parar && CE.voz.parar(); return true; } };
+      return { aoFechar() { fechou = true; clearInterval(timer); clearInterval(tickPreparo); clearTimeout(enviando); if (E && E.fase === 'prova') enviar(E.indice); CE.voz && CE.voz.parar && CE.voz.parar(); return true; } };
     },
   });
 })();

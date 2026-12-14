@@ -24,7 +24,7 @@ const pastaPc = (nome) => { const d = path.join(RAIZ, nome); fs.mkdirSync(path.j
 const DI = pastaPc('instrutor');
 fs.writeFileSync(path.join(DI, 'dados', 'sala.json'), JSON.stringify({ modo: 'servidor', codigo: CODIGO, porta: PORTA }));
 const abrir = async (D, rotulo) => {
-  const app = await electron.launch({ executablePath: EXE, args: ['--no-sandbox', '--disable-gpu', `--user-data-dir=${path.join(D, 'perfil')}`, APP, '--janela'], env: { ...process.env, CE_RH_ESCALA: '0.15', PORTABLE_EXECUTABLE_DIR: D, CE_SEM_IA: '1' }, timeout: 120000 });
+  const app = await electron.launch({ executablePath: EXE, args: ['--no-sandbox', '--disable-gpu', `--user-data-dir=${path.join(D, 'perfil')}`, APP, '--janela'], env: { ...process.env, CE_RH_ESCALA: '0.15', CE_RH_TREINO: '9000', PORTABLE_EXECUTABLE_DIR: D, CE_SEM_IA: '1' }, timeout: 120000 });
   const p = await app.firstWindow(); await p.setViewportSize({ width: 1366, height: 768 });
   p.on('pageerror', (e) => erros.push(`${rotulo}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') erros.push(`${rotulo} (console): ${m.text().slice(0, 200)}`); });
@@ -114,8 +114,15 @@ const estadoDe = (p) => p.evaluate(() => CE.api.chamar('agar:estado'));
   // ---- as 5 provas, nos dois computadores; a Ana vai certo, o Bruno só em parte ----
   const estado = (p) => p.evaluate(() => CE.api.chamar('rh:estado'));
   const provaAte = async (n) => ate(async () => { const e = await estado(A); return e.fase === 'prova' && e.indice === n; }, 20000);
+  ok(await ate(async () => (await p1.isVisible(R('[data-rh="treino"]'))) && (await p2.isVisible(R('[data-rh="treino"]'))), 12000), 'antes das provas, os dois veem o tutorial animado (certidão, taxas, troco, desconto...)');
+  ok(!(await p1.isVisible(R('[data-campo="rh-texto"]'))) && /certidão|taxas|Troco|Desconto|Conferir|Atendimento/i.test(await p1.textContent(R('.rh-slide-titulo'))), 'durante o tutorial ainda não há nenhuma pergunta');
+  await p1.screenshot({ path: foto('rh-02a-tutorial.png') });
   ok(await provaAte(0), 'prova 1 (ditado) começa nos dois computadores');
-  ok(await ate(async () => await p1.isVisible(R('[data-campo="rh-texto"]')) && await p2.isVisible(R('[data-campo="rh-texto"]')), 8000), 'a caixa de digitação aparece');
+  ok(await ate(async () => (await p1.isVisible(R('[data-rh="preparo"]'))) && (await p2.isVisible(R('[data-rh="preparo"]'))), 8000), 'antes de ditar: "Todos na sala, preparem-se" com a contagem de 10 até 1 nos dois computadores');
+  ok(await p1.isDisabled(R('[data-campo="rh-texto"]')), 'durante o preparo a digitação fica travada');
+  await p1.screenshot({ path: foto('rh-02b-preparo.png') });
+  await p1.waitForSelector(R('[data-campo="rh-texto"]:not([disabled])'), { timeout: 30000 }); await p2.waitForSelector(R('[data-campo="rh-texto"]:not([disabled])'), { timeout: 30000 });
+  ok(true, 'no "agora" a digitação é liberada e o Professor Escola começa a ditar');
   const e0 = await estado(p1);
   const ditado = e0.conteudo.ditado;
   await p1.fill(R('[data-campo="rh-texto"]'), ''); await p1.type(R('[data-campo="rh-texto"]'), ditado.slice(0, 400), { delay: 0 });
