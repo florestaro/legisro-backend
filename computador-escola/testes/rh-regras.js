@@ -1,0 +1,99 @@
+// RH: a seleção da turma (sala de espera, 5 provas sincronizadas, notas e contratação), sem tela e sem rede.
+const criar = require('../app/js/rh-regras');
+let falhas = 0;
+const ok = (c, m) => { console.log(`${c ? '✔' : '✘'} ${m}`); if (!c) falhas++; };
+
+let t = 1000000, esperados = 3, contratou = [];
+const rh = criar(() => t, { esperados: () => esperados, contratou: (v, s) => contratou.push({ v, vaga: s.vaga }) });
+const [ana, bruno, caio] = ['Ana', 'Bruno', 'Caio'].map((n, i) => ({ id: 'a' + (i + 1), nome: n, avatar: '🙂', turma: 'T1', papel: 'aluno' }));
+const fora = { id: 'z', nome: 'Zeca', turma: 'T2', papel: 'aluno' };
+
+ok(rh.estado(ana) === null && rh.convite(ana) === null, 'sem seleção aberta não há convite');
+let s = rh.criar({ vaga: 'Escrevente do Cartório', turma: 'T1', por: 'Prof' });
+ok(s.fase === 'espera' && s.provas.length === 5, 'a seleção abre em "espera" com 5 provas');
+ok(rh.convite(ana).entrou === false && rh.convite(fora) === null, 'o convite vai só para a turma da seleção');
+let erro = ''; try { rh.entrar(fora); } catch (e) { erro = e.message; }
+ok(/turma T1/.test(erro), 'aluno de outra turma não entra');
+rh.entrar(ana); s = rh.entrar(bruno);
+ok(s.fase === 'espera' && s.participantes.length === 2 && s.esperados === 3, 'com 2 de 3 na sala, continua aguardando a entrada de todos');
+erro = ''; try { rh.criar({}); } catch (e) { erro = e.message; }
+ok(/em andamento/.test(erro), 'não abre outra seleção com uma em andamento');
+s = rh.entrar(caio);
+ok(s.fase === 'contagem' && s.participantes.length === 3, 'quando o último entra, a contagem começa sozinha');
+const ini = s.inicio;
+ok(!s.conteudo, 'na contagem nenhuma prova é revelada');
+erro = ''; try { rh.responder(ana, { prova: 0, texto: 'x' }); } catch (e) { erro = e.message; }
+ok(/ainda não começou/.test(erro), 'não dá para responder antes da hora');
+
+// ---- prova 1: ditado ----
+t = ini + 1000;
+s = rh.estado(ana);
+ok(s.fase === 'prova' && s.indice === 0 && s.conteudo.ditado.length > 100 && !s.conteudo.certa, 'começa o ditado (o texto vai, sem gabarito)');
+const dit = s.conteudo.ditado;
+rh.responder(ana, { prova: 0, texto: dit });                       // perfeito
+rh.responder(bruno, { prova: 0, texto: dit.slice(0, 120) });         // metade
+rh.responder(caio, { prova: 0, texto: 'abc' });
+t = ini + 119000; rh.responder(ana, { prova: 0, texto: dit });
+t = ini + 125000;
+erro = ''; try { rh.responder(ana, { prova: 0, texto: dit }); } catch (e) { erro = e.message; }
+ok(/acabou/.test(erro), 'depois do tempo (e da tolerância) a resposta é recusada');
+s = rh.estado(ana);
+ok(s.fase === 'intervalo' && s.proximo === 1, 'entre as provas há um intervalo');
+
+// ---- prova 2: digitação ----
+t = ini + 130000 + 1000;
+s = rh.estado(bruno); const copia = s.conteudo.copia;
+ok(s.indice === 1 && copia.length > 150, 'prova 2: digitação de documento');
+rh.responder(ana, { prova: 1, texto: copia.slice(0, 150) });
+rh.responder(bruno, { prova: 1, texto: copia.slice(0, 150).replace(/a/g, 'o') });
+// ---- prova 3: conferência ----
+t = ini + 130000 + 70000 + 1000;
+s = rh.estado(ana);
+ok(s.indice === 2 && s.conteudo.a.length === 8 && s.conteudo.b.length === 8, 'prova 3: conferência de registros');
+const dif = s.conteudo.a.map((l, i) => (l !== s.conteudo.b[i] ? i : -1)).filter((i) => i >= 0);
+ok(dif.length === 4, `a cópia tem 4 linhas com erro (${dif})`);
+rh.responder(ana, { prova: 2, linhas: dif });
+rh.responder(bruno, { prova: 2, linhas: [dif[0], dif[1], (dif[0] + 1) % 8 === dif[1] ? 7 : (dif[0] + 1) % 8] });
+// ---- prova 4: contas ----
+t += 100000;
+s = rh.estado(ana);
+ok(s.indice === 3 && s.conteudo.questoes.length === 5 && s.conteudo.questoes.every((q) => q.opcoes.length >= 3 && q.certa === undefined), 'prova 4: 5 contas de múltipla escolha, sem gabarito');
+// ---- prova 5: atendimento ----
+t = ini + 431000;
+s = rh.estado(ana);
+ok(s.indice === 4 && s.conteudo.questoes.length === 5, 'prova 5: atendimento ao público');
+// ---- fim ----
+t = ini + 521000;
+s = rh.estado(ana);
+ok(s.fase === 'apurando', 'logo após a última prova, apura (espera as respostas pela rede)');
+t += 4000;
+s = rh.estado(ana);
+ok(s.fase === 'fim' && s.resultado.ranking.length === 3, 'a seleção termina com o ranking');
+ok(s.resultado.ranking[0].nome === 'Ana' && s.resultado.ranking[0].contratado, 'a melhor média (Ana) é contratada');
+ok(s.resultado.ranking.slice(1).every((x) => !x.contratado), 'os demais não são contratados');
+ok(s.resultado.ranking[0].notas[0] === 100 && s.resultado.ranking[0].notas[2] === 100, 'a Ana tirou 100 no ditado e na conferência');
+ok(s.resultado.ranking[1].notas[0] < 100 && s.resultado.ranking[1].notas[0] > 30, 'o Bruno, com metade do ditado, tem nota parcial');
+ok(s.meu && s.meu.id === 'a1' && s.meu.lugar === 1, 'cada aluno vê a própria nota');
+ok(contratou.length === 1 && contratou[0].v.id === 'a1', 'quem paga a contratação é chamado uma vez só');
+rh.estado(bruno); rh.estado(ana);
+ok(contratou.length === 1, 'consultar de novo não contrata duas vezes');
+ok(rh.convite(ana) === null, 'depois do fim não há mais convite');
+
+// ---- nota mínima ----
+t += 1000;
+const r2 = criar(() => t, { contratou: (v) => contratou.push(v) });
+r2.criar({ turma: '' }); r2.entrar(ana); r2.iniciar();
+t += 7000; t += 200000; t += 200000; t += 400000; t += 4000;
+const f2 = r2.estado(ana);
+ok(f2.fase === 'fim' && f2.resultado.contratado === null && !f2.resultado.ranking[0].contratado, 'quem não faz nem 50 pontos não é contratado (a vaga fica aberta)');
+
+// ---- correção ----
+const c = rh.montar(7);
+ok(rh.corrigir(3, c, { respostas: c.contas.map((q) => q.certa) }) === 100 && rh.corrigir(3, c, { respostas: [9, 9, 9, 9, 9] }) === 0, 'as contas valem 20 pontos cada');
+ok(rh.corrigir(4, c, { respostas: c.atendimento.map((q) => q.pontos.indexOf(100)) }) === 100 && rh.corrigir(4, c, { respostas: c.atendimento.map((q) => q.pontos.indexOf(0)) }) === 0, 'no atendimento a melhor atitude vale 100 e a pior 0');
+ok(c.contas.every((q) => new Set(q.opcoes).size === q.opcoes.length), 'as opções de cada conta são diferentes entre si');
+const c1 = rh.montar(7), c2 = rh.montar(7);
+ok(JSON.stringify(c1) === JSON.stringify(c2), 'a mesma semente dá as mesmas provas (todos os alunos recebem as mesmas)');
+
+console.log(`\nFALHAS ${falhas}`);
+process.exit(falhas ? 1 : 0);

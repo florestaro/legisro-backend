@@ -2910,3 +2910,25 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .banco-jogos-app .bj-barra i { display: block; height: 100%; background: linear-gradient(90deg, #2EAD5B, #E0A800); }
 .banco-jogos-app .bj-tabela { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .banco-jogos-app .bj-tabela th, .banco-jogos-app .bj-tabela td { border-bottom: 1px solid var(--borda, #d9dde3); padding: 4px 6px; text-align: left; }
+
+/* RH: a seleção da turma */
+.rh-app { padding: 12px 16px; overflow: auto; }
+.rh-app .rh-nota { color: #4a5360; margin: 6px 0; }
+.rh-app .rh-vaga { font-weight: 700; }
+.rh-app .rh-espera { font-size: 1.25rem; font-weight: 700; margin: 14px 0 6px; }
+.rh-app .rh-contagem { font-size: 5rem; font-weight: 800; text-align: center; color: #1B4F8C; }
+.rh-app .rh-topo { display: flex; justify-content: space-between; align-items: center; background: #EAF1FB; border-radius: 8px; padding: 8px 12px; }
+.rh-app .rh-tempo { font-size: 1.4rem; font-weight: 800; }
+.rh-app .rh-texto { width: 100%; box-sizing: border-box; font-size: 1.05rem; }
+.rh-app .rh-modelo { background: #FFF6D8; border-left: 4px solid #E0A800; margin: 8px 0; padding: 8px 12px; border-radius: 6px; }
+.rh-app .rh-lista { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rh-app .rh-lista li { background: #EEF1F5; border-radius: 14px; padding: 3px 10px; }
+.rh-app .rh-lista li.eu, .rh-app tr.eu { font-weight: 700; background: #FFF6D8; }
+.rh-app .rh-conf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rh-app .rh-linha { margin: 3px 0; padding: 3px 6px; border-radius: 4px; background: #F5F7FA; display: block; }
+.rh-app .rh-questao { margin: 8px 0; border: 1px solid #d9dde3; border-radius: 8px; }
+.rh-app .rh-opcao { display: block; margin: 4px 0; }
+.rh-app .rh-tabela { width: 100%; border-collapse: collapse; margin: 10px 0; }
+.rh-app .rh-tabela th, .rh-app .rh-tabela td { border-bottom: 1px solid #d9dde3; padding: 4px 8px; text-align: left; }
+.rh-app .rh-resultado { border: 2px solid #d9dde3; border-radius: 10px; padding: 8px 14px; margin: 8px 0; }
+.rh-app .rh-resultado.bom { border-color: #2EAD5B; background: #EAF8EF; }

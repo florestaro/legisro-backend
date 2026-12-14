@@ -189,6 +189,13 @@ Não é uma função F: fica ao lado do coreto (`bancojogos`, 🏆). No fim de c
 Restaurante do Digão, o desempenho dá XP (nível por jogo: Novato, Aprendiz, Craque, Mestre, Lenda) e **reais** guardados no banco
 (R$ 0,50 a R$ 20 por sessão, bônus e prêmio por nível, R$ 200 por Mestre nos três jogos; até R$ 30 por jogo por dia); o aluno retira com comprovante. Regras e números no README ("Banco dos Jogos").
 
+## 6c. RH (antiga Agência de Empregos, sempre ligado)
+
+O prédio `empregos` é agora o **RH**: seleção da turma com sala de espera, 5 provas sincronizadas (ditado narrado pelo Professor
+Escola, digitação, conferência, contas, atendimento) e contratação do melhor (R$ 50 no Banco dos Jogos). Detalhes no README
+("RH: a seleção da turma"). A F20 deixou de ser dona do prédio: ela segue desligada e guarda só as vagas antigas (entrevista e
+prova por vaga), que reaparecem no diálogo do RH quando a F20 for religada.
+
 ## 7. Desafios conhecidos (a resolver na reintrodução)
 
 - Os eventos e tarefas atuais foram considerados **fáceis demais para 12 ou mais alunos**: ver `docs/plano-praca-trabalho-e-eventos.json` (contratação em 7 etapas, 7 empresas com ordens de serviço, 5 eventos desafiadores: ataque hacker, cheia do Madeira, queimada, apagão, investigação).

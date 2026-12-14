@@ -607,6 +607,23 @@ combinado fora do programa. A instrutora vê, por turma, o nível, o saldo e qua
 continuam em moedas da carteira, como antes. O prédio é sempre ligado (não é uma das funções F01–F39).
 Regras em `app/js/placar-regras.js` (`proficienciaRodada`, `banco`, `bancoSacar`, `cedulas`), janela em `app/js/apps/bancojogos.js`.
 
+### 💼 RH: a seleção da turma (prédio da Praça, sempre ligado)
+O antigo prédio da Agência de Empregos agora é o **RH**. Ao clicar nele, o **Professor Escola** (com a voz do computador)
+explica: "o RH é o local onde acontecem as contratações; aqui você vê as suas aptidões e participa de seleções de trabalho". A
+instrutora abre uma **seleção** (vaga e turma; a primeira é *Escrevente do Cartório*) e os alunos **entram na sala**: enquanto
+faltam colegas, todos veem **"Aguardando a entrada de todos para iniciar a prova"**. Quando todos os alunos conectados da
+turma entram (ou a instrutora clica em "Iniciar agora"), começa a contagem e as **5 provas** correm no mesmo relógio para todos:
+1. 🎧 **Ditado do cartório** (2 min): o Professor Escola narra um texto e o aluno digita enquanto ouve (sem voz no computador, a legenda aparece);
+2. ⌨️ **Digitação de documento** (1 min): copiar um texto, valendo velocidade e precisão;
+3. 🔎 **Conferência de registros** (1 min 30): achar as 4 linhas erradas da cópia de um registro;
+4. 🧮 **Contas do balcão** (2 min): troco, taxas, desconto e parcelas (5 contas, 20 pontos cada);
+5. 🤝 **Atendimento ao público** (1 min 30): escolher a melhor atitude em 5 situações do balcão.
+Cada prova vale de 0 a 100. A **maior média é contratada** (mínimo 50 pontos; se ninguém chegar, a vaga continua aberta) e
+recebe **R$ 50** no Banco dos Jogos; os demais veem as próprias notas e "Não foi dessa vez", para dar o senso de mérito e
+esforço. Quem corrige é o computador da instrutora (o gabarito não vai para o aluno), colar texto não vale, e as questões
+são sorteadas por seleção (todos recebem as mesmas). Regras em `app/js/rh-regras.js`, janela em `app/js/apps/rh.js`. As vagas
+antigas com prova (F20) continuam como função desligada, acessíveis pelo RH quando a F20 for religada.
+
 ### 🔄 Sincronizar progresso: PC da igreja ↔ link público (pronto, desligado)
 Cada aluno ganha um **código** (`CE-7K4M-93X`), igual nos dois lugares, e o progresso dos dois lados é juntado sem
 perder nada e sem pagar moeda duas vezes (aulas, medalhas e missões por união; moedas por conta de 3 vias com a última
@@ -727,6 +744,8 @@ npm run teste:negocio         # o jogo Do Campo ao Balcão em 3 computadores: co
 npm run teste:agar            # o Agar da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, o mouse, o Espaço, a rodada valendo moedas, o placar dos jogos (o Digão paga o ano e o pódio), o professor assistindo, robôs e arena fechada
 npm run teste:praca-funcoes   # a trava das 39 funções da Praça (sem tela): catálogo, tudo desligado recusado, ligar uma só liberta só ela
 npm run teste:sincronia       # a sincronização do progresso, sem tela: mesclagem, moedas sem duplicar, cartão, servidor de referência e sem internet
+npm run teste:rh-regras      # o RH sem tela (1 segundo): sala de espera, as 5 provas no mesmo relógio, notas, contratação e nota mínima
+npm run teste:sala-rh         # o RH em 3 computadores: o Professor Escola no prédio, a espera, as 5 provas, a Ana contratada e o Bruno não (porta 47127)
 npm run teste:banco-jogos     # o Banco dos Jogos, sem tela (1 segundo): faixas em reais, XP, nível, bônus, prêmios, limite diário, Digão, cédulas, extrato e retirada
 npm run teste:banco-jogos-tela # o prédio do Banco dos Jogos na Praça e a janela da instrutora, no programa de verdade
 npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem rede (1 segundo): pódio das rodadas, limite do dia, anos com lucro do Digão, pódio do dia e prêmios pendentes
@@ -890,6 +909,8 @@ app/js/praca-funcoes.js  as 39 funções numeradas da Praça (F01...F39) e a tra
 app/js/sincronia-regras.js as regras da sincronização do progresso (juntar dois progressos, código do aluno, cartão);
                          src/sincronia.js: o agente do PC do instrutor; apps/sincronia.js: a janela;
                          scripts/servidor-sincronia.js: o servidor de referência
+app/js/rh-regras.js        as regras do RH (a seleção da turma: sala de espera, 5 provas, notas e contratação)
+app/js/apps/rh.js          a janela do RH (aluno e instrutora)
 app/js/apps/bancojogos.js a janela do Banco dos Jogos (nível por jogo, moedas guardadas, extrato e saque)
 app/js/placar-regras.js  as regras do placar (e do Banco dos Jogos: níveis, XP e proficiência) dos jogos (o pódio das rodadas do Agar e da Cobrinha, os anos com lucro
                          e o pódio do dia do Restaurante do Digão, o limite de moedas por dia e os prêmios a pagar);

@@ -139,7 +139,7 @@
     function conta(alunoId, quem) {
       const b = doc().banco;
       const c = (b[alunoId] = b[alunoId] || { xp: {}, saldo: 0, total: 0, saques: 0, chaves: [], extrato: [] });
-      if (quem) { c.nome = apelido(quem.nome); c.avatar = String(quem.avatar || '🙂').slice(0, 8); c.turma = turmaDe(quem); }
+      if (quem) { c.nome = apelido(quem.nome); c.avatar = String(quem.avatar || '🙂').slice(0, 8); if (quem.turma !== undefined) c.turma = turmaDe(quem); }
       return c;
     }
     // Deposita a recompensa de uma sessão (uma vez por chave): sobe o XP do jogo e guarda as moedas (com o bônus do
@@ -170,6 +170,16 @@
         lanca(tres, `${BONUS_TRES_JOGOS.nome}: nível ${NIVEIS[BONUS_TRES_JOGOS.nivel].nome} em todos os jogos!`, { subiu: BONUS_TRES_JOGOS.nome });
       }
       return { id: quem.id, jogo, faixa: f.nome, xp: f.xp, centavos, bonus: centavos ? antes.bonus : 0, nivel: depois.n, subiu: depois.n > antes.n, premioNivel: premios, premioTres: tres };
+    }
+    // Credita reais no banco por um motivo fora dos jogos (ex.: contratação no RH). Uma vez por chave.
+    function creditar(quem, centavos, motivo, chave) {
+      const c = conta(quem.id, quem);
+      if (c.chaves.includes(chave) || !(centavos > 0)) return null;
+      c.chaves = [...c.chaves, chave].slice(-CHAVES_BANCO);
+      c.saldo += centavos; c.total += centavos;
+      c.extrato = [{ em: relogio(), jogo: 'rh', motivo, centavos }, ...c.extrato].slice(0, EXTRATO_BANCO);
+      gravar();
+      return { centavos };
     }
     function resumoConta(c, alunoId) {
       const jogos = Object.fromEntries(Object.keys(REGRAS).map((j) => {
@@ -208,6 +218,7 @@
         if (out.length) gravar();
         return out;
       },
+      bancoCreditar: creditar,
       // A conta do aluno no Banco dos Jogos (o instrutor vê a turma toda, com o nível de cada um).
       banco(usuario, { turma } = {}) {
         if (!usuario || !usuario.id) throw new Error('Entre no sistema primeiro.');

@@ -33,6 +33,8 @@ window.CE = window.CE || {};
   let atual = null;
   // Sala de aula no navegador de teste: só este computador (a rede só funciona no programa instalado).
   const salaTeste = { pausada: false, mensagem: null, presencas: {} };
+  let rhTeste = null; // o RH no navegador de teste (regras em rh-regras.js)
+  const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contratou: (v, sel) => placar().bancoCreditar(v, 5000, `RH: contratado como ${sel.vaga}`, `rh:${sel.id}:${v.id}`) }));
   let corridasTeste = null; // a corrida de digitação no navegador de teste (regras em corrida-regras.js)
   const corridas = () => (corridasTeste = corridasTeste || CE.corridaRegras());
   let gincanasTeste = null; // a gincana no navegador de teste (regras em gincana-regras.js)
@@ -180,6 +182,12 @@ window.CE = window.CE || {};
           return link.download;
         },
         'sala:pausar': () => (salaTeste.pausada = !!a[0]),
+        'rh:criar': () => { soInstrutor(); return rh().criar({ ...(a[0] || {}), por: atual.nome }); },
+        'rh:iniciar': () => { soInstrutor(); return rh().iniciar(); },
+        'rh:encerrar': () => { soInstrutor(); return rh().encerrar(); },
+        'rh:estado': () => rh().estado(atual),
+        'rh:entrar': () => rh().entrar(atual),
+        'rh:responder': () => rh().responder(atual, a[0]),
         'corrida:criar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().criar({ ...(a[0] || {}), por: atual.nome }); },
         'corrida:largar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().largar(); },
         'corrida:encerrar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().encerrar(); },

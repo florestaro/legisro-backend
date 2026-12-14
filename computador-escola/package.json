@@ -21,6 +21,8 @@
     "teste:cobrinha": "node testes/sala-cobrinha.js",
     "teste:cobrinha-regras": "node testes/cobrinha-regras.js",
     "teste:placar-regras": "node testes/placar-regras.js",
+    "teste:rh-regras": "node testes/rh-regras.js",
+    "teste:sala-rh": "node testes/sala-rh.js",
     "teste:banco-jogos": "node testes/banco-jogos.js",
     "teste:banco-jogos-tela": "node testes/banco-jogos-tela.js",
     "teste:sincronia": "node testes/sincronia.js",

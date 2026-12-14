@@ -3,6 +3,7 @@
 // no modo sala de aula, o computador do instrutor guarda uma sessão para cada computador de aluno.
 const os = require('os');
 const criarCorridas = require('../app/js/corrida-regras');
+const criarRH = require('../app/js/rh-regras');
 const criarGincanas = require('../app/js/gincana-regras');
 const jornalRegras = require('../app/js/jornal-regras');
 const criarPraca = require('../app/js/praca-regras');
@@ -90,6 +91,13 @@ function criarCanais(dados, extras = {}) {
   // A sala de aula ao vivo: quem está em cada computador e o que está fazendo (só na memória).
   const presencas = new Map(); // id do usuário -> { usuario, pc, atividade, em }
   const sala = { pausada: false, mensagens: [] };
+  // O RH da Praça (seleção da turma: sala de espera, 5 provas, o melhor é contratado). Só na memória; quem é contratado
+  // recebe R$ 50 de "salário de contratado" no Banco dos Jogos (placar-regras.js).
+  const rh = criarRH(undefined, {
+    escala: Number(process.env.CE_RH_ESCALA) || 1,
+    esperados: (turma) => [...presencas.values()].filter((p) => Date.now() - p.em < 45000 && p.usuario.papel !== 'instrutor' && (!turma || p.usuario.turma === turma)).length,
+    contratou: (v, sel) => placar.bancoCreditar(v, 5000, `RH: contratado como ${sel.vaga}`, `rh:${sel.id}:${v.id}`),
+  });
   const corridas = criarCorridas(); // corrida de digitação da turma (só na memória, como a sala ao vivo)
   const gincanas = criarGincanas(); // gincana ao vivo (na memória; o resultado final fica guardado para o jornal)
   const negocio = criarNegocio(); // Do Campo ao Balcão: o jogo da hamburgueria (na memória; o resultado final fica guardado)
@@ -392,6 +400,13 @@ function criarCanais(dados, extras = {}) {
       return m;
     },
 
+    // ---------- RH: a seleção da turma (regras em app/js/rh-regras.js) ----------
+    'rh:criar': (s, opcoes = {}) => { exigirInstrutor(s); return rh.criar({ ...opcoes, por: s.usuario.nome }); },
+    'rh:iniciar': (s) => { exigirInstrutor(s); return rh.iniciar(); },
+    'rh:encerrar': (s) => { exigirInstrutor(s); return rh.encerrar(); },
+    'rh:estado': (s) => { exigirSessao(s); return rh.estado(s.usuario); },
+    'rh:entrar': (s) => { exigirSessao(s); return rh.entrar(s.usuario); },
+    'rh:responder': (s, dados) => { exigirSessao(s); return rh.responder(s.usuario, dados); },
     // ---------- Corrida de digitação (regras em app/js/corrida-regras.js) ----------
     'corrida:criar': (s, opcoes = {}) => { exigirInstrutor(s); return corridas.criar({ ...opcoes, por: s.usuario.nome }); },
     'corrida:largar': (s) => { exigirInstrutor(s); return corridas.largar(); },

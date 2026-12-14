@@ -30,7 +30,7 @@
     { id: 'casa-ana', nome: 'Casa', emoji: '🏠', casa: true, r: [1, 1, 3, 3], portas: [2], telhado: '#3B8C88', parede: '#F4E4C1' },
     { id: 'sua-casa', nome: 'Sua casa', emoji: '🏠', casa: true, r: [5, 1, 3, 3], portas: [6], telhado: '#C8653A', parede: '#F4E4C1' },
     { id: 'casa-bruno', nome: 'Casa', emoji: '🏠', casa: true, r: [9, 1, 3, 3], portas: [10], telhado: '#B4485A', parede: '#F4E4C1' },
-    { id: 'empregos', nome: 'Agência de Empregos', emoji: '💼', r: [24, 1, 6, 3], portas: [26, 27], telhado: '#5A5EA6', parede: '#ECE9F5' },
+    { id: 'empregos', nome: 'RH', emoji: '💼', r: [24, 1, 6, 3], portas: [26, 27], telhado: '#5A5EA6', parede: '#ECE9F5' },
     { id: 'lote', nome: 'Lote da turma', emoji: '🚧', area: true, r: [31, 1, 4, 3], entradas: [[31, 4], [32, 4], [33, 4], [34, 4]] },
     { id: 'banco', nome: 'Banco Escola', emoji: '🏦', r: [1, 8, 7, 5], portas: [4], telhado: '#3D6C8C', parede: '#E3EBF0', morador: 'lucia' },
     { id: 'correios', nome: 'Correios', emoji: '📮', r: [1, 14, 7, 4], portas: [4], telhado: '#D49A34', parede: '#F3E8D0' },

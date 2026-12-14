@@ -25,7 +25,8 @@ window.CE = window.CE || {};
   const distancia = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const navegar = (url) => () => CE.janelas.abrir('navegador', { url });
   const arred = (v) => Math.round(v * 100) / 100;
-  const NA_CIDADE = Object.fromEntries(M.CIDADE.map((c) => [c.lugar, c]));
+  // O RH (prédio 'empregos') não depende da cidade crescer: está sempre aberto.
+  const NA_CIDADE = Object.fromEntries(M.CIDADE.filter((c) => c.lugar !== 'empregos').map((c) => [c.lugar, c]));
   const nomeDoLugar = (id) => (id === 'rio' ? 'Cais do Rio Madeira' : (M.porLugar[id] || {}).nome || id);
   const comArtigo = (id) => `${(M.CIDADE.find((c) => c.lugar === id) || { artigo: 'o' }).artigo} ${nomeDoLugar(id)}`;
   const RUA = ['casa-ana', 'casa-bruno'];
@@ -36,7 +37,7 @@ window.CE = window.CE || {};
     'casa-ana': { texto: 'Uma casa da Rua da Turma: cada aluno tem a sua.' },
     'casa-bruno': { texto: 'Uma casa da Rua da Turma: cada aluno tem a sua.' },
     'sua-casa': { texto: 'A sua casa na Rua da Turma, com as medalhas que você ganhou na parede.' },
-    empregos: { texto: 'Vagas de emprego de treino, currículo e entrevista.', botao: 'Ver as vagas (Emprega Já)', abrir: navegar('https://empregaja.com.br') },
+    empregos: { texto: 'Bem-vindo ao RH! O RH é o local onde acontecem as contratações. Aqui você descobre as suas aptidões, para o que você é bom, e participa de seleções de trabalho: o professor abre uma vaga, a turma toda entra na sala, todo mundo faz as mesmas provas ao mesmo tempo, e quem tiver a melhor pontuação é contratado. Merece quem se esforça!' },
     lanchonete: { texto: 'O Restaurante do Digão! Aqui você comanda uma rede de lanchonetes inteira: o pasto e a plantação, o abatedouro, as lojas e a sede da marca. Cada decisão tem consequência: o lucro, as pessoas e a natureza.' },
     arena: { texto: 'A arena das bolinhas! Aqui é o Agar da Turma: cada um é uma bolinha que segue o mouse, come as bolinhas do chão para crescer e foge de quem é maior.' },
     cobrinha: { texto: 'A arena das cobrinhas! Aqui é a Cobrinha da Turma: cada um é uma cobrinha que segue o mouse, come as bolinhas para ficar comprida e quem bate a cabeça no corpo de outra perde.' },
@@ -1986,6 +1987,14 @@ window.CE = window.CE || {};
             nota: souInstrutor ? 'Aqui você vê o nível de cada aluno nos jogos.' : 'Jogue rodadas e feche anos para subir de nível e guardar mais reais.',
             opcoes: [{ rotulo: '🏆 Abrir o banco', principal: true, id: 'entrar-banco-jogos', acao: () => { CE.janelas.abrir('bancojogos'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
         }
+        if (L.id === 'empregos') {
+          // O RH: a seleção da turma para uma vaga (cartório). O Professor Escola explica e conduz.
+          if (CE.voz && CE.voz.falar) CE.voz.falar('Olá! Eu sou o Professor Escola. O RH é o local onde acontecem as contratações. Aqui você vai ver as suas aptidões, para o que você é bom, e ter acesso às seleções de trabalho. A primeira vaga é de escrevente no cartório. Quando o professor abrir a seleção, todos entram na sala, esperam os colegas e fazem cinco provas juntos. Quem tiver a melhor pontuação é contratado. Boa sorte!', { forcar: true, velocidade: 1.1 });
+          return abrirDialogo({ tipo: 'lugar', rosto: '👨‍🏫', titulo: 'RH: Recursos Humanos', subtitulo: 'Professor Escola', fala: info.texto,
+            nota: souInstrutor ? 'Aqui você abre a seleção da turma, acompanha a sala e inicia as provas.' : 'Primeira vaga: escrevente do cartório. Cinco provas: ditado narrado, digitação, conferência de registros, contas do balcão e atendimento.',
+            opcoes: [{ rotulo: souInstrutor ? '📋 Abrir o RH' : '📋 Entrar na seleção', principal: true, id: 'entrar-rh', acao: () => { CE.janelas.abrir('rh'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } },
+              ...(on('F20') ? [{ rotulo: '💼 Ver as vagas da cidade', id: 'vagas', fica: true, acao: () => abrirVagas() }] : []), { rotulo: 'Fechar' }] });
+        }
         if (L.id === 'fonte') {
           return abrirDialogo({ tipo: 'lugar', rosto: '⛲', titulo: 'Fonte', subtitulo: 'No meio da praça', fala: info.texto,
             opcoes: [...(on('F01') ? [{ rotulo: 'Jogar uma moedinha e fazer um pedido', principal: true, acao: () => falar('✨ Fiz um pedido na fonte!') }] : []), { rotulo: 'Fechar' }] });
@@ -1994,7 +2003,6 @@ window.CE = window.CE || {};
         if (info.botao) opcoes.push({ rotulo: info.botao, principal: true, id: 'entrar', acao: () => { info.abrir(); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } });
         if (L.id === 'banco') opcoes.push({ rotulo: '🏧 Caixa eletrônico (treino)', id: 'caixa', fica: true, acao: () => abrirCaixa() });
         if (L.id === 'banco' && !souInstrutor) opcoes.push({ rotulo: '🏦 Minha conta de moedas', id: 'minha-conta', acao: () => { CE.carteira.aba = 'banco'; CE.janelas.abrir('carteira'); } });
-        if (L.id === 'empregos') opcoes.push({ rotulo: '💼 Ver as vagas da cidade', principal: true, id: 'vagas', fica: true, acao: () => abrirVagas() });
         if (L.id === 'feira') opcoes.push({ rotulo: '🧺 Feira da turma (comprar e vender)', principal: true, id: 'feira', fica: true, acao: () => abrirFeira() });
         if (L.id === 'banco' && souInstrutor) opcoes.push({ rotulo: '📊 Dinheiro da turma', id: 'financas', fica: true, acao: () => abrirFinancas() });
         if (L.id === 'posto') opcoes.push({ rotulo: '📅 Agendar consulta (treino)', principal: true, id: 'agendar', fica: true, acao: () => abrirAgendamento() });
