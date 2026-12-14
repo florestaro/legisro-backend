@@ -196,6 +196,20 @@ Escola, digitação, conferência, contas, atendimento) e todos contratados e pa
 ("RH: a seleção da turma"). A F20 deixou de ser dona do prédio: ela segue desligada e guarda só as vagas antigas (entrevista e
 prova por vaga), que reaparecem no diálogo do RH quando a F20 for religada.
 
+## 6d. Escape Room (sempre ligado)
+
+O prédio `escape` (🔐, ao lado da Estação Madeira-Mamoré, que encolheu de 9 para 7 quadrinhos de largura) abre o jogo
+**Fuga da Sala de Informática** (`app/js/apps/escape.js`; regras em `app/js/escape-regras.js`). Cada aluno joga sozinho:
+tem **10 minutos** para abrir **5 cadeados** com o que aprendeu no curso (atalhos de teclado, contar arquivos por tipo,
+achar a mensagem de golpe, somar uma lista de compras como na planilha e decifrar uma palavra pela cifra de César).
+Os cadeados são sorteados a cada fuga (dá para jogar de novo). Resposta errada tira **15 s**; cada dica tira **30 s**.
+O gabarito fica só no servidor da sala.
+
+**Pagamento em reais no Banco dos Jogos** (pelo tempo que sobra no relógio ao escapar): mais de 60% = **R$ 10**
+(Mestre da fuga), 40% = R$ 6, 20% = R$ 4, qualquer sobra = R$ 2. Quem não escapa mas abriu 2 cadeados ou mais ganha
+**R$ 0,50** (participou). Cada fuga é paga uma só vez e o limite é **R$ 20 por dia** no Escape Room. Não tem nível/XP
+(fica fora da regra "Mestre nos três jogos"). Testes: `npm run teste:escape-regras`.
+
 ## 7. Desafios conhecidos (a resolver na reintrodução)
 
 - Os eventos e tarefas atuais foram considerados **fáceis demais para 12 ou mais alunos**: ver `docs/plano-praca-trabalho-e-eventos.json` (contratação em 7 etapas, 7 empresas com ordens de serviço, 5 eventos desafiadores: ataque hacker, cheia do Madeira, queimada, apagão, investigação).

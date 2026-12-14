@@ -41,6 +41,7 @@ window.CE = window.CE || {};
     lanchonete: { texto: 'O Restaurante do Digão! Aqui você comanda uma rede de lanchonetes inteira: o pasto e a plantação, o abatedouro, as lojas e a sede da marca. Cada decisão tem consequência: o lucro, as pessoas e a natureza.' },
     arena: { texto: 'A arena das bolinhas! Aqui é o Agar da Turma: cada um é uma bolinha que segue o mouse, come as bolinhas do chão para crescer e foge de quem é maior.' },
     cobrinha: { texto: 'A arena das cobrinhas! Aqui é a Cobrinha da Turma: cada um é uma cobrinha que segue o mouse, come as bolinhas para ficar comprida e quem bate a cabeça no corpo de outra perde.' },
+    escape: { texto: 'O Escape Room! A porta da sala de informática trancou e você tem 10 minutos para abrir 5 cadeados com o que aprendeu no curso. Quanto mais tempo sobrar no relógio, mais reais você ganha no Banco dos Jogos.' },
     bancojogos: { texto: 'O Banco dos Jogos! No fim de cada rodada do Agar e da Cobrinha, e de cada ano no Restaurante do Digão, o seu desempenho vira XP e dinheiro de verdade, em reais, de R$ 0,50 até notas de R$ 20, e cada nível novo dá prêmio (até R$ 200). Esforço, mérito e lucro: quanto mais você joga bem, mais o seu dinheiro cresce. Venha ver o seu nível e retirar o que ganhou.' },
     lote: { texto: 'Terreno da turma. Todos votam no que construir aqui; as moedas vêm das aulas concluídas.' },
     banco: { texto: 'O banco de treino: Pix, boleto, cartão e empréstimo, sem dinheiro de verdade.', botao: 'Entrar no Banco Escola', abrir: navegar('https://bancoescola.com.br') },
@@ -1980,6 +1981,12 @@ window.CE = window.CE || {};
           return abrirDialogo({ tipo: 'lugar', rosto: '🐍', titulo: 'Cobrinha da Turma', subtitulo: 'A arena das cobrinhas', fala: info.texto,
             nota: souInstrutor ? 'Lá dentro você abre ou fecha a arena para os alunos, liga os robôs e pode assistir à arena inteira de uma turma.' : 'Mova o mouse para guiar a sua cobrinha. Segure o Espaço para acelerar.',
             opcoes: [{ rotulo: '🐍 Entrar na arena', principal: true, id: 'entrar-cobrinha', acao: () => { CE.janelas.abrir('cobrinha'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
+        }
+        if (L.id === 'escape') {
+          // O Escape Room: cada aluno na sua sala, 10 minutos, 5 cadeados; o tempo que sobra vira reais no Banco dos Jogos.
+          return abrirDialogo({ tipo: 'lugar', rosto: '🔐', titulo: 'Escape Room', subtitulo: 'Fuga da Sala de Informática', fala: info.texto,
+            nota: souInstrutor ? 'Você também pode jogar para conhecer os cadeados. Cada aluno joga sozinho e os cadeados mudam a cada vez.' : 'Errar tira 15 segundos e cada dica tira 30. Você pode jogar de novo, com cadeados novos (limite de R$ 20 por dia).',
+            opcoes: [{ rotulo: '🔐 Entrar na sala', principal: true, id: 'entrar-escape', acao: () => { CE.janelas.abrir('escape'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
         }
         if (L.id === 'bancojogos') {
           // O Banco dos Jogos: o nível de cada aluno em cada jogo e o dinheiro (em reais) que ele ganhou pela proficiência.

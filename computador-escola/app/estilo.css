@@ -2961,3 +2961,42 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .rh-app .rh-passos i.on { background: #E0A800; } .rh-app .rh-passos i.feito { background: #2EAD5B; }
 .rh-app .rh-lembrete { background: #FFF6D8; border-left: 4px solid #E0A800; padding: 6px 10px; border-radius: 6px; margin: 6px 0; }
 .rh-app .rh-preparo { text-align: center; background: #EAF1FB; border-radius: 10px; padding: 8px; margin: 8px 0; }
+
+/* ===== Escape Room: Fuga da Sala de Informática ===== */
+.esc-app { padding: 14px 18px; overflow: auto; font-size: 1rem; }
+.esc-app .esc-capa { text-align: center; margin-bottom: 10px; }
+.esc-app .esc-porta { font-size: 3.2rem; line-height: 1.1; }
+.esc-app .esc-capa h2 { margin: 6px 0; }
+.esc-app .esc-regras { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.esc-app .esc-regras li { background: #f3f6f8; border-left: 4px solid #37474f; padding: 8px 12px; border-radius: 6px; }
+.esc-app .esc-faixas { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.esc-app .esc-faixas th, .esc-app .esc-faixas td { border: 1px solid #cfd8dc; padding: 6px 10px; text-align: left; }
+.esc-app .esc-faixas th { background: #eceff1; }
+.esc-app .esc-nota { color: #546e7a; font-size: .9rem; }
+.esc-app .esc-topo { display: grid; gap: 8px; margin-bottom: 10px; }
+.esc-app .esc-cadeados { display: flex; gap: 10px; justify-content: center; font-size: 1.8rem; }
+.esc-app .esc-cadeados .agora { transform: scale(1.2); filter: drop-shadow(0 0 6px #f9a825); }
+.esc-app .esc-relogio { display: grid; gap: 4px; }
+.esc-app .esc-tempo { font-size: 1.6rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.esc-app .esc-tempo.urgente { color: #c62828; animation: esc-pisca 1s infinite; }
+@keyframes esc-pisca { 50% { opacity: .55; } }
+.esc-app .esc-barra { height: 10px; background: #cfd8dc; border-radius: 6px; overflow: hidden; }
+.esc-app .esc-barra i { display: block; height: 100%; background: linear-gradient(90deg, #c62828, #f9a825, #2e7d32); transition: width .25s linear; }
+.esc-app .esc-sala { background: #fff; border: 2px solid #37474f; border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
+.esc-app .esc-sala h3 { margin: 0; }
+.esc-app .esc-enunciado { font-size: 1.05rem; line-height: 1.5; margin: 0; }
+.esc-app .esc-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.esc-app .esc-itens li { background: #fffde7; border: 1px dashed #f9a825; padding: 6px 10px; border-radius: 6px; font-family: ui-monospace, Consolas, monospace; }
+.esc-app .esc-tabela { border-collapse: collapse; }
+.esc-app .esc-tabela th, .esc-app .esc-tabela td { border: 1px solid #b0bec5; padding: 6px 12px; }
+.esc-app .esc-alfabeto { display: flex; flex-wrap: wrap; gap: 3px; }
+.esc-app .esc-alfabeto span { width: 26px; text-align: center; background: #eceff1; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+.esc-app .esc-resp { display: flex; gap: 8px; }
+.esc-app .esc-resp .campo { flex: 1; text-transform: uppercase; letter-spacing: 2px; }
+.esc-app .esc-opcoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.esc-app .esc-dica { background: #e3f2fd; border-left: 4px solid #1976d2; padding: 8px 12px; border-radius: 6px; margin: 0; }
+.esc-app .esc-aviso { color: #c62828; font-weight: 700; min-height: 1.3em; margin: 0; }
+.esc-app .esc-pe { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.esc-app .esc-resultado { text-align: center; display: grid; gap: 10px; padding: 10px; border: 2px solid #90a4ae; border-radius: 12px; }
+.esc-app .esc-resultado.bom { border-color: #2e7d32; background: #f1f8e9; }
+.esc-app .esc-faixa { font-size: 1.2rem; font-weight: 800; }

@@ -181,6 +181,20 @@
       gravar();
       return { centavos };
     }
+    // Paga em reais um jogo que não tem nível (ex.: o Escape Room), com limite por dia e uma vez por chave.
+    function pagarJogo(quem, centavos, motivo, chave, limiteDia, jogo = 'escape') {
+      const c = conta(quem.id, quem);
+      if (c.chaves.includes(chave) || !(centavos > 0)) return null;
+      const g = ((doc().ganhos[hoje()] = doc().ganhos[hoje()] || {})[quem.id] = doc().ganhos[hoje()][quem.id] || {});
+      const pode = Math.max(0, Math.min(centavos, (limiteDia || centavos) - (g[jogo] || 0)));
+      c.chaves = [...c.chaves, chave].slice(-CHAVES_BANCO);
+      if (!pode) { gravar(); return { centavos: 0, limite: true }; }
+      g[jogo] = (g[jogo] || 0) + pode;
+      c.saldo += pode; c.total += pode;
+      c.extrato = [{ em: relogio(), jogo, motivo, centavos: pode }, ...c.extrato].slice(0, EXTRATO_BANCO);
+      gravar();
+      return { centavos: pode };
+    }
     function resumoConta(c, alunoId) {
       const jogos = Object.fromEntries(Object.keys(REGRAS).map((j) => {
         const xp = c.xp[j] || 0, n = nivelDeXp(xp), prox = NIVEIS[n.n + 1] || null;
@@ -219,6 +233,7 @@
         return out;
       },
       bancoCreditar: creditar,
+      bancoPagarJogo: pagarJogo,
       // A conta do aluno no Banco dos Jogos (o instrutor vê a turma toda, com o nível de cada um).
       banco(usuario, { turma } = {}) {
         if (!usuario || !usuario.id) throw new Error('Entre no sistema primeiro.');

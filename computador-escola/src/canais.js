@@ -4,6 +4,7 @@
 const os = require('os');
 const criarCorridas = require('../app/js/corrida-regras');
 const criarRH = require('../app/js/rh-regras');
+const criarEscape = require('../app/js/escape-regras');
 const criarGincanas = require('../app/js/gincana-regras');
 const jornalRegras = require('../app/js/jornal-regras');
 const criarPraca = require('../app/js/praca-regras');
@@ -102,6 +103,11 @@ function criarCanais(dados, extras = {}) {
       placar.bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`);
       if (v.bonus) placar.bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`);
     }),
+  });
+  // O Escape Room da Praça (cada aluno na sua sala, na memória): quanto mais tempo sobra no relógio, mais reais no Banco dos Jogos.
+  const escape = criarEscape(undefined, {
+    duracao: process.env.CE_ESCAPE_DURACAO ? Number(process.env.CE_ESCAPE_DURACAO) : undefined,
+    pagou: (quem, centavos, motivo, chave, limite) => placar.bancoPagarJogo(quem, centavos, motivo, chave, limite, 'escape'),
   });
   const corridas = criarCorridas(); // corrida de digitação da turma (só na memória, como a sala ao vivo)
   const gincanas = criarGincanas(); // gincana ao vivo (na memória; o resultado final fica guardado para o jornal)
@@ -406,6 +412,11 @@ function criarCanais(dados, extras = {}) {
     },
 
     // ---------- RH: a seleção da turma (regras em app/js/rh-regras.js) ----------
+    'escape:estado': (s) => { exigirSessao(s); return escape.estado(s.usuario); },
+    'escape:iniciar': (s) => { exigirSessao(s); return escape.iniciar(s.usuario); },
+    'escape:tentar': (s, dados) => { exigirSessao(s); return escape.tentar(s.usuario, dados); },
+    'escape:dica': (s) => { exigirSessao(s); return escape.dica(s.usuario); },
+    'escape:desistir': (s) => { exigirSessao(s); return escape.desistir(s.usuario); },
     'rh:criar': (s, opcoes = {}) => { exigirInstrutor(s); return rh.criar({ ...opcoes, por: s.usuario.nome }); },
     'rh:iniciar': (s) => { exigirInstrutor(s); return rh.iniciar(); },
     'rh:encerrar': (s) => { exigirInstrutor(s); return rh.encerrar(); },

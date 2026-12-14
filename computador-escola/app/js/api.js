@@ -37,6 +37,9 @@ window.CE = window.CE || {};
   // paga o salário do RH no Banco dos Jogos; os colegas de teste (demo-) não têm conta
   const pagarRH = (rank, sel) => rank.forEach((v) => { if (/^demo-/.test(v.id)) return; placar().bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`); if (v.bonus) placar().bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`); });
   const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contagem: window.CE_RH_CONTAGEM ? Number(window.CE_RH_CONTAGEM) : undefined, pagou: pagarRH}));
+  // O Escape Room (cada aluno na sua sala): no navegador, usa as mesmas regras do servidor.
+  let escapeTeste = null;
+  const escape = () => (escapeTeste = escapeTeste || CE.escapeRegras(undefined, { duracao: window.CE_ESCAPE_DURACAO ? Number(window.CE_ESCAPE_DURACAO) : undefined, pagou: (quem, c, motivo, chave, limite) => placar().bancoPagarJogo(quem, c, motivo, chave, limite, 'escape') }));
   // 3 colegas de teste para ver o RH funcionando: um forte, um médio e uma que se atrapalha. As provas são 4x mais rápidas.
   let timerDemoRH = null;
   function demoRH() {
@@ -219,6 +222,11 @@ window.CE = window.CE || {};
         'sala:pausar': () => (salaTeste.pausada = !!a[0]),
         // Demonstração (só no navegador): você é candidato e 3 colegas de teste entram e fazem as provas sozinhos.
         'rh:demo': () => { if (!atual) throw new Error('Entre primeiro.'); return demoRH(); },
+        'escape:estado': () => escape().estado(atual),
+        'escape:iniciar': () => escape().iniciar(atual),
+        'escape:tentar': () => escape().tentar(atual, a[0]),
+        'escape:dica': () => escape().dica(atual),
+        'escape:desistir': () => escape().desistir(atual),
         'rh:criar': () => { soInstrutor(); return rh().criar({ ...(a[0] || {}), por: atual.nome }); },
         'rh:iniciar': () => { soInstrutor(); return rh().iniciar(); },
         'rh:encerrar': () => { soInstrutor(); return rh().encerrar(); },
