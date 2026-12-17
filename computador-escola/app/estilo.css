@@ -2202,6 +2202,13 @@ button.gc-opcao { cursor: pointer; } button.gc-opcao:hover:not([disabled]) { bor
 .pr-mapa.iso .pr-mundo { transition: opacity .17s ease; }
 .pr-mapa.iso .pr-mundo.suave { transition: transform .5s cubic-bezier(.3, .7, .2, 1), opacity .17s ease; }
 .pr-mapa.iso.girando .pr-mundo { opacity: 0; }
+/* O visual novo (3D com neve, app/js/praca-neve3d.js): o desenho fica por trás do mapa; os desenhos da isométrica
+   continuam lá, invisíveis, só para os cliques nos prédios. */
+.pr-neve { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.pr-mapa.neve { background: #e8edf3; }
+.pr-mapa.neve .pr-camada-iso { opacity: 0; }
+.pr-mapa.neve .pr-obj.trem, .pr-mapa.neve .pr-obj.lixeira { display: none; }
+.pr-mapa.neve.girando .pr-neve { opacity: 0; }
 .pr-mapa.iso .pr-p { transform-origin: 0 0; }
 .pr-mapa.iso .pr-obra.predio { display: none; }
 .pr-mapa.iso .pr-rotulo { transform: translate(-50%, -50%) var(--anti) translateY(var(--sobe, 0px)) scale(var(--inv, 1)); z-index: 900000; }

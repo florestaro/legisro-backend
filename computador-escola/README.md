@@ -291,6 +291,13 @@ Os arquivos baixados vão para a pasta **Downloads**.
 Um programa da área de trabalho em que a turma se encontra numa **cidade de treino**: cada aluno anda com o seu boneco
 (o avatar do cadastro), conversa com quem está perto, joga com os colegas e entra nos prédios, que levam às partes do
 curso. Cada boneco é um aluno de verdade, em outro computador da sala, pela rede (sem internet).
+- **Visual novo (3D com neve)**: por trás da isométrica, a mesma cidade desenhada em 3D de verdade (WebGL, biblioteca
+  Three.js em `app/js/vendor`, licença MIT): telhados com neve, janelas que acendem no fim do dia, pinheiros, o trem
+  parado na estação, carros passando nas duas ruas grandes e neve caindo. Os bonecos, os nomes, os eventos e os
+  cliques continuam os da isométrica (a câmera do 3D copia o zoom, a posição e o giro do mapa). O botão **❄️** (no alto,
+  à direita) troca entre o visual novo e o **clássico** em cada computador (fica guardado). Num computador fraco, sem
+  placa de vídeo, ele entra sozinho no **modo leve**: a neve e os carros param e a cidade só é redesenhada quando a
+  câmera mexe. Sem WebGL, fica o clássico. O ponto anterior a esta mudança é o commit `1cb9f16`.
 - **Em 3D (isométrica)**: a cidade aparece em "2D que parece 3D", como nos jogos de cidade: o chão em losango, os
   prédios em pé (com janelas, portas, telhados e a altura de cada um: a Escola e a Prefeitura mais altas, as casas
   baixas; os em obra ficam baixinhos, com a faixa listrada e o 🏗️), as árvores, os postes, as barracas da feira, os
@@ -907,6 +914,8 @@ app/js/praca-mapa.js     o mapa da Praça Escola (prédios, praça, caminhos); p
                          praca-abertura3d.js: a abertura (a maquete da cidade em pontos, num canvas 2D, sem WebGL);
                          praca-iso.js: a Praça em 3D isométrica (prédios desenhados em fatias com profundidade,
                          árvores e postes em pé, o chão já deitado, girar a cidade, prédio transparente na frente)
+                         praca-neve3d.js: o visual novo da Praça (3D com neve, WebGL/Three.js, por trás da isométrica)
+                         vendor/three.min.js: a biblioteca Three.js r147 (licença MIT em vendor/three-LICENSE.txt)
 app/js/negocio-regras.js as regras do jogo Do Campo ao Balcão (o mundo que anda sozinho, as 14 funções, a IA,
                          os eventos e o termômetro), usadas pelo servidor da sala e pelo modo navegador;
                          negocio-cenas.js: as cenas animadas de cada setor (clicar nas coisas);

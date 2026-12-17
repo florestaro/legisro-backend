@@ -502,7 +502,10 @@ window.CE = window.CE || {};
       const giros = CE.el('div', { class: 'pr-giros' }, botaoGiroEsq, botaoGiroDir);
       // De perto, só aparece o nome do que está perto do boneco ou embaixo do mouse; este botão mostra todos.
       const botaoNomes = CE.el('button', { class: 'pr-pilula escura pr-giro', type: 'button', 'data-acao': 'todos-nomes', title: 'Mostrar o nome de tudo', 'aria-label': 'Mostrar o nome de tudo', 'aria-pressed': 'false' }, '🏷️');
-      const topoDir = CE.el('div', { class: 'pr-hud pr-topo-dir' }, CE.el('div', { class: 'pr-topo-dir-linha' }, giros, botaoNomes, botaoMapa), comandos);
+      // ❄️ O visual da cidade neste computador: o novo (3D com neve, app/js/praca-neve3d.js) ou o clássico.
+      const botaoEstilo = CE.el('button', { class: 'pr-pilula escura pr-giro', type: 'button', 'data-acao': 'estilo', title: 'Trocar o visual da cidade', 'aria-label': 'Trocar o visual da cidade (novo com neve ou clássico)', 'aria-pressed': 'false' }, '❄️');
+      botaoEstilo.hidden = true;
+      const topoDir = CE.el('div', { class: 'pr-hud pr-topo-dir' }, CE.el('div', { class: 'pr-topo-dir-linha' }, giros, botaoEstilo, botaoNomes, botaoMapa), comandos);
 
       // No meio, no alto: o megafone e os avisos da praça (somem sozinhos).
       const megafoneEl = CE.el('div', { class: 'pr-megafone', role: 'status' }); megafoneEl.hidden = true;
@@ -567,6 +570,8 @@ window.CE = window.CE || {};
       let iso = visao === 'iso' && !!CE.pracaIso;
       let giro = Number(lerLocal('ce-praca-giro', '0')) || 0;
       let cena = null;
+      // O visual novo (3D com neve) fica por trás da isométrica; o clássico é a isométrica de sempre.
+      let neve = null, estilo = lerLocal('ce-praca-estilo', 'neve') === 'classico' ? 'classico' : 'neve';
       desenharCidade(tela, iso);
       aplicarFuncoes();
 
@@ -799,11 +804,13 @@ window.CE = window.CE || {};
             CE.el('span', { class: 'placa' }, '🏗️'));
           camadaObjetos.append(obras[id]);
           if (cena) cena.atualizar(id, false);
+          if (neve) neve.atualizar(id);
         } else if (!sim && obras[id]) {
           const o = obras[id];
           delete obras[id];
           if (animar) { o.classList.add('abrindo'); setTimeout(() => o.remove(), 1000); } else o.remove();
           if (cena) cena.atualizar(id, !!animar);
+          if (neve) neve.atualizar(id);
         }
       }
       function mostrarPredio(id, ligado, animar) {
@@ -2393,6 +2400,7 @@ window.CE = window.CE || {};
         const f = b[0] === a[0] ? 0 : (h - a[0]) / (b[0] - a[0]);
         const c = a[1].map((v, k) => v + (b[1][k] - v) * f);
         luzEl.style.background = `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${c[3].toFixed(3)})`;
+        if (neve) neve.noite(h >= 17.3);
         // A vaga em destaque muda com a hora (os alunos ficam sabendo).
         const v = vagaDaHora(h);
         const id = v ? v.id : (h >= 18 ? 'fim' : null);
@@ -3036,7 +3044,9 @@ window.CE = window.CE || {};
           const z = String(cena.zDe(cena.prof(x / T, y / T)) + 30);
           if (el.style.zIndex !== z) el.style.zIndex = z;
         }
-        cena.arvoresCaidas([...camadaObjetos.querySelectorAll('.pr-toco[data-arvore]')].map((t) => t.dataset.arvore));
+        const caidas = [...camadaObjetos.querySelectorAll('.pr-toco[data-arvore]')].map((t) => t.dataset.arvore);
+        cena.arvoresCaidas(caidas);
+        if (neve) neve.arvoresCaidas(caidas);
         // Atrás de um prédio alto (ou de uma árvore), o boneco de quem joga não some: o que está na frente fica transparente.
         const [X, Y] = cena.tela(eu.x + 0.5, eu.y + 0.5);
         cena.vazar({ x: X, y: Y, z: cena.zDe(cena.prof(eu.x + 0.5, eu.y + 0.5)) + 40 });
@@ -3055,12 +3065,32 @@ window.CE = window.CE || {};
         if (iso && !cena) cena = CE.pracaIso.criarCena({ mapa: M, T, camada: camadaIso, cores: CORES_DA_MAQUETE, emObra: (id) => !!obras[id], giro, chao: tela });
         else if (!iso && cena) { cena.destruir(); cena = null; }
         if (cena) mundo.style.setProperty('--anti', cena.G.anti);
+        ligarNeve();
         if (!iso) for (const el of camadaObjetos.children) el.style.zIndex = '';
         posicionarRotulos();
         for (const p of [eu, ...moradores, professorEl, ...outros.values()]) posicionar(p);
         profundidadesIso();
         enquadrar();
       }
+      function ligarNeve() {
+        const pode = !!CE.pracaNeve && CE.pracaNeve.suportado();
+        const quer = iso && !!cena && estilo === 'neve' && pode;
+        if (quer && !neve) {
+          try { neve = CE.pracaNeve.criar({ mapa: M, T, mapaEl: mapa, mundoEl: mundo, emObra: (id) => !!obras[id] }); }
+          catch (e) { neve = null; console.warn('Praça: o visual novo não abriu neste computador', e); }
+        } else if (!quer && neve) { neve.destruir(); neve = null; }
+        mapa.classList.toggle('neve', !!neve);
+        botaoEstilo.hidden = !iso || !pode;
+        botaoEstilo.setAttribute('aria-pressed', String(!!neve));
+        botaoEstilo.title = neve ? 'Voltar para o visual clássico' : 'Ligar o visual novo (com neve)';
+        if (neve) { profundidadesIso(); andarDia(); }
+      }
+      botaoEstilo.addEventListener('click', () => {
+        estilo = estilo === 'neve' ? 'classico' : 'neve';
+        gravarLocal('ce-praca-estilo', estilo);
+        ligarNeve();
+        avisarNoMapa(estilo === 'neve' ? '❄️ Visual novo da cidade ligado.' : '🗺️ Voltou o visual clássico da cidade.', 'cidade');
+      });
       function girar(passo) {
         if (!iso || !cena || mapa.classList.contains('girando')) return;
         mapa.classList.add('girando');
@@ -3167,6 +3197,7 @@ window.CE = window.CE || {};
         aoFechar() {
           fechouJanela = true;
           if (maquete) maquete.parar();
+          if (neve) { neve.destruir(); neve = null; }
           limparVisual();
           M.definirBloqueios([], null);
           pracaNaTela = false;
