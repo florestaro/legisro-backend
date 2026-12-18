@@ -822,7 +822,8 @@ window.CE = window.CE || {};
         for (const o of enfeiteDe[id] || []) o.hidden = !ligado;
       }
       // Até a primeira resposta do instrutor, a cidade começa pequena (só a praça e a escola).
-      for (const c of M.CIDADE) mostrarPredio(c.lugar, false, false);
+      // (o RH não entra nessa conta: está sempre de pé)
+      for (const c of M.CIDADE) mostrarPredio(c.lugar, !NA_CIDADE[c.lugar], false);
       const rotulosDasFuncoes = () => { for (const id of Object.keys(rotuloDe)) atualizarRotulo(id); };
       rotulosDasFuncoes();
       function aplicarCidade(c) {
@@ -839,7 +840,7 @@ window.CE = window.CE || {};
         const mudou = !mesma || novos.length || [...acesos].some((l) => !lista.has(l));
         turmaDaCidade = c.turma; acesos = lista;
         if (!mudou) return;
-        for (const C of M.CIDADE) mostrarPredio(C.lugar, lista.has(C.lugar), novos.includes(C.lugar));
+        for (const C of M.CIDADE) mostrarPredio(C.lugar, !NA_CIDADE[C.lugar] || lista.has(C.lugar), novos.includes(C.lugar));
         botaoCidade.textContent = `🏙️ Cidade ${M.CIDADE.filter((C) => lista.has(C.lugar)).length}/${M.CIDADE.length}`;
         if (novos.length) CE.comemorar('grande');
         if (!dialogo.hidden && dialogo.dataset.tipo === 'cidade') abrirCidade();
