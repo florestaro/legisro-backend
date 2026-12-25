@@ -41,6 +41,7 @@ window.CE = window.CE || {};
     lanchonete: { texto: 'O Restaurante do Digão! Aqui você comanda uma rede de lanchonetes inteira: o pasto e a plantação, o abatedouro, as lojas e a sede da marca. Cada decisão tem consequência: o lucro, as pessoas e a natureza.' },
     arena: { texto: 'A arena das bolinhas! Aqui é o Agar da Turma: cada um é uma bolinha que segue o mouse, come as bolinhas do chão para crescer e foge de quem é maior.' },
     cobrinha: { texto: 'A arena das cobrinhas! Aqui é a Cobrinha da Turma: cada um é uma cobrinha que segue o mouse, come as bolinhas para ficar comprida e quem bate a cabeça no corpo de outra perde.' },
+    tumtum: { texto: 'Quantos batimentos por minuto tem o coração de um beija-flor? E o de uma baleia? No Tum-Tum você adivinha o ritmo de 240 corações (gente, bichos da fazenda, da selva, do céu e do mar), ouve cada um bater e descobre de onde veio o número. Dá para jogar sozinho ou em turma, com o código da sala.' },
     escape: { texto: 'O Laboratório do Prof. Lúmen virou um escape room! Uma queda de energia trancou as portas: explore 4 salas, junte pistas, resolva os enigmas e religue tudo antes que o relógio zere. Jogo de mistério leve, para uma pessoa só.' },
     bancojogos: { texto: 'O Banco dos Jogos! No fim de cada rodada do Agar e da Cobrinha, e de cada ano no Restaurante do Digão, o seu desempenho vira XP e dinheiro de verdade, em reais, de R$ 0,50 até notas de R$ 20, e cada nível novo dá prêmio (até R$ 200). Esforço, mérito e lucro: quanto mais você joga bem, mais o seu dinheiro cresce. Venha ver o seu nível e retirar o que ganhou.' },
     lote: { texto: 'Terreno da turma. Todos votam no que construir aqui; as moedas vêm das aulas concluídas.' },
@@ -578,7 +579,7 @@ window.CE = window.CE || {};
       // ---------- Rótulos e objetos do mapa ----------
       const rotuloDe = {};
       const rotulo = (texto, x, y, classe) => { const r = CE.el('div', { class: 'pr-rotulo' + (classe ? ' ' + classe : ''), style: `left:${x}px;top:${y}px`, 'data-x': String(x), 'data-y': String(y) }, texto); camadaRotulos.append(r); return r; };
-      const nomeNoRotulo = (L) => (L.id === 'rio' ? 'Rio Madeira' : L.casa ? (L.id === 'sua-casa' && !souInstrutor ? 'Sua casa' : 'Casa') : L.nome);
+      const nomeNoRotulo = (L) => (L.id === 'rio' ? 'Rio Madeira' : L.casa ? (L.id === 'sua-casa' && !souInstrutor ? 'Sua casa' : 'Casa') : L.rotulo || L.nome);
       for (const L of M.LUGARES) {
         const [x, y, w, h] = L.r;
         const pos = { feira: [5.5 * T, 24.6 * T], rio: [18 * T, 28.5 * T], lote: [33 * T, 1.3 * T] }[L.id]
@@ -893,7 +894,7 @@ window.CE = window.CE || {};
       const visual = {};   // elementos do mapa do evento (marcas de onde pegar e levar, água, sacos, caminhões)
       const focosEl = {};  // incêndio: um elemento por foco de fogo
       const quedasEl = {}; // chuva forte: as árvores caídas (tronco, toco, placa e fio)
-      const CENTRO_ZONA = { fonte: [18, 12.2], lixeira: [22.5, 14.4], areia: [18.5, 26.5], barreira: [20.5, 21.5], feira: [5.5, 23.2], estacao: [21.5, 24.6], obra: [32.9, 4.4], caminhao: [15, 18.3] };
+      const CENTRO_ZONA = { fonte: [18, 12.2], lixeira: [22.5, 14.4], areia: [18.5, 26.5], barreira: [20.5, 21.5], feira: [5.5, 23.2], estacao: [20.5, 24.6], obra: [32.9, 4.4], caminhao: [15, 18.3] };
       const emNome = (nome) => nome.replace(/^o /, 'no ').replace(/^a /, 'na ').replace(/^os /, 'nos ').replace(/^as /, 'nas ');
       const agoraEmerg = () => (emerg ? emerg.agora + (performance.now() - relogioEmerg) : 0);
       const fontesDoEvento = () => (emerg.tipo === 'rio' ? emerg.fontes || ['obra'] : [defEmerg().levar.pegar]);
@@ -1995,6 +1996,12 @@ window.CE = window.CE || {};
           return abrirDialogo({ tipo: 'lugar', rosto: '🔐', titulo: 'Escape Room do Prof. Lúmen', subtitulo: 'Um mistério para resolver a tempo', fala: info.texto,
             nota: 'Gire a sala com as setas ← →, clique nos objetos e use o Caderno de pistas. Cada dica custa 30 segundos.',
             opcoes: [{ rotulo: '🔐 Entrar no laboratório', principal: true, id: 'entrar-escape', acao: () => { CE.janelas.abrir('escape'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
+        }
+        if (L.id === 'tumtum') {
+          // O Tum-Tum: quiz do coração, sozinho ou em turma (sala com código). As partidas de 10 rodadas ou mais valem moedas.
+          return abrirDialogo({ tipo: 'lugar', rosto: '💓', titulo: 'Tum-Tum', subtitulo: 'O quiz do coração', fala: info.texto,
+            nota: souInstrutor ? 'Para jogar com a turma: clique em "Jogar em turma", crie a sala e passe o código de 4 números aos alunos.' : 'Partidas de 10 rodadas ou mais valem reais no Banco dos Jogos; em turma, o pódio ainda ganha moedas.',
+            opcoes: [{ rotulo: '💓 Jogar o Tum-Tum', principal: true, id: 'entrar-tumtum', acao: () => { CE.janelas.abrir('tumtum'); CE.emitir('praca:entrou-lugar', { lugar: L.id }); } }, { rotulo: 'Fechar' }] });
         }
         if (L.id === 'bancojogos') {
           // O Banco dos Jogos: o nível de cada aluno em cada jogo e o dinheiro (em reais) que ele ganhou pela proficiência.

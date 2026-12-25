@@ -4,6 +4,9 @@
 //  • Restaurante do Digão: cada ano do jogo que a empresa fecha com lucro (mais dinheiro do que no começo do ano, sem falir) vale 5 moedas (até 3 por dia); e o pódio do
 //    dia de cada turma (o melhor saldo ao fechar um ano) ganha 🥇 20, 🥈 10 e 🥉 5, quando o professor premia (ou sozinho,
 //    no dia seguinte).
+//  • Tum-Tum (o quiz do coração): cada partida de 10 rodadas ou mais conta. Em turma (sala com código), o pódio da partida
+//    (os pontos do jogo) ganha 🥇 15, 🥈 10 e 🥉 5 moedas, se pelo menos 2 alunos fizeram ponto. Sozinho ou em turma, a
+//    porcentagem de acertos vira XP e reais no Banco dos Jogos, como as rodadas do Agar e da Cobrinha.
 // Banco dos Jogos: além do pódio, todo aluno que joga recebe XP e moedas pelo desempenho da sessão (níveis por jogo).
 // Cada jogo tem um limite de moedas por aluno por dia, para o jogo não valer mais do que as aulas.
 //
@@ -21,6 +24,8 @@
       pontos: 'o maior tamanho que a cobrinha alcançou na rodada' },
     digao: { nome: 'Restaurante do Digão', icone: '🍔', tipo: 'dia', podio: [20, 10, 5], limiteDia: 35, minimo: 2,
       ano: 5, anosDia: 3, falencia: -30000, inicial: 50000, pontos: 'o melhor saldo ao fechar um ano com lucro' },
+    tumtum: { nome: 'Tum-Tum', icone: '💓', tipo: 'partida', podio: [15, 10, 5], limiteDia: 45, minimo: 2, rodadasMin: 10,
+      pontos: 'os pontos da partida em turma (acertos e rapidez)' },
   };
   // ---------- Banco dos Jogos: a proficiência de cada aluno em cada jogo, paga em REAIS ----------
   // Os valores ficam em centavos (inteiros) e seguem as cédulas e moedas que a gente conhece: R$ 0,50, 1, 2, 5, 10, 20,
@@ -35,7 +40,7 @@
     { n: 3, nome: 'Mestre', icone: '🏅', xp: 300, bonus: 200, premio: 5000 },
     { n: 4, nome: 'Lenda', icone: '👑', xp: 600, bonus: 500, premio: 10000 },
   ];
-  const BONUS_TRES_JOGOS = { nivel: 3, valor: 20000, nome: 'Mestre dos três jogos' };
+  const BONUS_TRES_JOGOS = { nivel: 3, valor: 20000, nome: 'Mestre dos três jogos', jogos: ['agar', 'cobrinha', 'digao'] };
   const MASSA_INICIAL = 20;
   // Faixas de desempenho da sessão. Agar e Cobrinha: quantas vezes a bolinha/cobrinha cresceu (tamanho final ÷ 20);
   // Digão: o lucro do ano em reais (saldo ao fechar − saldo do começo do ano). "valor" em centavos.
@@ -47,6 +52,11 @@
     ano: [
       { nome: 'Fechou o ano', min: -Infinity, xp: 1, valor: 50 }, { nome: 'Bom', min: 1, xp: 3, valor: 200 }, { nome: 'Ótimo', min: 10000, xp: 6, valor: 500 },
       { nome: 'Excelente', min: 30000, xp: 10, valor: 1000 }, { nome: 'Fera', min: 80000, xp: 15, valor: 2000 },
+    ],
+    // Tum-Tum: a porcentagem de acertos da partida (precisa acertar pelo menos uma).
+    quiz: [
+      { nome: 'Participou', min: 1, xp: 1, valor: 50 }, { nome: 'Bom', min: 40, xp: 3, valor: 200 }, { nome: 'Ótimo', min: 60, xp: 6, valor: 500 },
+      { nome: 'Excelente', min: 80, xp: 10, valor: 1000 }, { nome: 'Fera', min: 100, xp: 15, valor: 2000 },
     ],
   };
   for (const j of Object.keys(REGRAS)) REGRAS[j].limiteProf = 3000; // centavos por aluno por dia em cada jogo (R$ 30), fora os prêmios de nível
@@ -165,7 +175,7 @@
       for (let n = antes.n + 1; n <= depois.n; n++) { premios += NIVEIS[n].premio; lanca(NIVEIS[n].premio, `${REGRAS[jogo].nome}: subiu para ${NIVEIS[n].nome}!`, { subiu: NIVEIS[n].nome }); }
       // Mestre nos três jogos: prêmio único
       let tres = 0;
-      if (depois.n > antes.n && !(c.marcos || []).includes('tres') && Object.keys(REGRAS).every((j) => nivelDeXp(c.xp[j] || 0).n >= BONUS_TRES_JOGOS.nivel)) {
+      if (depois.n > antes.n && !(c.marcos || []).includes('tres') && BONUS_TRES_JOGOS.jogos.every((j) => nivelDeXp(c.xp[j] || 0).n >= BONUS_TRES_JOGOS.nivel)) {
         c.marcos = [...(c.marcos || []), 'tres']; tres = BONUS_TRES_JOGOS.valor;
         lanca(tres, `${BONUS_TRES_JOGOS.nome}: nível ${NIVEIS[BONUS_TRES_JOGOS.nivel].nome} em todos os jogos!`, { subiu: BONUS_TRES_JOGOS.nome });
       }
@@ -230,6 +240,36 @@
           if (r) out.push(r);
         }
         if (out.length) gravar();
+        return out;
+      },
+      // Fim de uma partida do Tum-Tum (app/tumtum/sala-regras.js). Devolve, por aluno, o texto do que ganhou.
+      premiarTumtum({ chave, sozinho, rodadas, turma, jogadores } = {}) {
+        const R = REGRAS.tumtum, out = {};
+        const alunos = (jogadores || []).filter((x) => x && x.id && x.papel !== 'instrutor').slice(0, 60);
+        if (!chave || !(rodadas >= R.rodadasMin)) {
+          for (const x of alunos) out[x.id] = `Partidas de ${R.rodadasMin} rodadas ou mais valem moedas.`;
+          return out;
+        }
+        const t = String(turma || '').trim().slice(0, 40);
+        const textos = {};
+        const juntar = (id, txt) => { (textos[id] = textos[id] || []).push(txt); };
+        // o pódio (só em turma, com pelo menos 2 alunos que fizeram ponto)
+        const comPonto = alunos.filter((x) => x.pontos > 0);
+        if (!sozinho && comPonto.length >= R.minimo) {
+          const lista = comPonto.slice(0, 3);
+          const valores = lista.map((x, i) => anotar(x.id, 'tumtum', R.podio[i], `${R.nome}: ${lugar(i)} na partida (${Math.round(x.pontos)} pontos)`, `jogo:${chave}:${x.id}`));
+          guardarPodio('tumtum', t, chave, lista.map((x, i) => ({ id: x.id, nome: apelido(x.nome), avatar: x.avatar, pontos: Math.round(x.pontos), lugar: i + 1, moedas: valores[i] })));
+          lista.forEach((x, i) => juntar(x.id, valores[i] ? `${['🥇', '🥈', '🥉'][i]} ${lugar(i)}: +${valores[i]} moedas` : `${['🥇', '🥈', '🥉'][i]} ${lugar(i)} (limite de moedas do dia já alcançado)`));
+        }
+        // a proficiência (todos os alunos que acertaram pelo menos uma)
+        for (const x of alunos) {
+          const pct = Math.round(((Number(x.certas) || 0) / rodadas) * 100);
+          const r = depositar({ id: x.id, nome: x.nome, avatar: x.avatar, turma: x.turma, papel: 'aluno' }, 'tumtum', 'quiz', pct,
+            `partida com ${x.certas} de ${rodadas} certas (${pct}%)`, `prof:${chave}:${x.id}`);
+          if (r) juntar(x.id, `Banco dos Jogos: ${r.faixa}, +${r.xp} XP, +${reais(r.centavos + r.premioNivel + r.premioTres)}${r.subiu ? ' (subiu de nível!)' : ''}`);
+        }
+        gravar();
+        for (const [id, lista] of Object.entries(textos)) out[id] = lista.join(' · ');
         return out;
       },
       bancoCreditar: creditar,

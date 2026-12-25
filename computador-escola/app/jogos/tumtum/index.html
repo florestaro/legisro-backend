@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tum-Tum — o quiz do coração</title>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#05081a;display:grid;place-items:center;height:100dvh;overflow:hidden;font-family:'Jersey 10',ui-monospace,monospace;color:#f4eccf}
+#palco{position:relative;width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);container-type:size;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.tela{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;text-align:center;padding:3cqh 5cqw}
+.tela.on{display:flex}
+h1,h2,button{font-weight:400}
+h1{font-size:25cqw;color:#ffd23f;line-height:1;text-shadow:0 .8cqw #7a2f3f;margin-top:5cqh}
+.sub{font-size:6cqw;color:#c9c4e8}
+button{font:inherit;color:#f4eccf;background:#1b2250;border:.7cqw solid #4a56a0;border-radius:0;cursor:pointer;font-size:6cqw;padding:1.6cqh 3cqw}
+button:hover{border-color:#ffd23f}
+button:focus-visible{outline:.7cqw solid #fff}
+.grande{background:#ffd23f;color:#2a1636;border-color:#fff1b0;font-size:8.4cqw;width:100%}
+.linha{display:flex;flex-wrap:wrap;gap:1.4cqw;justify-content:center}
+.chip{font-size:4.8cqw;padding:.8cqh 2.4cqw}
+.chip.on{background:#4a56a0;border-color:#ffd23f}
+#menu .baixo{margin-top:auto;width:100%;display:flex;flex-direction:column;gap:1.4cqh}
+#topo{width:100%;display:flex;justify-content:space-between;font-size:4.8cqw;color:#a9a4d0}
+#topo button{font-size:4.8cqw;padding:0 2cqw;border:0;background:none;color:#a9a4d0}
+#nome{font-size:8.9cqw;line-height:1.05;margin-top:1.5cqh;min-height:2.1em;display:flex;align-items:center}
+#numero{font-size:25.2cqw;line-height:1;color:#ffd23f}
+#unid{font-size:5.5cqw;color:#f4eccf;min-height:2.6em}
+#opcoes{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;width:100%}
+#opcoes button{font-size:8.4cqw;padding:1.4cqh 0}
+#opcoes button small{display:block;font-size:3.8cqw;color:#a9a4d0}
+#opcoes button.certa{background:#1f7a55;border-color:#7dffb0}
+#opcoes button.errada{background:#7a2740;border-color:#ff7a8a}
+#opcoes button[disabled]{cursor:default}
+#opcoes.revelado{grid-template-columns:repeat(4,1fr)}
+#opcoes.revelado button{font-size:7.2cqw;padding:.4cqh 0}
+#opcoes.revelado small{display:none}
+#jogo #opcoes:not(.revelado)+#nota{display:none}
+#nota{font-size:5cqw;color:#c9c4e8;margin-top:1.2cqh;min-height:3.6em}
+#prox{margin-top:1cqh}
+#fim h2{font-size:10.8cqw;color:#ffd23f;margin-top:4cqh}
+.lista{list-style:none;width:100%;font-size:4.8cqw;margin:2cqh 0;overflow:auto;flex:1;min-height:0}
+.lista li{display:flex;justify-content:space-between;gap:2cqw;padding:.7cqh 0;border-bottom:.3cqw solid #2c3670;text-align:left}
+.lista li.eu{color:#ffd23f}
+.turma{background:#5fc8ff;border-color:#c4ecff;margin-top:0}
+#entrada,#espera{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:1.6cqh}
+#entrada[hidden],#espera[hidden]{display:none}
+#entrada{justify-content:center}
+#sala h2{font-size:10cqw;color:#ffd23f}
+#sala #codigo{font-size:22cqw;line-height:1;letter-spacing:2cqw}
+#sala{background:#05081acc}
+input{font:inherit;font-size:7cqw;width:100%;text-align:center;background:#0d1330;color:#f4eccf;border:.7cqw solid #4a56a0;padding:1cqh}
+input:focus{outline:0;border-color:#ffd23f}
+#aviso{font-size:5cqw;color:#ff8fa0;min-height:2.6em}
+#opcoes button.marcada{background:#4a56a0;border-color:#ffd23f}
+.em-sala #som{visibility:visible}
+.em-sala #nota{white-space:pre-line}
+select{font:inherit;font-size:5cqw;background:#1b2250;color:#f4eccf;border:.7cqw solid #4a56a0;padding:.5cqh 2cqw;text-align:center}
+#opcoes.uma{grid-template-columns:1fr}
+#opcoes button .longo{display:block;font-size:5.6cqw;line-height:1.05;padding:0 1cqw}
+#menu .baixo{gap:1.1cqh}
+#menu h1{margin-top:1cqh}
+#jogo[data-modo=onde]{cursor:crosshair}
+#jogo[data-modo=ritmo] #opcoes button{padding:2.6cqh 0;touch-action:none;user-select:none}
+#jogo[data-modo=fila] #opcoes button{padding:.3cqh 0}
+#jogo[data-modo=fila] #opcoes button .longo{font-size:4.6cqw}
+#jogo[data-modo=fila] #nota{min-height:1.4em}
+#fonte{font-size:3.6cqw;color:#8d88bd;line-height:1.15;margin-top:.6cqh;max-width:100%}
+#fonte a{color:#8fb8ff}
+#fonte:empty{display:none}
+/* No Computador Escola o nome vem de quem entrou no sistema; as moedas aparecem na tela final */
+.no-ce #apelido{display:none}
+#fim #pontos{white-space:pre-line}
+</style>
+</head>
+<body>
+<main id="palco">
+  <canvas id="cena" width="270" height="480" aria-hidden="true"></canvas>
+
+  <section class="tela on" id="menu">
+    <h1>TUM-TUM</h1>
+    <p class="sub">Quantos batimentos por minuto (BPM) tem cada coração?</p>
+    <div class="baixo">
+      <p class="sub" id="total"></p>
+      <div class="linha" id="modos"></div>
+      <select id="grupos" aria-label="Tema"></select>
+      <div class="linha" id="tamanhos"></div>
+      <button class="grande" id="jogar">JOGAR SOZINHO</button>
+      <button class="grande turma" id="turma">JOGAR EM TURMA</button>
+      <button id="show">MODO VÍDEO (sozinho, sem cliques)</button>
+      <p class="sub" style="font-size:4.1cqw">Valores típicos e aproximados. Variam com tamanho, temperatura e estresse.</p>
+    </div>
+  </section>
+
+  <section class="tela" id="sala">
+    <div id="entrada">
+      <h2>Jogar em turma</h2>
+      <input id="apelido" maxlength="24" placeholder="Seu nome" autocomplete="off">
+      <button class="grande" id="criar">CRIAR SALA</button>
+      <p class="sub">ou entre numa sala</p>
+      <input id="cod" maxlength="4" inputmode="numeric" placeholder="Código" autocomplete="off">
+      <button class="grande" id="entrar">ENTRAR</button>
+      <button id="volta-menu">‹ menu</button>
+    </div>
+    <div id="espera" hidden>
+      <p class="sub">Código da sala</p>
+      <h2 id="codigo"></h2>
+      <p class="sub" id="resumo-sala"></p>
+      <ul id="gente" class="lista"></ul>
+      <button class="grande" id="largada">COMEÇAR</button>
+      <p class="sub" id="espere">Aguarde quem criou a sala começar.</p>
+      <button id="deixar">Sair da sala</button>
+    </div>
+    <p id="aviso" role="alert"></p>
+  </section>
+
+  <section class="tela" id="jogo">
+    <div id="topo"><button id="sair">‹ menu</button><span id="placar"></span><button id="som">som: sim</button></div>
+    <h2 id="nome"></h2>
+    <div id="numero" aria-live="polite">10</div>
+    <div id="unid"></div>
+    <div id="opcoes"></div>
+    <p id="nota"></p>
+    <p id="fonte"></p>
+    <button class="grande" id="prox" hidden>PRÓXIMO</button>
+  </section>
+
+  <section class="tela" id="fim">
+    <h2 id="titulo"></h2>
+    <p class="sub" id="pontos"></p>
+    <ul id="resumo" class="lista"></ul>
+    <button class="grande" id="denovo">JOGAR DE NOVO</button>
+    <button id="voltar" style="margin-top:1.4cqh;width:100%">Menu</button>
+  </section>
+</main>
+<script src="dados.js"></script>
+<script src="fontes.js"></script>
+<script src="silhuetas.js"></script>
+<script src="desenhos.js"></script>
+<script src="anatomia.js"></script>
+<script src="arte.js"></script>
+<script src="modos.js"></script>
+<script src="sala-regras.js"></script>
+<script src="jogo.js"></script>
+<script src="sala.js"></script>
+</body>
+</html>

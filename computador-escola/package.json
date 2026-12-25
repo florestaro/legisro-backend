@@ -22,6 +22,8 @@
     "teste:cobrinha-regras": "node testes/cobrinha-regras.js",
     "teste:escape": "node testes/sala-escape.js",
     "teste:escape-regras": "node testes/escape-regras.js",
+    "teste:tumtum": "node testes/sala-tumtum.js",
+    "teste:tumtum-regras": "node testes/tumtum.js && node app/jogos/tumtum/testes-sala.js",
     "teste:placar-regras": "node testes/placar-regras.js",
     "teste:rh-regras": "node testes/rh-regras.js",
     "teste:sala-rh": "node testes/sala-rh.js",

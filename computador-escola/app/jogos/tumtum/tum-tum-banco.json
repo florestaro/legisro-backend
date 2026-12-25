@@ -1,0 +1,2108 @@
+[
+  {
+    "nome": "Você (adulto em repouso)",
+    "grupo": "Gente",
+    "bpm": 70,
+    "curiosidade": "A faixa normal vai de 60 a 100 por minuto.",
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Recém-nascido",
+    "grupo": "Gente",
+    "bpm": 140,
+    "curiosidade": "O coração de um bebê bate o dobro do de um adulto.",
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Bebê de 6 meses",
+    "grupo": "Gente",
+    "bpm": 130,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Criança de 2 anos",
+    "grupo": "Gente",
+    "bpm": 115,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Criança de 5 anos",
+    "grupo": "Gente",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Criança de 10 anos",
+    "grupo": "Gente",
+    "bpm": 85,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Adolescente",
+    "grupo": "Gente",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Idoso em repouso",
+    "grupo": "Gente",
+    "bpm": 72,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Atleta de resistência em repouso",
+    "grupo": "Gente",
+    "bpm": 45,
+    "curiosidade": "O coração treinado bombeia mais sangue a cada batida.",
+    "situacao": "fonte confirma",
+    "fonte": "MedlinePlus",
+    "url": "https://medlineplus.gov/ency/article/003399.htm"
+  },
+  {
+    "nome": "Ciclista profissional dormindo",
+    "grupo": "Gente",
+    "bpm": 35,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Adulto em sono profundo",
+    "grupo": "Gente",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Artigo científico (2018)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5914741/"
+  },
+  {
+    "nome": "Adulto caminhando",
+    "grupo": "Gente",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Adulto correndo forte",
+    "grupo": "Gente",
+    "bpm": 165,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Jovem de 20 anos no esforço máximo",
+    "grupo": "Gente",
+    "bpm": 200,
+    "curiosidade": "Estimativa comum: 220 menos a idade.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Feto no terceiro trimestre",
+    "grupo": "Gente",
+    "bpm": 140,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Gestante em repouso",
+    "grupo": "Gente",
+    "bpm": 85,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Green et al. (2020)",
+    "url": "https://ora.ox.ac.uk/objects/uuid:5d673fd7-b17a-42a2-881f-67bdf450fede"
+  },
+  {
+    "nome": "Apneísta mergulhando",
+    "grupo": "Gente",
+    "bpm": 35,
+    "curiosidade": "O reflexo de mergulho desacelera o coração.",
+    "situacao": "fonte indireta",
+    "fonte": "Ferrigno et al. (1997)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9338438/"
+  },
+  {
+    "nome": "Gato",
+    "grupo": "Casa e fazenda",
+    "bpm": 130,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Gato filhote",
+    "grupo": "Casa e fazenda",
+    "bpm": 220,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Gato dormindo",
+    "grupo": "Casa e fazenda",
+    "bpm": 120,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Cachorro pequeno",
+    "grupo": "Casa e fazenda",
+    "bpm": 120,
+    "curiosidade": "Entre os cães, os pequenos costumam ter o pulso mais rápido.",
+    "situacao": "fonte confirma",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Cachorro grande",
+    "grupo": "Casa e fazenda",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Cachorro filhote",
+    "grupo": "Casa e fazenda",
+    "bpm": 150,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Cão galgo de corrida em repouso",
+    "grupo": "Casa e fazenda",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cavalo",
+    "grupo": "Casa e fazenda",
+    "bpm": 36,
+    "curiosidade": "Cavalo de corrida pode passar de 220 no galope.",
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Cavalo galopando",
+    "grupo": "Casa e fazenda",
+    "bpm": 220,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Potro recém-nascido",
+    "grupo": "Casa e fazenda",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Pônei",
+    "grupo": "Casa e fazenda",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Manohar et al. (1984)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/6422805/"
+  },
+  {
+    "nome": "Burro",
+    "grupo": "Casa e fazenda",
+    "bpm": 44,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Penn State Extension",
+    "url": "https://extension.psu.edu/recognizing-a-healthy-donkey"
+  },
+  {
+    "nome": "Mula",
+    "grupo": "Casa e fazenda",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Artigo científico (2025)",
+    "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12382771/"
+  },
+  {
+    "nome": "Vaca",
+    "grupo": "Casa e fazenda",
+    "bpm": 65,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Bezerro",
+    "grupo": "Casa e fazenda",
+    "bpm": 110,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Touro",
+    "grupo": "Casa e fazenda",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Búfalo-d'água",
+    "grupo": "Casa e fazenda",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Porco",
+    "grupo": "Casa e fazenda",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Leitão",
+    "grupo": "Casa e fazenda",
+    "bpm": 210,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Ovelha",
+    "grupo": "Casa e fazenda",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Cordeiro",
+    "grupo": "Casa e fazenda",
+    "bpm": 120,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Cabra",
+    "grupo": "Casa e fazenda",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Lhama",
+    "grupo": "Casa e fazenda",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Alpaca",
+    "grupo": "Casa e fazenda",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Camelo",
+    "grupo": "Casa e fazenda",
+    "bpm": 35,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Alshamsi et al. (2026)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13663444/"
+  },
+  {
+    "nome": "Dromedário",
+    "grupo": "Casa e fazenda",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Alshamsi et al. (2026)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13663444/"
+  },
+  {
+    "nome": "Iaque",
+    "grupo": "Casa e fazenda",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Jing et al. (2022)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9092367/"
+  },
+  {
+    "nome": "Coelho",
+    "grupo": "Casa e fazenda",
+    "bpm": 240,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Porquinho-da-índia",
+    "grupo": "Casa e fazenda",
+    "bpm": 250,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Hamster",
+    "grupo": "Casa e fazenda",
+    "bpm": 400,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Hamster hibernando",
+    "grupo": "Casa e fazenda",
+    "bpm": 8,
+    "curiosidade": "Na hibernação quase tudo no corpo desacelera.",
+    "situacao": "fonte indireta",
+    "fonte": "Estudo de telemetria em hamster-sírio",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3798792/"
+  },
+  {
+    "nome": "Gerbil",
+    "grupo": "Casa e fazenda",
+    "bpm": 360,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Artigo científico",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7271187/"
+  },
+  {
+    "nome": "Camundongo",
+    "grupo": "Casa e fazenda",
+    "bpm": 600,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Rato de laboratório",
+    "grupo": "Casa e fazenda",
+    "bpm": 350,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Chinchila",
+    "grupo": "Casa e fazenda",
+    "bpm": 140,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Artigo científico",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7271187/"
+  },
+  {
+    "nome": "Furão",
+    "grupo": "Casa e fazenda",
+    "bpm": 300,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Smith & Bishop (1985)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/3160888/"
+  },
+  {
+    "nome": "Galinha",
+    "grupo": "Casa e fazenda",
+    "bpm": 300,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Pintinho",
+    "grupo": "Casa e fazenda",
+    "bpm": 350,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Peru",
+    "grupo": "Casa e fazenda",
+    "bpm": 150,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Pato",
+    "grupo": "Casa e fazenda",
+    "bpm": 190,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Cinar et al. (1996)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/8980825/"
+  },
+  {
+    "nome": "Ganso",
+    "grupo": "Casa e fazenda",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Pombo",
+    "grupo": "Casa e fazenda",
+    "bpm": 180,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Codorna",
+    "grupo": "Casa e fazenda",
+    "bpm": 350,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Canário",
+    "grupo": "Casa e fazenda",
+    "bpm": 800,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Periquito-australiano",
+    "grupo": "Casa e fazenda",
+    "bpm": 400,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Calopsita",
+    "grupo": "Casa e fazenda",
+    "bpm": 300,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Artigo científico",
+    "url": "https://sicb.org/?p=24206"
+  },
+  {
+    "nome": "Papagaio",
+    "grupo": "Casa e fazenda",
+    "bpm": 200,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Merck Veterinary Manual",
+    "url": "https://www.merckvetmanual.com/exotic-and-laboratory-animals/pet-birds/management-of-pet-birds"
+  },
+  {
+    "nome": "Arara",
+    "grupo": "Casa e fazenda",
+    "bpm": 150,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cacatua",
+    "grupo": "Casa e fazenda",
+    "bpm": 170,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Peixinho-dourado",
+    "grupo": "Casa e fazenda",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Elefante-africano",
+    "grupo": "Selva e savana",
+    "bpm": 30,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Elefante-asiático",
+    "grupo": "Selva e savana",
+    "bpm": 30,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/reference-values-and-conversion-tables/reference-guides/resting-heart-rates"
+  },
+  {
+    "nome": "Girafa",
+    "grupo": "Selva e savana",
+    "bpm": 60,
+    "curiosidade": "Precisa de pressão alta para levar sangue até a cabeça.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Rinoceronte",
+    "grupo": "Selva e savana",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Hipopótamo",
+    "grupo": "Selva e savana",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Thomsen et al. (2025)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12665947/"
+  },
+  {
+    "nome": "Zebra",
+    "grupo": "Selva e savana",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Adin et al. (2007)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/17269879/"
+  },
+  {
+    "nome": "Antílope gnu",
+    "grupo": "Selva e savana",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Leão",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Scharling et al. (2024)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11607619/"
+  },
+  {
+    "nome": "Tigre",
+    "grupo": "Selva e savana",
+    "bpm": 56,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Onça-pintada",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Assoni et al. (2026)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12947326/"
+  },
+  {
+    "nome": "Leopardo",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Guepardo",
+    "grupo": "Selva e savana",
+    "bpm": 120,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Schumacher et al. (2003)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/15077711/"
+  },
+  {
+    "nome": "Guepardo em disparada",
+    "grupo": "Selva e savana",
+    "bpm": 220,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Puma",
+    "grupo": "Selva e savana",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Lince",
+    "grupo": "Selva e savana",
+    "bpm": 130,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Rockhill et al. (2011)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22204051/"
+  },
+  {
+    "nome": "Hiena",
+    "grupo": "Selva e savana",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Lobo",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Coiote",
+    "grupo": "Selva e savana",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Raposa",
+    "grupo": "Selva e savana",
+    "bpm": 120,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Chacal",
+    "grupo": "Selva e savana",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cão-selvagem-africano",
+    "grupo": "Selva e savana",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Gorila",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Chimpanzé",
+    "grupo": "Selva e savana",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Orangotango",
+    "grupo": "Selva e savana",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Babuíno",
+    "grupo": "Selva e savana",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Macaco-rhesus",
+    "grupo": "Selva e savana",
+    "bpm": 150,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/multimedia/table/normal-vital-parameter-reference-ranges-for-nonhuman-primates"
+  },
+  {
+    "nome": "Mico-de-cheiro",
+    "grupo": "Selva e savana",
+    "bpm": 225,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/multimedia/table/normal-vital-parameter-reference-ranges-for-nonhuman-primates"
+  },
+  {
+    "nome": "Sagui",
+    "grupo": "Selva e savana",
+    "bpm": 250,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "MSD Veterinary Manual",
+    "url": "https://www.msdvetmanual.com/multimedia/table/normal-vital-parameter-reference-ranges-for-nonhuman-primates"
+  },
+  {
+    "nome": "Lêmure",
+    "grupo": "Selva e savana",
+    "bpm": 160,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Preguiça",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Silva et al. (2005)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/16302104/"
+  },
+  {
+    "nome": "Tamanduá-bandeira",
+    "grupo": "Selva e savana",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Pereira et al. (2024)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39546062/"
+  },
+  {
+    "nome": "Tatu",
+    "grupo": "Selva e savana",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Kluyber et al. (2020)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33480527/"
+  },
+  {
+    "nome": "Anta",
+    "grupo": "Selva e savana",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Foerster et al. (2000)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/10813616/"
+  },
+  {
+    "nome": "Capivara",
+    "grupo": "Selva e savana",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "de Lima et al. (2025)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41174135/"
+  },
+  {
+    "nome": "Queixada",
+    "grupo": "Selva e savana",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Veado",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Alce",
+    "grupo": "Selva e savana",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Lamglait et al. (2021)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/34130416/"
+  },
+  {
+    "nome": "Rena",
+    "grupo": "Selva e savana",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Timisjärvi et al. (2002)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/553184/"
+  },
+  {
+    "nome": "Bisão",
+    "grupo": "Selva e savana",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Urso-pardo ativo",
+    "grupo": "Selva e savana",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Jørgensen et al. (2020)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6959366/"
+  },
+  {
+    "nome": "Urso hibernando",
+    "grupo": "Selva e savana",
+    "bpm": 20,
+    "curiosidade": "No inverno já se mediram só 10 por minuto.",
+    "situacao": "fonte confirma",
+    "fonte": "Laske et al. (2017)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5240622/"
+  },
+  {
+    "nome": "Urso-negro em repouso",
+    "grupo": "Selva e savana",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Tøien et al. (2011)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/21330544/"
+  },
+  {
+    "nome": "Urso-polar",
+    "grupo": "Selva e savana",
+    "bpm": 46,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Panda-gigante",
+    "grupo": "Selva e savana",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Guaxinim",
+    "grupo": "Selva e savana",
+    "bpm": 140,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Gambá",
+    "grupo": "Selva e savana",
+    "bpm": 200,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Gabrielsen & Smith (1985)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/3993399/"
+  },
+  {
+    "nome": "Lontra",
+    "grupo": "Selva e savana",
+    "bpm": 160,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Texugo",
+    "grupo": "Selva e savana",
+    "bpm": 120,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Canguru-vermelho",
+    "grupo": "Selva e savana",
+    "bpm": 65,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Coala",
+    "grupo": "Selva e savana",
+    "bpm": 75,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Vombate",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Ornitorrinco",
+    "grupo": "Selva e savana",
+    "bpm": 140,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Equidna",
+    "grupo": "Selva e savana",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Ouriço",
+    "grupo": "Selva e savana",
+    "bpm": 190,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Ouriço hibernando",
+    "grupo": "Selva e savana",
+    "bpm": 10,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Porco-espinho",
+    "grupo": "Selva e savana",
+    "bpm": 180,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Esquilo",
+    "grupo": "Selva e savana",
+    "bpm": 350,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Esquilo-do-ártico hibernando",
+    "grupo": "Selva e savana",
+    "bpm": 5,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Artigo científico",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12228421/"
+  },
+  {
+    "nome": "Tâmia (esquilo listrado)",
+    "grupo": "Selva e savana",
+    "bpm": 660,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Marmota",
+    "grupo": "Selva e savana",
+    "bpm": 130,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Zatzman & Thornhill (1987)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/3621978/"
+  },
+  {
+    "nome": "Marmota hibernando",
+    "grupo": "Selva e savana",
+    "bpm": 5,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Castor",
+    "grupo": "Selva e savana",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Doninha",
+    "grupo": "Selva e savana",
+    "bpm": 400,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Toupeira",
+    "grupo": "Selva e savana",
+    "bpm": 300,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Musaranho",
+    "grupo": "Selva e savana",
+    "bpm": 800,
+    "curiosidade": "Come quase sem parar para sustentar esse ritmo.",
+    "situacao": "fonte indireta",
+    "fonte": "Jürgens et al. (1996)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9110952/"
+  },
+  {
+    "nome": "Musaranho-pigmeu em susto",
+    "grupo": "Selva e savana",
+    "bpm": 1200,
+    "curiosidade": "20 batidas por segundo.",
+    "situacao": "fonte confirma",
+    "fonte": "Jürgens et al. (1996)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9110952/"
+  },
+  {
+    "nome": "Morcego em repouso",
+    "grupo": "Selva e savana",
+    "bpm": 250,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Morcego voando",
+    "grupo": "Selva e savana",
+    "bpm": 900,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Max Planck Society (2024)",
+    "url": "https://www.mpg.de/22168023/0704-ornr-researchers-measure-heartbeats-of-bats-during-flight-987453-x"
+  },
+  {
+    "nome": "Morcego hibernando",
+    "grupo": "Selva e savana",
+    "bpm": 12,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Beija-flor voando",
+    "grupo": "Céu",
+    "bpm": 1200,
+    "curiosidade": "Pode passar de 20 batidas por segundo.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Beija-flor em repouso",
+    "grupo": "Céu",
+    "bpm": 500,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Beija-flor em torpor noturno",
+    "grupo": "Céu",
+    "bpm": 50,
+    "curiosidade": "À noite ele quase desliga para poupar energia.",
+    "situacao": "fonte confirma",
+    "fonte": "Artigo científico",
+    "url": "https://www.smithsonianmag.com/smart-news/hummingbirds-andes-go-chilly-extremes-good-nights-sleep-180975767/"
+  },
+  {
+    "nome": "Chapim",
+    "grupo": "Céu",
+    "bpm": 700,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Pardal",
+    "grupo": "Céu",
+    "bpm": 460,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Tentilhão",
+    "grupo": "Céu",
+    "bpm": 600,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Andorinha",
+    "grupo": "Céu",
+    "bpm": 600,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Pisco-de-peito-ruivo",
+    "grupo": "Céu",
+    "bpm": 550,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Sabiá",
+    "grupo": "Céu",
+    "bpm": 440,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Estorninho",
+    "grupo": "Céu",
+    "bpm": 400,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Gaivota",
+    "grupo": "Céu",
+    "bpm": 300,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Corvo",
+    "grupo": "Céu",
+    "bpm": 300,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Gralha",
+    "grupo": "Céu",
+    "bpm": 340,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Coruja",
+    "grupo": "Céu",
+    "bpm": 220,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Coruja-das-neves",
+    "grupo": "Céu",
+    "bpm": 160,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Águia",
+    "grupo": "Céu",
+    "bpm": 120,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Falcão",
+    "grupo": "Céu",
+    "bpm": 350,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Rodríguez et al. (2004)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/15283429/"
+  },
+  {
+    "nome": "Gavião",
+    "grupo": "Céu",
+    "bpm": 250,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Urubu",
+    "grupo": "Céu",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cisne",
+    "grupo": "Céu",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cegonha",
+    "grupo": "Céu",
+    "bpm": 170,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Garça",
+    "grupo": "Céu",
+    "bpm": 180,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Flamingo",
+    "grupo": "Céu",
+    "bpm": 150,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Avestruz",
+    "grupo": "Céu",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Rezakhani et al. (2007)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/17665766/"
+  },
+  {
+    "nome": "Ema",
+    "grupo": "Céu",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Emu",
+    "grupo": "Céu",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Albatroz em repouso",
+    "grupo": "Céu",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Sakamoto et al. (2013)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/23661772/"
+  },
+  {
+    "nome": "Pinguim-imperador em terra",
+    "grupo": "Céu",
+    "bpm": 72,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Pinguim-imperador em mergulho longo",
+    "grupo": "Céu",
+    "bpm": 6,
+    "curiosidade": "Registro em estudo de campo: cai para poucas batidas.",
+    "situacao": "fonte confirma",
+    "fonte": "Scripps Institution of Oceanography (2008)",
+    "url": "https://scripps.ucsd.edu/news/research-highlight-beat-goes-on%C3%A2%E2%82%AC%C2%A6-barely"
+  },
+  {
+    "nome": "Baleia-azul na superfície",
+    "grupo": "Mar e rios",
+    "bpm": 30,
+    "curiosidade": "Logo após o mergulho ela acelera para se reoxigenar.",
+    "situacao": "fonte confirma",
+    "fonte": "Goldbogen et al. (2019)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6911174/"
+  },
+  {
+    "nome": "Baleia-azul mergulhando",
+    "grupo": "Mar e rios",
+    "bpm": 6,
+    "curiosidade": "Já se mediu apenas 2 por minuto num mergulho.",
+    "situacao": "fonte confirma",
+    "fonte": "Goldbogen et al. (2019)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6911174"
+  },
+  {
+    "nome": "Baleia-jubarte",
+    "grupo": "Mar e rios",
+    "bpm": 15,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Baleia-fin",
+    "grupo": "Mar e rios",
+    "bpm": 20,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Baleia-cinzenta",
+    "grupo": "Mar e rios",
+    "bpm": 20,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cachalote",
+    "grupo": "Mar e rios",
+    "bpm": 15,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Orca",
+    "grupo": "Mar e rios",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Beluga",
+    "grupo": "Mar e rios",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Narval em repouso",
+    "grupo": "Mar e rios",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Williams et al. (2017)",
+    "url": "https://www.sciencedaily.com/releases/2017/12/171207141726.htm"
+  },
+  {
+    "nome": "Golfinho",
+    "grupo": "Mar e rios",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Fahlman et al. (2019)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6565721/"
+  },
+  {
+    "nome": "Golfinho mergulhando",
+    "grupo": "Mar e rios",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Houser et al. (2010)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/20008362/"
+  },
+  {
+    "nome": "Boto",
+    "grupo": "Mar e rios",
+    "bpm": 120,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Peixe-boi",
+    "grupo": "Mar e rios",
+    "bpm": 55,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Foca em terra",
+    "grupo": "Mar e rios",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Lapierre et al. (2004)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/15472020/"
+  },
+  {
+    "nome": "Foca mergulhando",
+    "grupo": "Mar e rios",
+    "bpm": 15,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Zapol et al. (1979)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/511722/"
+  },
+  {
+    "nome": "Leão-marinho",
+    "grupo": "Mar e rios",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "McDonald & Ponganis (2014)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/24790100/"
+  },
+  {
+    "nome": "Elefante-marinho mergulhando",
+    "grupo": "Mar e rios",
+    "bpm": 30,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Hindell & Lea (1998)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9472815/"
+  },
+  {
+    "nome": "Morsa",
+    "grupo": "Mar e rios",
+    "bpm": 70,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Lontra-marinha",
+    "grupo": "Mar e rios",
+    "bpm": 130,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Tubarão-branco",
+    "grupo": "Mar e rios",
+    "bpm": 30,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Tubarão-baleia",
+    "grupo": "Mar e rios",
+    "bpm": 12,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cação",
+    "grupo": "Mar e rios",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Agnisola et al. (2003)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/12905117/"
+  },
+  {
+    "nome": "Arraia",
+    "grupo": "Mar e rios",
+    "bpm": 35,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Atum",
+    "grupo": "Mar e rios",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Salmão",
+    "grupo": "Mar e rios",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Sandrelli & Gamperl (2023)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10560559/"
+  },
+  {
+    "nome": "Truta",
+    "grupo": "Mar e rios",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Ekström et al. (2019)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26896548/"
+  },
+  {
+    "nome": "Carpa",
+    "grupo": "Mar e rios",
+    "bpm": 35,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Bacalhau",
+    "grupo": "Mar e rios",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Lurman et al. (2012)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22899537/"
+  },
+  {
+    "nome": "Enguia",
+    "grupo": "Mar e rios",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Bagre",
+    "grupo": "Mar e rios",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Peixe-zebra",
+    "grupo": "Mar e rios",
+    "bpm": 140,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Peixe antártico",
+    "grupo": "Mar e rios",
+    "bpm": 15,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Joyce et al. (2018)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29967219/"
+  },
+  {
+    "nome": "Polvo",
+    "grupo": "Mar e rios",
+    "bpm": 40,
+    "curiosidade": "Tem três corações.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Lula",
+    "grupo": "Mar e rios",
+    "bpm": 70,
+    "curiosidade": "Também tem três corações.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Lagosta",
+    "grupo": "Mar e rios",
+    "bpm": 80,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Gutzler & Watson (2022)",
+    "url": "https://doi.org/10.21203/rs.3.rs-1257827/v1"
+  },
+  {
+    "nome": "Caranguejo",
+    "grupo": "Mar e rios",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Adamczewska & Morris (1994)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9317757/"
+  },
+  {
+    "nome": "Camarão",
+    "grupo": "Mar e rios",
+    "bpm": 180,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Pulga-d'água (Daphnia)",
+    "grupo": "Mar e rios",
+    "bpm": 300,
+    "curiosidade": "O coração aparece no microscópio.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Mexilhão",
+    "grupo": "Mar e rios",
+    "bpm": 16,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Bakhmet et al. (2021)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8162556/"
+  },
+  {
+    "nome": "Ostra",
+    "grupo": "Mar e rios",
+    "bpm": 30,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Sapo",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "University of Wisconsin-Milwaukee",
+    "url": "https://uwm.edu/safety-assurances/programs/research-compliance/animal-care-program/training-education/training-manual/amphibians/"
+  },
+  {
+    "nome": "Rã",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 50,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "University of Wisconsin-Milwaukee",
+    "url": "https://uwm.edu/safety-assurances/programs/research-compliance/animal-care-program/training-education/training-manual/amphibians/"
+  },
+  {
+    "nome": "Rã-da-floresta congelada",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 0,
+    "curiosidade": "O coração para por semanas e volta quando descongela.",
+    "situacao": "fonte confirma",
+    "fonte": "National Park Service",
+    "url": "https://www.nps.gov/gaar/learn/nature/wood-frog-page-2.htm"
+  },
+  {
+    "nome": "Salamandra",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Axolote",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Artigo científico (2024)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11116527/"
+  },
+  {
+    "nome": "Jacaré",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Georgia Institute of Technology (2021)",
+    "url": "https://news.gatech.edu/news/2021/02/15/study-finds-alligator-hearts-keep-beating-no-matter-what"
+  },
+  {
+    "nome": "Jacaré parado na água fria",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 8,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Crocodilo",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 35,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Franklin & Axelsson (1994)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9317783/"
+  },
+  {
+    "nome": "Iguana",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 45,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Hernandez et al. (2011)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22023131/"
+  },
+  {
+    "nome": "Lagarto",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "UC Davis (2024)",
+    "url": "https://cvet.sf.ucdavis.edu/sites/g/files/dgvnsk13661/files/inline-files/CVET%20Vital%20Signs%2006_2024.pdf"
+  },
+  {
+    "nome": "Camaleão",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 60,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Dragão-de-komodo",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Jiboia",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 30,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Wang et al. (2001)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/11707504/"
+  },
+  {
+    "nome": "Píton",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 25,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Píton digerindo",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 60,
+    "curiosidade": "Depois de uma refeição o coração trabalha muito mais.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Cascavel",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Ferguson & Thornton (1984)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/6141028/"
+  },
+  {
+    "nome": "Tartaruga-verde mergulhando",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 10,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Estudo de campo em tartaruga-verde",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7055368/"
+  },
+  {
+    "nome": "Tartaruga-de-couro",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 25,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Southwood et al. (1999)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/10101109/"
+  },
+  {
+    "nome": "Jabuti",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 20,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Tartaruga-gigante",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 10,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Tuatara",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 8,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Caracol",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Abelha em repouso",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 100,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Wang & Chahl (2025)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12236128/"
+  },
+  {
+    "nome": "Barata",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 90,
+    "curiosidade": null,
+    "situacao": "fonte indireta",
+    "fonte": "Wang & Chahl (2025)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12236128/"
+  },
+  {
+    "nome": "Mosca-das-frutas",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 300,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Lagarta de mariposa",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 35,
+    "curiosidade": null,
+    "situacao": "fonte confirma",
+    "fonte": "Smits (2000)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/10607546/"
+  },
+  {
+    "nome": "Tarântula",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 40,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Aranha-saltadora",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 150,
+    "curiosidade": null,
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  },
+  {
+    "nome": "Minhoca",
+    "grupo": "Sangue frio e miúdos",
+    "bpm": 20,
+    "curiosidade": "Em vez de um coração, tem arcos que bombeiam.",
+    "situacao": "sem fonte conferida",
+    "fonte": null,
+    "url": null
+  }
+]

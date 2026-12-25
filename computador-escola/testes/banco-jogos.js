@@ -56,7 +56,7 @@ const dani = { id: 'a4', nome: 'Dani', avatar: '🙂', turma: 'T1', papel: 'alun
 for (const j of ['agar', 'cobrinha']) for (let i = 0; i < 25; i++) p.proficienciaRodada(j, 'T1', `${j}:dani:${i}`, [{ id: 'a4', nome: 'Dani', pontos: 400 }]);
 for (let i = 0; i < 25; i++) { t += 86400000; p.digao(dani, { saldo: 50000 * (i + 2), ano: i, mes: 12 }); }
 const bd = p.banco(dani);
-ok(Object.values(bd.jogos).every((x) => x.nivel >= 3), `a Dani chega a Mestre nos três jogos (${Object.values(bd.jogos).map((x) => x.nome).join(', ')})`);
+ok(['agar', 'cobrinha', 'digao'].every((j) => bd.jogos[j].nivel >= 3), `a Dani chega a Mestre nos três jogos (${['agar', 'cobrinha', 'digao'].map((j) => bd.jogos[j].nome).join(', ')})`);
 ok(bd.extrato.filter((e) => e.subiu === 'Mestre dos três jogos').length === 1 && bd.marcos.includes('tres'), 'o prêmio "Mestre dos três jogos" (R$ 200) sai uma vez só');
 ok(bd.extrato.some((e) => e.centavos === 20000), 'a nota de R$ 200 aparece no extrato');
 

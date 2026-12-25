@@ -572,6 +572,24 @@ Cobrinha na Praça Escola (🐍, entre a horta e a estação): clicando nele, o 
   **assiste à arena inteira** (cada aluno aparece com o nome), ou joga junto.
 - Ranking dos maiores ao vivo, recorde da arena, mapinha e, quando alguém bate, em quem bateu, o maior tamanho e uma dica.
 
+### 💓 Tum-Tum: o quiz do coração (prédio da Praça)
+O prédio do **Tum-Tum** (💓, entre a Estação e o Escape Room, na metade direita do terreno da estação) abre o quiz dos
+batimentos do coração, criado noutra conversa e trazido como veio (`app/jogos/tumtum/`, com o `LEIA-ME.md`
+e os créditos das silhuetas, todas de domínio público). São 240 corações (gente, casa e fazenda, selva, céu, mar,
+sangue frio) e 6 modos: **Quantos BPM?**, **Duelo**, **Toque no ritmo**, **De quem é?**, **Fila do coração** e **Onde
+fica?**. Pontos: certa = 100 + 10 por segundo que sobrou (meio-acerto no ritmo, na fila e no "onde").
+- **Sozinho** ou **em turma**: um aluno (ou o professor) cria a sala e passa o **código de 4 números**; os outros entram
+  com ele. No Computador Escola o jogo não pede nome: vem de quem entrou no sistema.
+- O jogo roda num quadro dentro da janela e não fala com a rede: cada pedido dele passa pela janela
+  (`app/js/apps/tumtum.js`) e vai para os canais `tumtum:*` do servidor da sala (`src/canais.js`; no navegador de teste,
+  `app/js/api.js`). As regras (`sala-regras.js` e `modos.js` do próprio jogo) contam os pontos lá, inclusive sozinho.
+- **Moedas, no mesmo esquema dos outros jogos** (partidas de **10 rodadas ou mais**): em turma, o pódio da partida ganha
+  🥇 **15**, 🥈 **10** e 🥉 **5** moedas (precisa de 2 alunos que fizeram ponto; no máximo **45 por dia**); sozinho ou em
+  turma, a porcentagem de acertos vira XP e reais no **Banco dos Jogos** (faixas na tabela abaixo; até R$ 30 por dia). O
+  professor joga, mas não ganha. A tela final do jogo mostra o que cada um ganhou.
+- Atenção (do próprio jogo): das 234 referências, 122 ainda não têm fonte conferida; o jogo mostra isso embaixo de cada
+  resposta. Antes de ensinar como fato, completar ou retirar as que faltam (`fontes.js` e `pesquisa.json`).
+
 ### 🥇 Placar dos jogos: moedas para quem vence
 Os jogos da turma pagam **moedas** (💰) a quem vence, cada um com a sua regra. Quem anota é o computador do instrutor
 (`app/js/placar-regras.js`); o computador do aluno busca o que ele ganhou (ao entrar, a cada 20 segundos e logo depois de
@@ -587,6 +605,8 @@ uma vitória), paga na carteira dele e avisa. Cada prêmio tem a sua chave, ent�
   deixa o jogo correr, sem fazer nada, não ganha. No **pódio do dia** de cada turma (o maior saldo ao fechar um ano com
   lucro), o 🥇 ganha **20**, o 🥈 **10** e o 🥉 **5**. O professor premia o pódio na janela do placar; se esquecer, o
   pódio sai sozinho no dia seguinte. No máximo **35 moedas por dia** no Digão.
+- **Tum-Tum**: partidas em turma de 10 rodadas ou mais; o pódio (os pontos da partida) ganha 🥇 **15**, 🥈 **10** e
+  🥉 **5**, com pelo menos **2 alunos** que fizeram ponto. No máximo **45 moedas por dia**.
 - A janela **🥇 Placar dos jogos** (botão "Placar de hoje" na entrada de cada jogo) mostra os pódios das rodadas de hoje,
   o ranking do Digão e, para o aluno, quanto ele já ganhou hoje em cada jogo. O instrutor escolhe a turma e premia o
   pódio do Digão. O placar fica guardado no computador do instrutor (`placar-jogos`, os últimos 14 dias).
@@ -596,17 +616,17 @@ Além do pódio, **todo aluno que joga recebe pelo desempenho** no fim de cada s
 com as cédulas e moedas que a gente conhece: R$ 0,50, 1, 2, 5, 10, 20, 50, 100 e 200), para trabalhar **esforço, mérito e
 lucro**. Cada rodada do Agar/Cobrinha (5 minutos) e cada ano fechado no Restaurante do Digão cai numa **faixa**:
 
-| Faixa | Agar/Cobrinha (cresceu) | Digão (lucro do ano) | Reais | XP |
-|---|---|---|---|---|
-| Participou / fechou o ano | menos de 2× | qualquer | R$ 0,50 (o esforço vale) | 1 |
-| Bom | 2× | R$ 1 | R$ 2 | 3 |
-| Ótimo | 4× | R$ 10.000 | R$ 5 | 6 |
-| Excelente | 8× | R$ 30.000 | R$ 10 | 10 |
-| Fera | 15× | R$ 80.000 | R$ 20 | 15 |
+| Faixa | Agar/Cobrinha (cresceu) | Digão (lucro do ano) | Tum-Tum (acertos na partida) | Reais | XP |
+|---|---|---|---|---|---|
+| Participou / fechou o ano | menos de 2× | qualquer | 1 acerto | R$ 0,50 (o esforço vale) | 1 |
+| Bom | 2× | R$ 1 | 40% | R$ 2 | 3 |
+| Ótimo | 4× | R$ 10.000 | 60% | R$ 5 | 6 |
+| Excelente | 8× | R$ 30.000 | 80% | R$ 10 | 10 |
+| Fera | 15× | R$ 80.000 | todas | R$ 20 | 15 |
 
 O XP sobe o **nível do aluno em cada jogo**: 🌱 Novato → 🌿 Aprendiz (40 XP) → ⭐ Craque (120) → 🏅 Mestre (300) → 👑 Lenda (600).
 Cada nível dá um **bônus por sessão** (R$ 0,50, 1, 2 e 5) e um **prêmio único** ao ser alcançado (R$ 10, 20, 50 e 100); e quem
-chega a Mestre nos três jogos ganha **R$ 200** (uma vez). As sessões rendem no máximo **R$ 30 por jogo por dia** (os prêmios
+chega a Mestre nos três jogos (Agar, Cobrinha e Digão) ganha **R$ 200** (uma vez). As sessões rendem no máximo **R$ 30 por jogo por dia** (os prêmios
 de nível ficam fora do limite) e cada sessão paga uma só vez (chave). O dinheiro fica no **Banco dos Jogos** (🏆, ao lado do
 coreto): o aluno vê o saldo em cédulas e moedas, o nível e a barrinha de cada jogo, o extrato, e **retira** (comprovante
 BJ-0001, BJ-0002...). É dinheiro **em reais da conta do jogo**: a Praça só registra e mostra; entregar um valor de verdade é
@@ -761,6 +781,8 @@ npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem re
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando
 npm run teste:cobrinha        # a Cobrinha da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, virar com o mouse, acelerar, o professor assistindo, robôs e arena fechada
 npm run teste:escape        # o Escape Room do Prof. Lúmen: o prédio na Praça, a dica de 30 s e o jogo do início ao fim
+npm run teste:tumtum        # o Tum-Tum: o prédio na Praça, sala em turma com 2 alunos, 10 rodadas e as moedas do pódio e do banco
+npm run teste:tumtum-regras # as moedas do Tum-Tum (pódio, Banco dos Jogos, limites, partida curta) e as regras da sala do jogo, sem tela
 npm run teste:escape-regras # o gabarito, as estrelas, o pagamento e o resumo do Escape Room (fases 1 e 2), sem tela
 npm run teste:cobrinha-regras # as regras da Cobrinha, sem tela e sem rede (1 segundo): virar, comer, acelerar, bater no corpo, cabeça com cabeça, robôs, turmas e 20 alunos
 npm run teste:restaurante     # o Restaurante do Digão: o prédio na Praça, o jogo abre (Ruffle, sem internet) e desenha, menu e jogo novo, o aviso de cada mês e do fim do ano, pausa ao minimizar e fecha
@@ -924,6 +946,7 @@ app/js/agar-regras.js    as regras do Agar da Turma (a arena de cada turma, os r
                          vírus), usadas pelo servidor da sala e pelo modo navegador; apps/agar.js: a janela do jogo
                          (desenho num canvas, suavizado entre uma resposta e outra)
 app/js/escape-regras.js  as regras do Escape Room do Prof. Lúmen (gabarito, estrelas); apps/escape.js: a janela; app/escape-room/: o jogo
+app/jogos/tumtum/        o Tum-Tum (quiz do coração), como veio; sala-regras.js ganhou o aviso de fim de partida (aoTerminar) e sala.js manda os pedidos pela janela; apps/tumtum.js: a janela
 app/escape-room/fase2.html    a Fase 2 do Escape Room: A Torre do Prof. Lúmen (8 quartos mais difíceis: cadeado, receita, cofre com luz UV, binário, cifra de César, conta de planilha, golpes de e-mail e sinos); mesmo pagamento pelo tempo que sobra; INATIVA por enquanto (para ligar: ativa: true em app/js/apps/escape.js)
 app/js/cobrinha-regras.js as regras da Cobrinha da Turma (a arena de cada turma, o corpo que segue a cabeça,
                          acelerar, bater no corpo e os robôs), usadas pelo servidor da sala e pelo modo navegador;

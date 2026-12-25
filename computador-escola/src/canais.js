@@ -11,6 +11,10 @@ const criarPraca = require('../app/js/praca-regras');
 const criarNegocio = require('../app/js/negocio-regras');
 const criarAgar = require('../app/js/agar-regras');
 const criarCobrinha = require('../app/js/cobrinha-regras');
+const criarTumtumSalas = require('../app/jogos/tumtum/sala-regras');
+const criarTumtumModos = require('../app/jogos/tumtum/modos');
+const { BANCO: BANCO_TUMTUM, alternativas: alternativasTumtum } = require('../app/jogos/tumtum/dados');
+const { ANATOMIA: ANATOMIA_TUMTUM } = require('../app/jogos/tumtum/anatomia');
 const criarPlacar = require('../app/js/placar-regras');
 const { criarSincronia } = require('./sincronia');
 
@@ -116,6 +120,13 @@ function criarCanais(dados, extras = {}) {
   const placar = criarPlacar({ ler: () => dados.ler('placar-jogos', null), salvar: (v) => dados.salvar('placar-jogos', v) });
   const agar = criarAgar(undefined, undefined, { premiar: placar.premiarRodada, proficiencia: placar.proficienciaRodada, valores: placar.REGRAS.agar.podio }); // Agar da Turma: a arena das bolinhas de cada turma (só na memória)
   const cobrinha = criarCobrinha(undefined, undefined, { premiar: placar.premiarRodada, proficiencia: placar.proficienciaRodada, valores: placar.REGRAS.cobrinha.podio }); // Cobrinha da Turma (só na memória)
+  // Tum-Tum, o quiz do coração (regras em app/jogos/tumtum/sala-regras.js): sozinho ou em sala com código; cada partida
+  // que termina passa pelo placar (pódio em turma e proficiência no Banco dos Jogos). Só na memória.
+  const tumtum = criarTumtumSalas({
+    banco: BANCO_TUMTUM, MODOS: criarTumtumModos.MODOS,
+    modos: criarTumtumModos({ banco: BANCO_TUMTUM, alternativas: alternativasTumtum, anatomia: ANATOMIA_TUMTUM }),
+    aoTerminar: (partida) => placar.premiarTumtum(partida),
+  });
   const ajudasContadas = new Set(); // monitor > colega : pedido (cada ajuda conta uma vez só)
   const exigirMonitor = (s) => {
     exigirSessao(s);
@@ -187,7 +198,7 @@ function criarCanais(dados, extras = {}) {
       s.motivo = null;
       return s.usuario;
     },
-    'sessao:sair': (s) => { if (s.usuario) { presencas.delete(s.usuario.id); praca.sair(s.usuario); agar.sair(s.usuario); cobrinha.sair(s.usuario); } s.usuario = null; s.motivo = null; return true; },
+    'sessao:sair': (s) => { if (s.usuario) { presencas.delete(s.usuario.id); praca.sair(s.usuario); agar.sair(s.usuario); cobrinha.sair(s.usuario); tumtum.sair(s.usuario); } s.usuario = null; s.motivo = null; return true; },
     'dados:ler': (s, chave, padrao) => dados.ler(conferirChave(s, chave), padrao),
     'dados:salvar': (s, chave, valor) => {
       const arquivo = conferirChave(s, chave);
@@ -411,6 +422,11 @@ function criarCanais(dados, extras = {}) {
     },
 
     // ---------- RH: a seleção da turma (regras em app/js/rh-regras.js) ----------
+    // ---------- Tum-Tum (o jogo manda pelo quadro; o nome e a turma vêm da sessão) ----------
+    ...Object.fromEntries(['criar', 'entrar', 'estado', 'comecar', 'responder', 'proxima', 'reiniciar', 'sair'].map((c) => [`tumtum:${c}`, (s, d = {}) => {
+      exigirSessao(s);
+      return tumtum[c](s.usuario, c === 'criar' ? { ...d, sozinho: !!d.sozinho } : d);
+    }])),
     'escape:venceu': (s, dados) => { exigirSessao(s); return escape.venceu(s.usuario, dados); },
     'rh:criar': (s, opcoes = {}) => { exigirInstrutor(s); return rh.criar({ ...opcoes, por: s.usuario.nome }); },
     'rh:iniciar': (s) => { exigirInstrutor(s); return rh.iniciar(); },

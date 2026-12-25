@@ -93,6 +93,12 @@ window.CE = window.CE || {};
   // Cobrinha da Turma no navegador de teste: igual, com os robôs completando a arena.
   let cobrinhaTeste = null;
   const cobrinha = () => (cobrinhaTeste = cobrinhaTeste || CE.cobrinhaRegras(undefined, undefined, { premiar: (...a) => placar().premiarRodada(...a), proficiencia: (...a) => placar().proficienciaRodada(...a), valores: placar().REGRAS.cobrinha.podio }));
+  // Tum-Tum no navegador de teste: as mesmas regras, só neste computador.
+  let tumtumTeste = null;
+  const tumtum = () => (tumtumTeste = tumtumTeste || CE.tumtumRegras({
+    banco: BANCO, MODOS: CE.tumtumModos.MODOS, modos: CE.tumtumModos({ banco: BANCO, alternativas, anatomia: ANATOMIA }),
+    aoTerminar: (partida) => placar().premiarTumtum(partida),
+  }));
   // Placar dos jogos: as moedas de quem vence ficam anotadas até o aluno receber (no navegador, no próprio navegador).
   let placarTeste = null;
   const placar = () => (placarTeste = placarTeste || CE.placarRegras({ ler: () => ler('placar-jogos', null), salvar: (v) => gravar('placar-jogos', v) }));
@@ -121,7 +127,7 @@ window.CE = window.CE || {};
           if (!u || u.segredo !== a[1]) throw new Error('Senha incorreta. Tente de novo.');
           return (atual = publico(u));
         },
-        'sessao:sair': () => { if (agarTeste && atual) agarTeste.sair(atual); if (cobrinhaTeste && atual) cobrinhaTeste.sair(atual); atual = null; return true; },
+        'sessao:sair': () => { if (agarTeste && atual) agarTeste.sair(atual); if (cobrinhaTeste && atual) cobrinhaTeste.sair(atual); if (tumtumTeste && atual) tumtumTeste.sair(atual); atual = null; return true; },
         'email:endereco-livre': () => !usuarios.some((u) => u.id !== (atual && atual.id) && (ler('email:' + u.id, {}).conta || {}).endereco === String(a[0]).toLowerCase()),
         'email:contatos': () => usuarios.filter((u) => u.id !== (atual && atual.id) && (ler('email:' + u.id, {}).conta))
           .map((u) => ({ nome: ler('email:' + u.id).conta.nome, endereco: ler('email:' + u.id).conta.endereco })),
@@ -272,6 +278,11 @@ window.CE = window.CE || {};
         'agar:sair': () => (agarTeste ? agarTeste.sair(atual) : true),
         'agar:configurar': () => { soInstrutor(); return agar().configurar(atual, a[0] || {}); },
         // Cobrinha da Turma (regras em cobrinha-regras.js)
+        ...Object.fromEntries(['criar', 'entrar', 'estado', 'comecar', 'responder', 'proxima', 'reiniciar', 'sair'].map((c) => [`tumtum:${c}`, () => {
+          if (!atual) throw new Error('Ninguém entrou no sistema.');
+          const d = a[0] || {};
+          return tumtum()[c](atual, c === 'criar' ? { ...d, sozinho: !!d.sozinho } : d);
+        }])),
         'cobrinha:estado': () => cobrinha().estado(atual),
         'cobrinha:entrar': () => cobrinha().entrar(atual, a[0] || {}),
         'cobrinha:jogar': () => cobrinha().jogar(atual, a[0] || {}),

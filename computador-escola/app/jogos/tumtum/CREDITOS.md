@@ -1,0 +1,89 @@
+# Silhuetas
+
+De [PhyloPic](https://www.phylopic.org), domínio público (CC0 ou Public Domain Mark).
+
+- humano: Homo sapiens idaltu — T. Michael Keesey — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/c089caae-43ef-4e4e-bf26-973dd4cb65c5/vector.svg
+- idoso: Homo rhodesiensis rhodesiensis — T. Michael Keesey — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/9c6af553-390c-4bdd-baeb-6992cbc540b1/vector.svg
+- corredor: Homo rudolfensis — T. Michael Keesey — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/81926549-6d46-4b14-9e7d-bab0a0521716/vector.svg
+- musaranho: Sorex araneus — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/36339ae4-c132-4264-a2b2-7b22e7d78066/vector.svg
+- roedor: Mus musculus — Arcadia Science — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/b1e0d893-a8e2-48e9-9850-4045d29ec2be/vector.svg
+- esquilo: Sciurus vulgaris — Ferran Sayol — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/23c700c9-e695-404a-8d0c-146e1fc4bada/vector.svg
+- coelho: Oryctolagus cuniculus — Ferran Sayol — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/ad7d2a9d-ef0d-46f2-895d-7c67bb8e6355/vector.svg
+- gato: Felis chaus — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/9e632d6e-9251-493b-a0cf-ec90e0fbb46b/vector.svg
+- felino: Panthera leo — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/76a5e7ce-53fa-46ae-af9e-fabd8b863dcf/vector.svg
+- cao: Canis simensis — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/96adba97-2fad-4d87-89f3-63ec358dd038/vector.svg
+- furao: Mustela strigidorsa — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/cd90c7e1-4433-4c20-9cfd-a47d84c989ba/vector.svg
+- urso: Ursus americanus emmonsii — Tracy A. Heath — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/5a5dafa2-6388-43b8-a15a-4fd21cd17594/vector.svg
+- coala: Phascolarctos cinereus — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/132e695c-a23a-4e82-93c0-5ca8e8982844/vector.svg
+- cavalo: Equus ferus przewalskii — Andy Wilson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/9f550f9e-b8df-43c4-9f00-396548507424/vector.svg
+- vaca: Bos primigenius taurus — Katy Lawler — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/cba95817-8806-49c2-932c-fb69a644c53d/vector.svg
+- bisao: Bos bison — Tracy A. Heath — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/d44d834e-1c32-4a08-a5d5-f30139de4450/vector.svg
+- bufalo: Bubalus arnee — Michele Tobias — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/5ede126f-6a18-4a08-898d-e48828e7dcaa/vector.svg
+- porco: Sus scrofa — Kai Caspar — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/5cf39625-0de7-4ffe-a28f-9c88670af448/vector.svg
+- ovelha: Ovis canadensis — Scott Hartman — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/b7344c53-6115-49cf-836d-ae71cc3853a8/vector.svg
+- cabra: Capra nubiana — Gopal Murali — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/52c28a94-15e2-482d-ac4d-f75ce7b09b95/vector.svg
+- veado: Cervus canadensis — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/b9a9382d-cb9f-4499-b14e-60faad285bb4/vector.svg
+- camelo: Camelus dromedarius — Katy Lawler — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/93c5e5b0-6606-4e10-97e8-699156c57042/vector.svg
+- girafa: Giraffa tippelskirchi — Matthew Speight — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/7a0981e5-7614-4922-8e92-42098499cc8b/vector.svg
+- elefante: Loxodonta — An Ignorant Atheist — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/47a8b95c-4981-4873-a87a-c51e99f34f63/vector.svg
+- rinoceronte: Diceros bicornis — Christophe Mallet — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/0f140008-ea45-48a8-b868-9235db6fbddb/vector.svg
+- hipopotamo: Hippopotamus amphibius — Steven Traver — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/bab03f09-73ba-45ea-8534-ea176c82a1a0/vector.svg
+- macaco: Pan troglodytes — Jonathan Lawley — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/7133ab33-cc79-4d7c-9656-48717359abb4/vector.svg
+- canguru: Macropus — An Ignorant Atheist — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/a4456c06-ee1b-4cc5-8536-8c589a74ea96/vector.svg
+- preguica: Choloepus — Xavier A. Jenkins — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/361913c8-6f63-412e-9792-da4651619454/vector.svg
+- tamandua: Tamandua mexicana — Xavier A. Jenkins — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/6df900f7-0a90-47ca-88e2-99d901814c22/vector.svg
+- tatu: Dasypus novemcinctus — Steven Traver — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/5d59b5ce-c1dd-40f6-b295-8d2629b9775e/vector.svg
+- ourico: Erinaceus — Adriana K. — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/2af612b1-f081-4cd5-b6f2-8cae1ca2936c/vector.svg
+- morcego: Asellia tridens — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/78213f34-703a-4730-87c9-fdc933a3e00b/vector.svg
+- passaro: Passer montanus — Laitche — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/1f13537d-6c37-4179-a127-710218b97072/vector.svg
+- galinha: Gallus gallus domesticus — Steven Traver — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/aff847b0-ecbd-4d41-98ce-665921a6d96e/vector.svg
+- pato: Anas crecca — Andy Wilson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/485562a6-3199-4ef1-863a-ab591f2c54a5/vector.svg
+- papagaio: Nestor notabilis — Ferran Sayol — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/b985eefe-7873-437b-93b6-e06673df564c/vector.svg
+- gaivota: Larus marinus — Andy Wilson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/94c75552-1e1e-45f9-99f9-994de7956b57/vector.svg
+- corvo: Corvus splendens — Andy Wilson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/be215386-95b3-4477-a657-cbf0d7b6d669/vector.svg
+- coruja: Phodilus badius — John Gould & Henry C. Richter — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/b4f3d9fb-4b03-4cba-89ee-039256936b6a/vector.svg
+- aguia: Aquila chrysaetos — Anthony Caravaggi — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/b2b60a18-fd7d-49b2-a15d-54a62cdcac6b/vector.svg
+- beijaflor: Trochilidae — Ferran Sayol — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/2bf1e800-5384-45cd-a533-ac940b8eadd6/vector.svg
+- garca: Egretta garzetta nigripes — Hugo Gruson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/ca77f63b-1be7-4f99-a494-2dc1cf3fd301/vector.svg
+- flamingo: Phoenicopterus chilensis — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/13c0e1b9-e3b2-461d-ba61-1ff8b9daee39/vector.svg
+- pombo: Columba livia — Amy Beauvois — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/310b4994-af54-4d7b-93ac-27bbf80f7706/vector.svg
+- avestruz: Struthio camelus — Marie Attard — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/31789d9c-30e0-4f40-8c21-6f76cd5d339b/vector.svg
+- pinguim: Aptenodytes patagonicus — Alexandre Vong — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/4c20cc68-1acd-4c5a-adfe-86a61609748b/vector.svg
+- baleia: Balaenoptera musculus — autor não informado — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/6ca9f0b7-cacb-45cc-9229-1b672d55b15b/vector.svg
+- cachalote: Physeter macrocephalus — autor não informado — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/2756dc6c-79a4-4507-a486-3cc613671a54/vector.svg
+- orca: Orcinus orca — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/c8cbec13-a69c-40d8-836b-902a6b1defcf/vector.svg
+- golfinho: Mesoplodon bidens — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/e80893ba-8bbf-4cad-917b-d3c498664b54/vector.svg
+- foca: Piscophoca pacifica — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/07e34020-bef6-4539-b537-558ca4b60a5d/vector.svg
+- morsa: Odobenus rosmarus — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/d2575005-1fcb-4a86-8c83-e3bda619adf2/vector.svg
+- peixeboi: Trichechus senegalensis — Steven Traver — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/d88fc903-0deb-4b78-b2fd-7c15d206d3f9/vector.svg
+- peixe: Salmo salar — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/f6c6590d-8aa1-4d08-a25f-e6c90727c071/vector.svg
+- tubarao: Carcharodon carcharias — Steven Traver — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/545d45f0-0dd1-4cfd-aad6-2b835223ea0d/vector.svg
+- arraia: Rhinobatos productus — Nick Schooler — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/465ee9b8-3a2d-4c3d-bf43-6301f50d1f2e/vector.svg
+- polvo: Octopus — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/f060bcc7-5725-46f7-8276-14553af3707f/vector.svg
+- lula: Todarodes pacificus — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/938a7ea7-5262-4bbb-85ba-cb39181002f0/vector.svg
+- lagosta: Homarus — Steven Traver — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/95269af4-f89b-443d-90a1-a82455866d61/vector.svg
+- caranguejo: Dicranodromia mahieuxii — H. Filhol (vectorized by T. Michael Keesey) — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/c80c9f0a-4370-404c-8716-38a684d52239/vector.svg
+- concha: Mytilus californianus — Nikolas J. Kaplanis — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/c45b4e9a-2e46-4c64-94c4-1b88558ca516/vector.svg
+- sapo: Leiopelma archeyi — Jose Carlos Arenas-Monroy — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/c387bde8-a9de-4101-928b-e99f2a7a33e5/vector.svg
+- lagarto: Varanus komodoensis — Steven Traver — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/ce6a78bc-3ef1-4d60-ab40-113eb84c7802/vector.svg
+- jacare: Crocodylia — B Kimmel — [licença](https://creativecommons.org/publicdomain/mark/1.0/) — https://images.phylopic.org/images/dffda000-77cb-4251-b837-0cd2ab21ed5b/vector.svg
+- cobra: Liotyphlops beui — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/3ae24c5c-e831-4704-a30c-eab42fb6b246/vector.svg
+- tartaruga: Chelonia mydas — Edwin Price — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/09e1c81c-459f-4b44-b475-546380fa1998/vector.svg
+- jabuti: Manouria emys — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/9699dd46-ac8c-4d67-a105-5255471292e4/vector.svg
+- camaleao: Chamaeleo chamaeleon — Alex Slavenko — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/5346cae2-1543-4aeb-9ef0-7d67005749c3/vector.svg
+- salamandra: Onychodactylus fischeri — zoosnow — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/d1644001-d86d-4541-9501-295a873aed2a/vector.svg
+- caracol: Littorina littorea — Alexandra Hahn — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/3244258c-e93a-497b-8f37-ac008e574c44/vector.svg
+- inseto: Apis mellifera — Mattia Menchetti — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/b199a5f5-20c4-4cc9-9c54-1b51578c2487/vector.svg
+- aranha: Liphistius desultor — autor não informado — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/882a9d18-5724-44a9-b439-1b2686339a00/vector.svg
+- tigre: Panthera tigris altaica — Andy Wilson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/2d866913-d59f-4e48-93d8-19a0ce8201cb/vector.svg
+- onca: Panthera onca — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/c5362c8a-0c93-41f5-9d4d-674dbe231318/vector.svg
+- guepardo: Acinonyx jubatus — nicubunu — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/6290407d-2193-4d97-a194-2a7afc8f89c6/vector.svg
+- lobo: Canis rufus — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/f0c6c94e-9d13-427c-82e6-5687a97aab08/vector.svg
+- raposa: Vulpes vulpes — Ferran Sayol — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/9b3e3567-2238-40bf-ab5d-bcb6ce7b32d5/vector.svg
+- zebra: Equus quagga chapmani — Andy Wilson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/22f808e2-da14-4bfe-9672-0e5422d27212/vector.svg
+- gorila: Gorilla gorilla — Andy Wilson — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/dd10acd5-fef8-41b4-b7af-fd8f651cc8b3/vector.svg
+- panda: Ailuropoda melanoleuca — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/887ea34b-b62a-4126-9e98-434d6000dd0c/vector.svg
+- lontra: Vishnuonyx maemohensis — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/ab5d097e-faf2-43af-baaa-ee0995abd101/vector.svg
+- guaxinim: Procyon lotor — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/fb1daf6a-0db6-4b3f-ab84-289760c9c5b2/vector.svg
+- capivara: Hydrochoerus hydrochaeris — Skye M — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/9c234021-ce53-45d9-8fdd-b0ca3115a451/vector.svg
+- castor: Castor canadensis — Margot Michaud — [licença](https://creativecommons.org/publicdomain/zero/1.0/) — https://images.phylopic.org/images/be8670c2-a5bd-4b44-88e8-92f8b0c7f4c6/vector.svg

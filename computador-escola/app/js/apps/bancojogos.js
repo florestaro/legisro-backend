@@ -31,12 +31,12 @@ window.CE = window.CE || {};
       }
       const regraFaixas = (E) => CE.el('section', { class: 'pl-bloco', 'data-banco': 'faixas' },
         CE.el('h3', {}, 'Como funciona'),
-        CE.el('p', { class: 'pl-regra' }, 'Quando uma rodada do Agar ou da Cobrinha termina (ou você fecha um ano no Restaurante do Digão), o seu desempenho vira XP e dinheiro em reais guardado aqui. Participar já vale; render mais vale mais; e quanto maior o seu nível no jogo, maior o bônus. Cada nível novo dá um prêmio, e Mestre nos três jogos dá R$ 200.'),
+        CE.el('p', { class: 'pl-regra' }, 'Quando uma rodada do Agar ou da Cobrinha termina, uma partida do Tum-Tum acaba (10 rodadas ou mais) ou você fecha um ano no Restaurante do Digão, o seu desempenho vira XP e dinheiro em reais guardado aqui. Participar já vale; render mais vale mais; e quanto maior o seu nível no jogo, maior o bônus. Cada nível novo dá um prêmio, e Mestre nos três jogos dá R$ 200.'),
         CE.el('table', { class: 'bj-tabela' },
-          CE.el('thead', {}, CE.el('tr', {}, ...['Desempenho', 'Agar / Cobrinha (cresceu)', 'Digão (lucro no ano)', 'XP', 'Reais'].map((t) => CE.el('th', {}, t)))),
+          CE.el('thead', {}, CE.el('tr', {}, ...['Desempenho', 'Agar / Cobrinha (cresceu)', 'Digão (lucro no ano)', 'Tum-Tum (acertos)', 'XP', 'Reais'].map((t) => CE.el('th', {}, t)))),
           CE.el('tbody', {}, ...E.faixas.rodada.map((f, i) => {
-            const a = E.faixas.ano[i];
-            return CE.el('tr', {}, CE.el('td', {}, f.nome), CE.el('td', {}, `${f.min}× o tamanho inicial`), CE.el('td', {}, i === 0 ? 'fechar o ano' : `R$ ${numero(a.min)}+`), CE.el('td', {}, `+${f.xp}`), CE.el('td', {}, `${reais(f.valor)} (+ bônus)`));
+            const a = E.faixas.ano[i], q = (E.faixas.quiz || [])[i];
+            return CE.el('tr', {}, CE.el('td', {}, f.nome), CE.el('td', {}, `${f.min}× o tamanho inicial`), CE.el('td', {}, i === 0 ? 'fechar o ano' : `R$ ${numero(a.min)}+`), CE.el('td', {}, !q ? '' : i === 0 ? '1 acerto' : q.min === 100 ? 'acertou todas' : `${q.min}%+`), CE.el('td', {}, `+${f.xp}`), CE.el('td', {}, `${reais(f.valor)} (+ bônus)`));
           }))),
         CE.el('p', { class: 'pl-nota' }, `Níveis: ${E.niveis.map((n) => `${n.icone} ${n.nome} (${n.xp} XP, bônus ${reais(n.bonus)}${n.premio ? `, prêmio ${reais(n.premio)}` : ''})`).join(' · ')}.`));
 
@@ -79,7 +79,7 @@ window.CE = window.CE || {};
             CE.el('h3', {}, 'Extrato'),
             E.extrato.length
               ? CE.el('ul', { class: 'pl-rodadas' }, ...E.extrato.map((e) => CE.el('li', {}, CE.el('small', {}, hora(e.em)), CE.el('span', {}, e.motivo), CE.el('strong', {}, `${e.centavos > 0 ? '+' : ''}${reais(e.centavos)}`), e.subiu ? CE.el('span', { class: 'pl-ok' }, `⬆️ Subiu para ${e.subiu}!`) : null)))
-              : CE.el('p', { class: 'pl-vazio' }, 'Ainda não tem nada por aqui. Jogue uma rodada do Agar, da Cobrinha ou feche um ano no Restaurante do Digão.')));
+              : CE.el('p', { class: 'pl-vazio' }, 'Ainda não tem nada por aqui. Jogue uma rodada do Agar, da Cobrinha, uma partida do Tum-Tum ou feche um ano no Restaurante do Digão.')));
         }
         corpo.replaceChildren(...partes);
       }

@@ -21,7 +21,7 @@ ok(new Set(ids).size === ids.length && ids.every((i) => /^F\d\d$/.test(i)), `${i
 ok(ids.map((i) => Number(i.slice(1))).sort((a, b) => a - b).every((n, k) => n === k + 1), 'a numeração não tem buracos');
 ok(PF.CATALOGO.every((f) => f.nome && f.descricao && f.grupo), 'toda função tem grupo, nome e descrição');
 ok(PF.lista().length === 0, 'por padrão nenhuma função está ligada (só o ambiente e os 3 jogos)');
-const SEMPRE = ['fonte', 'lanchonete', 'arena', 'cobrinha', 'bancojogos', 'empregos', 'escape', 'lixeira']; // 'lixeira' é a lata de lixo (só o cenário do incêndio)
+const SEMPRE = ['fonte', 'lanchonete', 'arena', 'cobrinha', 'bancojogos', 'empregos', 'escape', 'tumtum', 'lixeira']; // 'lixeira' é a lata de lixo (só o cenário do incêndio)
 const lugaresSemDono = M.LUGARES.concat(M.OBJETOS).filter((l) => (l.portas || l.entradas) && !PF.doLugar(l.id) && !SEMPRE.includes(l.id) && !l.coleta).map((l) => l.id);
 ok(lugaresSemDono.length === 0, `todo prédio, mesa e objeto com porta tem dono (sem dono: ${lugaresSemDono.join(', ') || 'nenhum'})`);
 ok(SEMPRE.every((l) => !PF.doLugar(l)), 'a fonte, o Restaurante do Digão, o Agar, a Cobrinha, o Banco dos Jogos e o RH não pertencem a nenhuma função');

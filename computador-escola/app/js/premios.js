@@ -1,11 +1,11 @@
-// As moedas dos jogos da turma (Agar, Cobrinha e Restaurante do Digão). Quem anota os prêmios é o computador do
+// As moedas dos jogos da turma (Agar, Cobrinha, Restaurante do Digão e Tum-Tum). Quem anota os prêmios é o computador do
 // instrutor (placar-regras.js); o computador do aluno busca o que tem para receber, paga na carteira dele (cada
 // prêmio tem a sua chave, então nunca paga duas vezes) e avisa que recebeu. Busca ao entrar, a cada 20 segundos e
 // logo que um jogo diz que o aluno ganhou.
 window.CE = window.CE || {};
 
 (function () {
-  const ICONE = { agar: '🟢', cobrinha: '🐍', digao: '🍔' };
+  const ICONE = { agar: '🟢', cobrinha: '🐍', digao: '🍔', tumtum: '💓' };
   let timer = null, buscando = null;
   const ehAluno = () => !!(CE.sessao && CE.sessao.usuario && CE.sessao.usuario.papel !== 'instrutor');
 

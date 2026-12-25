@@ -84,6 +84,19 @@ window.CE = window.CE || {};
                   `${MEDALHA[x.lugar - 1]} ${x.avatar} ${x.nome} (${numero(x.pontos)})${x.moedas ? ` +${x.moedas} 💰` : ''}`)))))
               : CE.el('p', { class: 'pl-vazio' }, 'Nenhuma rodada valendo moedas terminou hoje.')));
         }
+        // As partidas do Tum-Tum em turma (sala com código).
+        if (R.tumtum) {
+          const rt = R.tumtum, lista = e.podios.filter((p) => p.jogo === 'tumtum');
+          partes.push(CE.el('section', { class: 'pl-bloco', 'data-placar': 'tumtum' },
+            CE.el('h3', {}, `${rt.icone} ${rt.nome}`),
+            CE.el('p', { class: 'pl-regra' }, `Partidas em turma de ${rt.rodadasMin} rodadas ou mais: o pódio (os pontos da partida) ganha 🥇 ${rt.podio[0]}, 🥈 ${rt.podio[1]} e 🥉 ${rt.podio[2]} (até ${rt.limiteDia} por dia; precisa de ${rt.minimo} alunos que fizeram ponto). Sozinho ou em turma, os acertos também viram reais no Banco dos Jogos.`),
+            lista.length
+              ? CE.el('ul', { class: 'pl-rodadas' }, ...lista.map((p) => CE.el('li', {},
+                CE.el('small', {}, `Partida das ${hora(p.em)}`),
+                ...p.podio.map((x) => CE.el('span', { class: x.id === CE.sessao.usuario.id ? 'eu' : '' },
+                  `${MEDALHA[x.lugar - 1]} ${x.avatar} ${x.nome} (${numero(x.pontos)} pts)${x.moedas ? ` +${x.moedas} 💰` : ''}`)))))
+              : CE.el('p', { class: 'pl-vazio' }, 'Nenhuma partida em turma valendo moedas terminou hoje.')));
+        }
         corpo.replaceChildren(...partes);
       }
 
