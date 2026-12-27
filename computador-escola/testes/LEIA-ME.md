@@ -69,6 +69,27 @@ Cuidados:
 - tudo roda num computador só, então as respostas ficam mais lentas do que numa sala de verdade, onde cada aluno
   tem o próprio computador.
 
+## Ensaio geral: a instrutora e 12 alunos na Praça Escola
+
+```
+xvfb-run -a npm run teste:turma12
+```
+
+Abre 13 programas de verdade (a instrutora é o servidor; cada aluno tem a sua pasta e entra pela tela de login) e faz,
+com os 12 juntos: a Praça (todos se veem, conversa, aceno, megafone), os 3 eventos urgentes (incêndio, enchente do Rio
+Madeira e temporal, com cada aluno andando no ritmo do boneco até a ajuda), o Tum-Tum com 12 numa sala, o RH com 3 vagas
+(só os 3 melhores contratados e pagos; os outros veem "Não foi desta vez"; "A aula de hoje terminou") e, "uma semana
+depois" (fecha e abre tudo; a data da contratação é recuada 7 dias no disco da instrutora), o comunicado urgente do RH
+só para os 3 contratados enquanto fazem a Digitação, o expediente e o salário no Banco dos Jogos. Porta 47133, uns 5 GB
+de memória, uns 10 minutos. No fim, o RESUMO e a pasta das capturas de tela.
+
+```
+npm run teste:expediente
+```
+
+As regras do expediente sem tela: o chamado só no dia seguinte e fora da Praça, depois dos minutos de espera; o
+instrutor chama na hora; um expediente por dia; a nota e o salário; os contratados guardados no disco.
+
 ## Teste das novidades da fase 2 em 3 computadores
 
 ```

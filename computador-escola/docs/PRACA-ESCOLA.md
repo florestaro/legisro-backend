@@ -1,6 +1,6 @@
 # Praça Escola — documentação completa e funções numeradas
 
-> **Estado atual: reduzida ao ambiente e aos 3 jogos.** Todas as 39 funções numeradas abaixo estão **desligadas** e voltam **uma por uma**, na ordem em que combinarmos. O código de cada função continua no programa; só está travado. Este documento é o mapa: o que cada função faz, onde está o código e o que testar ao religá-la.
+> **Estado atual (dezembro de 2026): ambiente, jogos, convivência e eventos urgentes.** Estão **ligadas** F01–F04 (conversa, gestos, megafone, chamar todos) e F11–F13 (incêndio, enchente do Rio Madeira, temporal), conferidas com 12 alunos ao mesmo tempo (`npm run teste:turma12`). As outras funções numeradas abaixo continuam **desligadas** e voltam **uma por uma**, na ordem em que combinarmos. O código de cada função continua no programa; só está travado. Este documento é o mapa: o que cada função faz, onde está o código e o que testar ao religá-la.
 
 ## 1. O que fica sempre ligado (não é função)
 
@@ -22,7 +22,7 @@ Tudo o que não está nesta seção é função numerada.
 
 ## 2. Como a trava funciona (para reintroduzir)
 
-- **Lista:** `app/js/praca-funcoes.js` → `LIGADAS = []` (hoje vazia). Cada função é um objeto do `CATALOGO` com número, grupo, nome, pedidos ao servidor (`metodos`) e lugares do mapa (`lugares`).
+- **Lista:** `app/js/praca-funcoes.js` → `LIGADAS = ['F01', 'F02', 'F03', 'F04', 'F11', 'F12', 'F13']` (para testar com tudo desligado: `CE_PRACA_FUNCOES=nenhuma`). Cada função é um objeto do `CATALOGO` com número, grupo, nome, pedidos ao servidor (`metodos`) e lugares do mapa (`lugares`).
 - **Servidor** (`praca-regras.js`, função `protegida`): cada pedido de função desligada é recusado com *"Esta parte da Praça Escola está em obras (F12: …)"*. O estado que a praça devolve a cada meio segundo (`sincronizar`) sai sem a parte da função desligada e traz `funcoes` (a lista ligada) para a tela.
 - **Tela** (`apps/praca.js`): os botões de função desligada ficam escondidos (`.pr-funcao-off`); clicar num prédio/mesa/mural de função desligada mostra o aviso *"em obras"* com o número da função; os 9 lugares da cidade que cresce ficam em obra; moradores somem (F33).
 - **Banco das moedas** (`carteira.js`): a aba 🏦 só aparece com a F22 ligada.
@@ -41,10 +41,10 @@ Tudo o que não está nesta seção é função numerada.
 
 | Nº | Função | O que faz | Estado | Depende de |
 |---|---|---|---|---|
-| **F01** | Conversa | Balões de fala em cima do boneco, frases prontas, texto livre, registro da conversa, palavrões viram asteriscos; o instrutor silencia alunos e escolhe "só frases prontas". | ⏸️ desligada | — |
-| **F02** | Gestos e mão levantada | Acenar 👋, aplaudir 👏 e pedir ajuda 🙋 (a mão levantada aparece para todos, inclusive instrutor e monitores). | ⏸️ desligada | — |
-| **F03** | Megafone do instrutor | O recado do instrutor aparece no mapa de todos e é falado em voz alta. | ⏸️ desligada | — |
-| **F04** | Chamar todos para a fonte | O instrutor chama a turma: quem está na praça vai para perto da fonte e quem está fora recebe o convite. | ⏸️ desligada | — |
+| **F01** | Conversa | Balões de fala em cima do boneco, frases prontas, texto livre, registro da conversa, palavrões viram asteriscos; o instrutor silencia alunos e escolhe "só frases prontas". | ✅ ligada (dez/2026) | — |
+| **F02** | Gestos e mão levantada | Acenar 👋, aplaudir 👏 e pedir ajuda 🙋 (a mão levantada aparece para todos, inclusive instrutor e monitores). | ✅ ligada (dez/2026) | — |
+| **F03** | Megafone do instrutor | O recado do instrutor aparece no mapa de todos e é falado em voz alta. | ✅ ligada (dez/2026) | — |
+| **F04** | Chamar todos para a fonte | O instrutor chama a turma: quem está na praça vai para perto da fonte e quem está fora recebe o convite. | ✅ ligada (dez/2026) | — |
 | **F05** | Hora da Praça | O instrutor informa a que horas as aulas terminam; 15 minutos antes a praça abre e o Professor Virtual chama todo mundo. | ⏸️ desligada | — |
 
 ### A cidade
@@ -71,9 +71,9 @@ Tudo o que não está nesta seção é função numerada.
 
 | Nº | Função | O que faz | Estado | Depende de |
 |---|---|---|---|---|
-| **F11** | Incêndio na lata de lixo | O fogo se alastra pelo mapa; balde na fonte, poste de luz (água não), Bombeiros 193; vence quem zera o perigo em 3 minutos. | ⏸️ desligada | — |
-| **F12** | Enchente do Rio Madeira | O rio sobe fileira por fileira; sacos de areia na barreira, Defesa Civil 199. | ⏸️ desligada | — |
-| **F13** | Temporal | Chuva forte com alerta; árvores caem na rua e fios; avisar a Defesa Civil. | ⏸️ desligada | — |
+| **F11** | Incêndio na lata de lixo | O fogo se alastra pelo mapa; balde na fonte, poste de luz (água não), Bombeiros 193; vence quem zera o perigo em 3 minutos. | ✅ ligada (dez/2026) | — |
+| **F12** | Enchente do Rio Madeira | O rio sobe fileira por fileira; sacos de areia na barreira, Defesa Civil 199. | ✅ ligada (dez/2026) | — |
+| **F13** | Temporal | Chuva forte com alerta; árvores caem na rua e fios; avisar a Defesa Civil. | ✅ ligada (dez/2026) | — |
 
 ### Eventos especiais
 
@@ -192,7 +192,7 @@ Restaurante do Digão, o desempenho dá XP (nível por jogo: Novato, Aprendiz, C
 ## 6c. RH (antiga Agência de Empregos, sempre ligado)
 
 O prédio `empregos` é agora o **RH**: seleção da turma com sala de espera, 5 provas sincronizadas (ditado narrado pelo Professor
-Escola, digitação, conferência, contas, atendimento) e todos contratados e pagos por produtividade (R$ 0,50 por ponto da média, R$ 20 de destaque ao melhor) no Banco dos Jogos. Detalhes no README
+Escola, digitação, conferência, contas, atendimento) e 3 vagas (a instrutora pode mudar): só os melhores são contratados e pagos por produtividade (R$ 0,50 por ponto da média, R$ 20 de destaque ao 1º) no Banco dos Jogos; a aula termina ali. Nas aulas seguintes os contratados recebem o comunicado urgente do RH e fazem o expediente (digitação da área), ver README ("Expediente"). Detalhes no README
 ("RH: a seleção da turma"). A F20 deixou de ser dona do prédio: ela segue desligada e guarda só as vagas antigas (entrevista e
 prova por vaga), que reaparecem no diálogo do RH quando a F20 for religada.
 

@@ -6,15 +6,18 @@
 //  2. Quando todos entram (ou o instrutor inicia), começa a contagem e as 5 provas, uma depois da outra, no mesmo
 //     relógio para todo mundo: Ditado do cartório (o Professor Escola narra e o aluno digita enquanto ouve), Digitação,
 //     Conferência de registros, Contas do balcão e Atendimento ao público. Cada prova vale de 0 a 100.
-//  3. Todos são contratados e pagos por produtividade: quanto mais perto de 100% de acertos, maior o pagamento (R$ 0,50
-//     por ponto da média), creditado no Banco dos Jogos. O melhor (mínimo 50 pontos) ganha ainda R$ 20 de destaque. Quem corrige é o servidor (o gabarito não vai para o computador do aluno).
+//  3. A seleção tem VAGAS (3, se o instrutor não mudar): os melhores do ranking são contratados e só eles recebem o
+//     pagamento por produtividade (R$ 0,50 por ponto da média), creditado no Banco dos Jogos; o 1º lugar (mínimo 50
+//     pontos) ganha ainda R$ 20 de destaque. Quem fez prova mas não ficou nas vagas não é contratado (nada é pago). A
+//     aula termina ali; os contratados passam a ser chamados para o expediente (expediente-regras.js). Quem corrige é o
+//     servidor (o gabarito não vai para o computador do aluno).
 (function (raiz, fabrica) {
   if (typeof module === 'object' && module.exports) module.exports = fabrica();
   else { raiz.CE = raiz.CE || {}; raiz.CE.rhRegras = fabrica(); }
 })(typeof self !== 'undefined' ? self : this, function () {
   // O ditado começa com o preparo: o Professor Escola pede que todos se preparem e conta de 10 até 1; só depois narra.
   const PREPARO = 16000;
-  const CONTAGEM_PADRAO = 20000, INTERVALO = 10000, TOLERANCIA = 3000, NOTA_MINIMA = 50, MAX_PARTICIPANTES = 60, PAGO_POR_PONTO = 50, BONUS_DESTAQUE = 2000;
+  const VAGAS_PADRAO = 3, VAGAS_MAX = 10, CONTAGEM_PADRAO = 20000, INTERVALO = 10000, TOLERANCIA = 3000, NOTA_MINIMA = 50, MAX_PARTICIPANTES = 60, PAGO_POR_PONTO = 50, BONUS_DESTAQUE = 2000;
   const texto = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
 
@@ -180,11 +183,17 @@
         const n = notas(p, s);
         return { id: p.id, nome: p.nome, avatar: p.avatar, notas: n, media: Math.round(n.reduce((a, b) => a + b, 0) / PROVAS.length), entrouEm: p.entrouEm };
       }).sort((a, b) => (b.media - a.media) || (b.notas[0] - a.notas[0]) || (b.notas[1] - a.notas[1]) || (a.entrouEm - b.entrouEm) || a.nome.localeCompare(b.nome));
-      // todos são contratados e pagos por produtividade: R$ 0,50 por ponto da média (100 pontos = R$ 50,00);
-      // o melhor (média de pelo menos 50) ainda ganha o bônus de "funcionário destaque"
-      rank.forEach((x, i) => { x.lugar = i + 1; x.pagamento = x.media * PAGO_POR_PONTO; x.destaque = i === 0 && x.media >= NOTA_MINIMA; x.bonus = x.destaque ? BONUS_DESTAQUE : 0; });
+      // os VAGAS melhores (que fizeram pelo menos 1 ponto) são contratados e pagos por produtividade: R$ 0,50 por ponto
+      // da média (100 pontos = R$ 50,00); o 1º (média de pelo menos 50) ainda ganha o bônus de "funcionário destaque".
+      // Os demais não são contratados e não recebem.
+      rank.forEach((x, i) => {
+        x.lugar = i + 1; x.contratado = i < s.vagas && x.media > 0;
+        x.pagamento = x.contratado ? x.media * PAGO_POR_PONTO : 0;
+        x.destaque = x.contratado && i === 0 && x.media >= NOTA_MINIMA; x.bonus = x.destaque ? BONUS_DESTAQUE : 0;
+      });
       const venc = rank.find((x) => x.destaque) || null;
-      s.resultado = { ranking: rank, destaque: venc ? { id: venc.id, nome: venc.nome, avatar: venc.avatar, media: venc.media } : null, notaMinima: NOTA_MINIMA, vaga: s.vaga, porPonto: PAGO_POR_PONTO, bonus: BONUS_DESTAQUE };
+      const contratados = rank.filter((x) => x.contratado).map((x) => ({ id: x.id, nome: x.nome, avatar: x.avatar, media: x.media, lugar: x.lugar }));
+      s.resultado = { ranking: rank, contratados, vagas: s.vagas, destaque: venc ? { id: venc.id, nome: venc.nome, avatar: venc.avatar, media: venc.media } : null, notaMinima: NOTA_MINIMA, vaga: s.vaga, porPonto: PAGO_POR_PONTO, bonus: BONUS_DESTAQUE };
       try { if (opcoes.pagou) opcoes.pagou(rank, s); } catch (erro) { /* quem paga não derruba a seleção */ }
       return s.resultado;
     }
@@ -198,7 +207,7 @@
       if (!s.inicio && !s.encerrada && s.participantes.size >= 1 && esperados > 0 && s.participantes.size >= esperados) s.inicio = t + CONTAGEM;
       const f = fase(s, t);
       const out = {
-        id: s.id, vaga: s.vaga, turma: s.turma, por: s.por, agora: t, ...f, esperados, nota: NOTA_MINIMA,
+        id: s.id, vaga: s.vaga, vagas: s.vagas, turma: s.turma, por: s.por, agora: t, ...f, esperados, nota: NOTA_MINIMA,
         provas: PROVAS.map((p, i) => ({ id: p.id, nome: p.nome, icone: p.icone, duracao: dur(i), descricao: p.descricao })),
         participantes: lista(s).map((p) => ({ id: p.id, nome: p.nome, avatar: p.avatar, respondeu: PROVAS.map((_, i) => p.respostas[i] != null) })),
         entrou: !!eu, inicio: s.inicio, demo: s.demo, treino: TREINO, narraEm: s.inicio ? s.inicio + TREINO + PREPARO : null,
@@ -218,14 +227,15 @@
     }
 
     return {
-      PROVAS, NOTA_MINIMA, PREPARO, PAGO_POR_PONTO, BONUS_DESTAQUE, montar, corrigir, distancia,
+      PROVAS, NOTA_MINIMA, VAGAS_PADRAO, PREPARO, PAGO_POR_PONTO, BONUS_DESTAQUE, montar, corrigir, distancia,
       // só para a demonstração no navegador: os colegas de teste precisam do gabarito para responder
       gabarito: () => (atual ? atual.conteudo : null),
-      criar({ vaga, turma, por, semente, demo } = {}) {
+      criar({ vaga, turma, por, semente, demo, vagas } = {}) {
         if (atual && !atual.encerrada && fase(atual).fase !== 'fim') throw new Error('Já tem uma seleção em andamento. Encerre antes de abrir outra.');
         ultimoId = Math.max(relogio(), ultimoId + 1);
         atual = {
           id: ultimoId, vaga: texto(vaga, 60) || 'Escrevente do Cartório', turma: texto(turma, 40), por: texto(por, 80),
+          vagas: Math.max(1, Math.min(VAGAS_MAX, Math.floor(Number(vagas)) || VAGAS_PADRAO)),
           inicio: null, encerrada: false, demo: !!demo, participantes: new Map(), conteudo: montar(semente || ultimoId), resultado: null,
         };
         return publica();
@@ -244,7 +254,7 @@
         const f = fase(atual);
         if (f.fase === 'fim') return null;
         const eu = atual.participantes.get(usuario && usuario.id);
-        return { id: atual.id, vaga: atual.vaga, fase: f.fase, entrou: !!eu };
+        return { id: atual.id, vaga: atual.vaga, vagas: atual.vagas, fase: f.fase, entrou: !!eu };
       },
       entrar(usuario) {
         if (!atual || atual.encerrada || fase(atual).fase === 'fim') throw new Error('Não tem seleção aberta agora.');

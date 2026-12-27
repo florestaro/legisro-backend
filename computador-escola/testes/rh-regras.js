@@ -73,7 +73,8 @@ s = rh.estado(ana);
 ok(s.fase === 'fim' && s.resultado.ranking.length === 3, 'a seleção termina com o ranking');
 ok(s.resultado.ranking[0].nome === 'Ana' && s.resultado.ranking[0].destaque && s.resultado.ranking[0].bonus === 2000, 'a melhor média (Ana) é a funcionária destaque, com bônus de R$ 20');
 ok(s.resultado.ranking.slice(1).every((x) => !x.destaque && x.bonus === 0), 'os demais não ganham o bônus');
-ok(s.resultado.ranking.every((x) => x.pagamento === x.media * 50), 'todos são pagos por produtividade: R$ 0,50 por ponto da média');
+ok(s.vagas === 3 && s.resultado.vagas === 3, 'sem dizer nada, a seleção tem 3 vagas');
+ok(s.resultado.ranking.every((x) => x.contratado === x.media > 0 && x.pagamento === (x.contratado ? x.media * 50 : 0)), `com 3 candidatos e 3 vagas, quem fez pontos é contratado e pago por produtividade, R$ 0,50 por ponto da média (${s.resultado.ranking.map((x) => x.nome + ' ' + x.media).join(', ')})`);
 ok(s.resultado.ranking[0].notas[0] === 100 && s.resultado.ranking[0].notas[2] === 100, 'a Ana tirou 100 no ditado e na conferência');
 ok(s.resultado.ranking[1].notas[0] < 100 && s.resultado.ranking[1].notas[0] > 30, 'o Bruno, com metade do ditado, tem nota parcial');
 ok(s.meu && s.meu.id === 'a1' && s.meu.lugar === 1, 'cada aluno vê a própria nota');
@@ -88,7 +89,29 @@ const r2 = criar(() => t, { treino: 0, pagou: (r) => contratou.push(r) });
 r2.criar({ turma: '' }); r2.entrar(ana); r2.iniciar();
 t += 7000; t += 200000; t += 200000; t += 400000; t += 4000;
 const f2 = r2.estado(ana);
-ok(f2.fase === 'fim' && f2.resultado.destaque === null && f2.resultado.ranking[0].bonus === 0, 'quem não faz nem 50 pontos não ganha o bônus de destaque (mas recebe pela produtividade)');
+ok(f2.fase === 'fim' && f2.resultado.destaque === null && f2.resultado.ranking[0].bonus === 0, 'quem não faz nem 50 pontos não ganha o bônus de destaque');
+ok(!f2.resultado.ranking[0].contratado && f2.resultado.ranking[0].pagamento === 0 && f2.resultado.contratados.length === 0, 'quem não fez nenhum ponto não é contratado, mesmo sobrando vaga');
+
+// ---- 3 vagas para 6 candidatos: só os 3 melhores são contratados e pagos ----
+let t4 = 9000000; const pagos4 = [];
+const r4 = criar(() => t4, { treino: 0, esperados: () => 0, pagou: (rank) => pagos4.push(...rank.filter((x) => x.pagamento > 0)) });
+const seis = ['Ana', 'Bia', 'Caio', 'Davi', 'Eva', 'Fabi'].map((n, i) => ({ id: 'v' + i, nome: n, avatar: '🙂', turma: '', papel: 'aluno' }));
+let e4 = r4.criar({ vaga: 'Operador de Caixa', vagas: 3 });
+ok(e4.vagas === 3 && rh.VAGAS_PADRAO === 3, 'o instrutor abre a seleção com 3 vagas');
+seis.forEach((u) => r4.entrar(u)); e4 = r4.iniciar();
+const i4 = e4.inicio; t4 = i4 + 1000;
+const gab = r4.estado(seis[0]).conteudo.ditado;
+seis.forEach((u, k) => { if (k < 5) r4.responder(u, { prova: 0, texto: gab.slice(0, Math.round(gab.length * (1 - k * 0.15))) }); }); // a Fabi não faz nada
+t4 = i4 + 10 * 60 * 1000;
+e4 = r4.estado(seis[0]);
+const cont = e4.resultado.ranking.filter((x) => x.contratado);
+ok(e4.fase === 'fim' && cont.length === 3 && cont.map((x) => x.nome).join() === 'Ana,Bia,Caio', `só os 3 melhores são contratados (${cont.map((x) => x.nome)})`);
+ok(e4.resultado.ranking.filter((x) => !x.contratado).every((x) => x.pagamento === 0 && x.bonus === 0), 'quem ficou fora das vagas não recebe nada');
+ok(pagos4.length === 3 && pagos4.every((x) => x.contratado), 'o pagamento cai só para os 3 contratados');
+ok(e4.resultado.contratados.length === 3 && e4.resultado.contratados[0].lugar === 1, 'o resultado traz a lista dos contratados');
+ok(r4.estado(seis[4]).meu && r4.estado(seis[4]).meu.contratado === false && r4.estado(seis[4]).meu.lugar === 5, 'a Eva (5º lugar) vê que não foi contratada desta vez');
+let t5 = 1; const r5 = criar(() => t5, {});
+ok(r5.criar({ vagas: 99 }).vagas === 10 && (r5.encerrar(), r5.criar({ vagas: 0 }).vagas === 3), 'as vagas vão de 1 a 10 (fora disso: o padrão, 3)');
 
 // ---- tutorial de 1 minuto antes das provas ----
 let t3 = 5000000;

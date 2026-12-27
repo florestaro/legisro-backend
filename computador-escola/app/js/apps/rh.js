@@ -1,6 +1,8 @@
 // "RH": a seleção da turma para uma vaga (regras em app/js/rh-regras.js, que roda no computador do instrutor). O aluno
 // entra na sala ("aguardando a entrada de todos"), faz as 5 provas no mesmo relógio da turma (ditado narrado pelo
-// Professor Escola, digitação, conferência de registros, contas do balcão e atendimento) e vê se foi contratado.
+// Professor Escola, digitação, conferência de registros, contas do balcão e atendimento) e vê se foi contratado: são 3
+// vagas (o instrutor pode mudar), só os melhores são contratados e pagos, e a aula termina ali. Os contratados são
+// chamados para o expediente nas próximas aulas (apps/expediente.js).
 // O instrutor abre a seleção, acompanha a sala e inicia (ou ela começa sozinha quando todos entram).
 window.CE = window.CE || {};
 
@@ -22,6 +24,7 @@ window.CE = window.CE || {};
       let tickPreparo = null, provaVista = -1, avisoVisto = '', respostas = {}, enviando = null, partesDitado = null;
 
       const ehInstr = () => !!papelInstrutor && !emDemo();
+      const botaoFuncionarios = () => el('button', { class: 'botao secundario', type: 'button', 'data-acao': 'rh-funcionarios', onclick: () => CE.janelas.abrir('expediente') }, '👷 Funcionários e expediente');
       const botaoDemo = () => (window.api ? [] : [el('button', { class: 'botao secundario', type: 'button', 'data-acao': 'rh-demo', onclick: () => { respostas = {}; partesDitado = null; provaVista = -1; corpo.dataset.chave = ''; chamar('rh:demo').then(atualizar, erro); } }, '🎬 Demonstração com 3 colegas de teste')]);
       const agora = () => Date.now() + desvio;
       const el = (...a) => CE.el(...a);
@@ -48,12 +51,15 @@ window.CE = window.CE || {};
       // ---------- as telas ----------
       function semSelecao() {
         if (!ehInstr()) return [el('p', { class: 'rh-nota', 'data-rh': 'sem' }, 'Não tem seleção aberta agora. Quando o professor abrir uma vaga, ela aparece aqui.'), ...botaoDemo()];
-        const vaga = el('input', { class: 'campo', 'data-campo': 'rh-vaga', value: 'Escrevente do Cartório', maxlength: 60 });
+        const vaga = el('input', { class: 'campo', 'data-campo': 'rh-vaga', value: 'Escrevente do Cartório', maxlength: 60, list: 'rh-vagas-sugeridas' });
+        const sugestoes = el('datalist', { id: 'rh-vagas-sugeridas' }, ...['Escrevente do Cartório', 'Operador de Caixa', 'Recepcionista do Posto de Saúde', 'Auxiliar Administrativo'].map((v) => el('option', { value: v })));
         const turma = el('input', { class: 'campo', 'data-campo': 'rh-turma', placeholder: 'Turma (vazio: todas)', maxlength: 40 });
+        const vagas = el('input', { class: 'campo', type: 'number', min: 1, max: 10, value: 3, style: 'width:64px', 'data-campo': 'rh-vagas' });
         return [
-          el('p', { class: 'rh-nota' }, 'Abra uma seleção: os alunos entram na sala, esperam todo mundo chegar e fazem 5 provas ao mesmo tempo. Todos são contratados e pagos por produtividade (R$ 0,50 por ponto da média); o melhor ganha R$ 20 de destaque no Banco dos Jogos.'),
-          el('label', {}, 'Vaga: ', vaga), el('label', {}, ' Turma: ', turma),
-          ...botaoDemo(), el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-abrir', onclick: () => chamar('rh:criar', { vaga: vaga.value, turma: turma.value }).then(atualizar, erro) }, '📋 Abrir a seleção'),
+          el('p', { class: 'rh-nota' }, 'Abra uma seleção: os alunos entram na sala, esperam todo mundo chegar e fazem 5 provas ao mesmo tempo. Os melhores (até o número de vagas) são contratados e pagos por produtividade (R$ 0,50 por ponto da média; o 1º ganha mais R$ 20 de destaque) no Banco dos Jogos. Quem não ficou nas vagas não recebe. Os contratados são chamados para o expediente (digitação da área) nas próximas aulas.'),
+          el('label', {}, 'Vaga: ', vaga, sugestoes), el('label', {}, ' Vagas: ', vagas), el('label', {}, ' Turma: ', turma),
+          ...botaoDemo(), el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-abrir', onclick: () => chamar('rh:criar', { vaga: vaga.value, turma: turma.value, vagas: Number(vagas.value) || 3 }).then(atualizar, erro) }, '📋 Abrir a seleção'),
+          botaoFuncionarios(),
         ];
       }
       const lista = (o) => el('ul', { class: 'rh-lista', 'data-rh': 'sala' }, ...o.participantes.map((p) => el('li', { class: p.id === meuId ? 'eu' : '' }, `${p.avatar} ${p.nome}`)));
@@ -109,11 +115,12 @@ window.CE = window.CE || {};
           el('p', { class: 'rh-legenda', 'data-rh': 'legenda-treino' }, S.fala),
           el('div', { class: 'rh-passos' }, ...SLIDES.map((_, i) => el('i', { class: i === k ? 'on' : i < k ? 'feito' : '' })))];
       }
-      const ABERTURA = 'Todos vocês foram contratados para trabalhar no cartório e serão pagos por produtividade. Quanto mais perto de cem por cento de acertos, maior o seu pagamento, que vira crédito na sua conta. No final, confira o seu saldo no Banco dos Jogos.';
+      const aberturaDe = (n) => `Atenção, candidatos! São ${n === 1 ? 'uma vaga' : `${n} vagas`}. ${n === 1 ? 'Quem fizer mais pontos será contratado' : `Os ${n} melhores serão contratados`} e pagos por produtividade: quanto mais perto de cem por cento de acertos, maior o pagamento, que vira crédito no Banco dos Jogos. Os contratados vão trabalhar nas próximas aulas. Boa sorte!`;
       let aberturaFalada = false;
       const reais = (c) => `R$ ${((Number(c) || 0) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       function contagem() {
         const n = Math.max(1, Math.ceil((E.inicio - agora()) / 1000));
+        const ABERTURA = aberturaDe(E.vagas || 3);
         if (!aberturaFalada) { aberturaFalada = true; if (CE.voz && CE.voz.disponivel()) CE.voz.falar(ABERTURA, { forcar: true, velocidade: 0.9 }); }
         return [el('p', { class: 'rh-espera' }, '🎬 Todos entraram! Ouça o Professor Escola:'), el('p', { class: 'rh-abertura', 'data-rh': 'abertura' }, '💼 ' + ABERTURA),
           el('p', { class: 'rh-nota' }, 'O treinamento começa em:'), el('div', { class: 'rh-contagem', 'data-rh': 'contagem' }, String(n)), el('p', { class: 'rh-nota' }, `Cinco provas, uma depois da outra: ${E.provas.map((p) => p.icone + ' ' + p.nome).join(' · ')}`)];
@@ -203,18 +210,33 @@ window.CE = window.CE || {};
       function fim() {
         const R = E.resultado;
         const partes = [];
+        const nomes = R.contratados.map((x) => x.nome.split(' ')[0]);
+        const lista = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : nomes[0] || '';
         if (!ehInstr() && E.meu) {
           const m = E.meu;
-          if (!fimFalado) { fimFalado = true; if (CE.voz && CE.voz.disponivel()) CE.voz.falar('Confira agora o seu saldo no banco. O Banco dos Jogos fica ao lado do coreto, no meio da praça. Com esse saldo você poderá participar dos outros jogos: a Cobrinha, o Agar e o Restaurante do Digão.', { forcar: true, velocidade: 0.9 }); }
-          partes.push(el('div', { class: 'rh-resultado bom', 'data-rh': 'contratado' }, el('h3', {}, '🎉 Você foi contratado!'),
-            el('p', {}, `Vaga: ${R.vaga}. Produtividade: ${m.media}% de acertos. Pagamento: ${reais(m.pagamento)}${m.bonus ? ` + ${reais(m.bonus)} de ⭐ funcionário destaque` : ''}, já creditado na sua conta.`),
-            el('p', {}, 'Confira o saldo no 🏆 Banco dos Jogos (ao lado do coreto, no meio da praça). Com ele você poderá participar da Cobrinha, do Agar e do Restaurante do Digão.'),
-            el('button', { class: 'botao', type: 'button', 'data-acao': 'abrir-banco', onclick: () => CE.janelas && CE.janelas.abrir('bancojogos') }, '🏆 Abrir o Banco dos Jogos')));
+          if (!fimFalado) {
+            fimFalado = true;
+            const fala = m.contratado ? `Parabéns! Você foi contratado. O pagamento já caiu no Banco dos Jogos, ao lado do coreto. Fique atento: nas próximas aulas o RH vai chamar você para o seu horário de trabalho. A aula de hoje terminou.`
+              : `Não foi desta vez. ${nomes.length ? `Foram contratados: ${lista}.` : ''} Continue treinando a digitação: na próxima seleção você pode ser contratado. A aula de hoje terminou.`;
+            if (CE.voz && CE.voz.disponivel()) CE.voz.falar(fala, { forcar: true, velocidade: 0.9 });
+          }
+          if (m.contratado) {
+            partes.push(el('div', { class: 'rh-resultado bom', 'data-rh': 'contratado' }, el('h3', {}, `🎉 Você foi contratado! (${m.lugar}º lugar de ${R.vagas} vagas)`),
+              el('p', {}, `Vaga: ${R.vaga}. Produtividade: ${m.media}% de acertos. Pagamento: ${reais(m.pagamento)}${m.bonus ? ` + ${reais(m.bonus)} de ⭐ funcionário destaque` : ''}, já creditado no Banco dos Jogos.`),
+              el('p', {}, '📣 Fique atento: nas próximas aulas, enquanto você faz os exercícios, o RH vai chamar você para o seu horário de trabalho (digitação da sua área). Cada expediente rende mais salário.'),
+              el('button', { class: 'botao', type: 'button', 'data-acao': 'abrir-banco', onclick: () => CE.janelas && CE.janelas.abrir('bancojogos') }, '🏆 Abrir o Banco dos Jogos')));
+          } else {
+            partes.push(el('div', { class: 'rh-resultado', 'data-rh': 'nao-contratado' }, el('h3', {}, `Não foi desta vez (${m.lugar}º lugar)`),
+              el('p', {}, `As ${R.vagas} vagas ficaram com quem fez mais pontos${nomes.length ? `: ${lista}` : ''}. Você fez ${m.media}% de acertos.`),
+              el('p', {}, '💪 Continue treinando a digitação e as contas: na próxima seleção você pode ser contratado!')));
+          }
         } else if (ehInstr()) {
-          partes.push(el('div', { class: 'rh-resultado' }, el('h3', {}, R.destaque ? `⭐ Funcionário destaque: ${R.destaque.avatar} ${R.destaque.nome} (${R.destaque.media}%)` : 'Ninguém atingiu a nota mínima para o destaque.'), el('p', {}, `Todos foram pagos por produtividade (${reais(R.porPonto)} por ponto da média).`)));
+          partes.push(el('div', { class: 'rh-resultado', 'data-rh': 'contratados' }, el('h3', {}, nomes.length ? `💼 Contratados (${nomes.length} de ${R.vagas} vagas): ${R.contratados.map((x) => `${x.avatar} ${x.nome}`).join(', ')}` : 'Ninguém foi contratado (ninguém fez pontos).'),
+            el('p', {}, `Só os contratados foram pagos por produtividade (${reais(R.porPonto)} por ponto da média)${R.destaque ? `; ⭐ destaque: ${R.destaque.nome} (+${reais(R.bonus)})` : ''}. Eles serão chamados para o expediente nas próximas aulas.`), botaoFuncionarios()));
         }
+        partes.push(el('div', { class: 'rh-aula-fim', 'data-rh': 'aula-encerrada' }, '🔔 A aula de hoje terminou. Obrigado a todos! Na próxima aula, os contratados serão chamados para trabalhar.'));
         partes.push(el('table', { class: 'rh-tabela', 'data-rh': 'ranking' }, el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Candidato'), ...E.provas.map((p) => el('th', {}, p.icone)), el('th', {}, 'Média'), el('th', {}, 'Pagamento'))),
-          el('tbody', {}, ...R.ranking.map((x, k) => el('tr', { class: x.id === meuId ? 'eu' : '' }, el('td', {}, MEDALHA[k] || `${k + 1}º`), el('td', {}, `${x.avatar} ${x.nome}`), ...x.notas.map((n) => el('td', {}, String(n))), el('td', {}, el('strong', {}, String(x.media))), el('td', {}, reais(x.pagamento + x.bonus) + (x.destaque ? ' ⭐' : '')))))));
+          el('tbody', {}, ...R.ranking.map((x, k) => el('tr', { class: x.id === meuId ? 'eu' : '' }, el('td', {}, MEDALHA[k] || `${k + 1}º`), el('td', {}, `${x.avatar} ${x.nome}`), ...x.notas.map((n) => el('td', {}, String(n))), el('td', {}, el('strong', {}, String(x.media))), el('td', {}, x.contratado ? `💼 ${reais(x.pagamento + x.bonus)}${x.destaque ? ' ⭐' : ''}` : '—'))))));
         if (ehInstr()) partes.push(el('button', { class: 'botao', type: 'button', 'data-acao': 'rh-nova', onclick: () => { respostas = {}; partesDitado = null; provaVista = -1; chamar('rh:encerrar').then(atualizar, erro); } }, '📋 Nova seleção'));
         if (emDemo()) partes.push(...botaoDemo());
         return partes;

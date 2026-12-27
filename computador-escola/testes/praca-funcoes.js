@@ -1,10 +1,12 @@
 // A trava das funções numeradas da Praça Escola (app/js/praca-funcoes.js), sem tela e sem rede:
 //  • o catálogo está certo (números únicos, sem lugar ou pedido sem dono, todos os pedidos da Praça classificados);
-//  • por padrão só o ambiente e os 3 jogos ficam ligados: cada pedido de função desligada é recusado com o número dela;
+//  • as ligadas por padrão são as da lista LIGADAS (convivência e eventos urgentes); com CE_PRACA_FUNCOES=nenhuma, só o
+//    ambiente e os jogos ficam ligados: cada pedido de função desligada é recusado com o número dela;
 //  • o estado que a Praça devolve sai sem a parte das funções desligadas;
 //  • ligar uma função (CE_PRACA_FUNCOES) liberta só ela.
 // Uso: node testes/praca-funcoes.js   (ou npm run teste:praca-funcoes)
 delete process.env.CE_PRACA_FUNCOES;
+const PADRAO = ['F01', 'F02', 'F03', 'F04', 'F11', 'F12', 'F13'];
 const path = require('path');
 const fs = require('fs');
 const APP = path.join(__dirname, '..', 'app', 'js');
@@ -20,7 +22,9 @@ const ids = PF.CATALOGO.map((f) => f.id);
 ok(new Set(ids).size === ids.length && ids.every((i) => /^F\d\d$/.test(i)), `${ids.length} funções com números únicos (F01 a F${ids.length})`);
 ok(ids.map((i) => Number(i.slice(1))).sort((a, b) => a - b).every((n, k) => n === k + 1), 'a numeração não tem buracos');
 ok(PF.CATALOGO.every((f) => f.nome && f.descricao && f.grupo), 'toda função tem grupo, nome e descrição');
-ok(PF.lista().length === 0, 'por padrão nenhuma função está ligada (só o ambiente e os 3 jogos)');
+ok(PF.lista().join() === PADRAO.join(), `por padrão ficam ligadas a convivência e os eventos urgentes (${PF.lista().join(', ')})`);
+process.env.CE_PRACA_FUNCOES = 'nenhuma';
+ok(PF.lista().length === 0, 'com CE_PRACA_FUNCOES=nenhuma, nenhuma função está ligada (só o ambiente e os jogos)');
 const SEMPRE = ['fonte', 'lanchonete', 'arena', 'cobrinha', 'bancojogos', 'empregos', 'escape', 'tumtum', 'lixeira']; // 'lixeira' é a lata de lixo (só o cenário do incêndio)
 const lugaresSemDono = M.LUGARES.concat(M.OBJETOS).filter((l) => (l.portas || l.entradas) && !PF.doLugar(l.id) && !SEMPRE.includes(l.id) && !l.coleta).map((l) => l.id);
 ok(lugaresSemDono.length === 0, `todo prédio, mesa e objeto com porta tem dono (sem dono: ${lugaresSemDono.join(', ') || 'nenhum'})`);

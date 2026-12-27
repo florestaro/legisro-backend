@@ -3,6 +3,7 @@
 // rode `npm run teste:praca-funcoes` e confira a função na Praça. O código de cada função continua no programa, só
 // que travado: o servidor recusa os pedidos dela, a tela esconde os botões e o prédio mostra "em obras".
 //
+// Para testar a Praça com tudo desligado: CE_PRACA_FUNCOES=nenhuma.
 // O que NÃO é função (sempre ligado): o ambiente (mapa 2D/3D, maquete, andar, quem está aqui, nomes, a fonte, fechar/abrir a
 // praça e 2D/3D pelo instrutor) e os 3 jogos (Restaurante do Digão, Agar da Turma e Cobrinha da Turma).
 // Documentação completa: docs/PRACA-ESCOLA.md.
@@ -10,8 +11,10 @@
   if (typeof module === 'object' && module.exports) module.exports = fabrica();
   else { raiz.CE = raiz.CE || {}; raiz.CE.pracaFuncoes = fabrica(); }
 })(typeof self !== 'undefined' ? self : this, function () {
-  // >>> AS FUNÇÕES LIGADAS AGORA. Vazio = só o ambiente e os 3 jogos. <<<
-  const LIGADAS = [];
+  // >>> AS FUNÇÕES LIGADAS AGORA. Vazio = só o ambiente e os jogos. <<<
+  // Religadas em dezembro de 2026 para a turma usar junta: conversa, gestos, megafone, chamar todos para a fonte e os
+  // 3 eventos urgentes coletivos (incêndio, enchente do Rio Madeira e temporal), que o instrutor dispara na Praça.
+  const LIGADAS = ['F01', 'F02', 'F03', 'F04', 'F11', 'F12', 'F13'];
 
   // Cada função: número, grupo, nome, o que faz; "metodos" = pedidos ao servidor (praca-regras.js) que ela libera;
   // "lugares" = prédios, mesas e objetos do mapa (praca-mapa.js) que ela libera; "eventos" = tipos de aviso que ela gera.
@@ -76,6 +79,7 @@
     let env = null;
     try { env = (typeof process !== 'undefined' && process.env && process.env.CE_PRACA_FUNCOES) || (typeof window !== 'undefined' && window.CE_PRACA_FUNCOES) || null; } catch { env = null; }
     if (env === 'todas') return CATALOGO.map((f) => f.id);
+    if (env === 'nenhuma') return [];
     if (env) return String(env).split(',').map((s) => s.trim().toUpperCase()).filter((s) => porId[s]);
     return LIGADAS.slice();
   }

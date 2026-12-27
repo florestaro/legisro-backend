@@ -142,6 +142,29 @@ window.CE = window.CE || {};
     else CE.voz.falar(e ? `Atenção! ${e.titulo} Venha ajudar a turma na praça.` : 'O instrutor chamou todos para a praça.');
   }
 
+  // Expediente (RH): o contratado é chamado para o horário de trabalho. Comunicado URGENTE por cima do que estiver fazendo;
+  // "Daqui a pouco" adia 2 minutos (aí ele volta). Com a janela do expediente aberta, nada aparece.
+  const expedienteAdiado = new Map(); // aluno -> { id, ate }
+  function chamarParaExpediente(ch) {
+    const quem = CE.sessao.usuario && CE.sessao.usuario.id;
+    if (!quem || !ch || ch.trabalhando || CE.janelas.estaAberta('expediente') || document.querySelector('.expediente-chamado')) return;
+    const adiado = expedienteAdiado.get(quem);
+    if (adiado && adiado.id === ch.id && Date.now() < adiado.ate) return;
+    const nome = (CE.sessao.usuario.nome || '').split(' ')[0];
+    const fundo = CE.el('div', { class: 'dialogo-fundo expediente-chamado', role: 'alertdialog', 'data-expediente-chamado': ch.id },
+      CE.el('div', { class: 'dialogo' },
+        CE.el('div', { class: 'expediente-sirene' }, '🚨 COMUNICADO URGENTE DO RH 🚨'),
+        CE.el('h3', {}, `${ch.icone} ${nome}, o RH chamou você para prestar o seu horário de trabalho!`),
+        CE.el('p', {}, `O seu cargo: ${ch.vaga}. Hoje o seu trabalho é ${ch.local}: 3 ordens de serviço para digitar, em 6 minutos. O salário cai no Banco dos Jogos.`),
+        CE.el('p', { class: 'expediente-dica' }, 'Salve o que você estava fazendo: a sua aula continua do mesmo ponto quando o expediente acabar.'),
+        CE.el('div', { class: 'dialogo-botoes' },
+          CE.el('button', { class: 'botao secundario', 'data-acao': 'expediente-depois', onclick: () => { expedienteAdiado.set(quem, { id: ch.id, ate: Date.now() + 120000 }); fundo.remove(); } }, 'Daqui a pouco (2 min)'),
+          CE.el('button', { class: 'botao', 'data-acao': 'ir-trabalhar', onclick: () => { fundo.remove(); CE.janelas.abrir('expediente'); } }, '💼 Ir trabalhar agora ▶'))));
+    document.body.append(fundo);
+    CE.emitir('sala:expediente', { id: ch.id, area: ch.area });
+    CE.voz.falar(`Comunicado urgente do RH! ${nome}, o RH chamou você para prestar o seu horário de trabalho ${ch.local}.`);
+  }
+
   // Monitoria: o colega monitor avisou que vem ajudar (uma vez por pedido de ajuda).
   let monitorAvisado = null;
   function avisarMonitor(nome) {
@@ -170,6 +193,7 @@ window.CE = window.CE || {};
       if (r.gincana && !document.getElementById('tela-pausa')) convidarParaGincana(r.gincana);
       if (r.negocio && !document.getElementById('tela-pausa')) convidarParaNegocio(r.negocio);
       if (r.praca && !document.getElementById('tela-pausa')) convidarParaPraca(r.praca);
+      if (r.expediente && !document.getElementById('tela-pausa')) chamarParaExpediente(r.expediente);
       avisarMonitor(r.ajudante);
     } catch (e) {
       if (minha !== geracao) return;
@@ -193,7 +217,7 @@ window.CE = window.CE || {};
       timer = setInterval(avisar, 8000);
     },
     // Ao sair: a pausa e a mensagem do instrutor não ficam na frente da tela de entrada.
-    parar() { clearInterval(timer); geracao++; ajudaEm = 0; pausar(false); document.querySelectorAll('.sala-mensagem, .corrida-convite, .gincana-convite, .negocio-convite, .praca-convite').forEach((d) => d.remove()); },
+    parar() { clearInterval(timer); geracao++; ajudaEm = 0; pausar(false); document.querySelectorAll('.sala-mensagem, .corrida-convite, .gincana-convite, .negocio-convite, .praca-convite, .expediente-chamado').forEach((d) => d.remove()); },
     avisarAgora: avisar,
     // "Não entendi": avisa o instrutor na hora (sem esperar a próxima presença).
     pedirAjuda() { ajudaEm = Date.now(); avisar(); },

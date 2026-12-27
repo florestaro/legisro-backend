@@ -647,11 +647,31 @@ calcular troco, total, 10% de desconto, parcelas e multiplicação, como conferi
 3. 🔎 **Conferência de registros** (1 min 30): achar as 4 linhas erradas da cópia de um registro;
 4. 🧮 **Contas do balcão** (2 min): troco, taxas, desconto e parcelas (5 contas, 20 pontos cada);
 5. 🤝 **Atendimento ao público** (1 min 30): escolher a melhor atitude em 5 situações do balcão.
-Cada prova vale de 0 a 100. A **maior média é contratada** (mínimo 50 pontos; se ninguém chegar, a vaga continua aberta) e
-recebe **R$ 50** no Banco dos Jogos; os demais veem as próprias notas e "Não foi dessa vez", para dar o senso de mérito e
-esforço. Quem corrige é o computador da instrutora (o gabarito não vai para o aluno), colar texto não vale, e as questões
+Cada prova vale de 0 a 100. A seleção tem **vagas** (**3**, se a instrutora não mudar; de 1 a 10): os **melhores do
+ranking são contratados** (quem não fez nenhum ponto não entra) e **só eles recebem** no Banco dos Jogos o pagamento por
+produtividade (**R$ 0,50 por ponto** da média, até R$ 50; o 1º lugar com 50 pontos ou mais ganha mais **R$ 20** de destaque).
+Os outros veem a própria nota, o lugar e **"Não foi desta vez"**, com quem ficou com as vagas; todos veem **"A aula de hoje
+terminou"**. Quem corrige é o computador da instrutora (o gabarito não vai para o aluno), colar texto não vale, e as questões
 são sorteadas por seleção (todos recebem as mesmas). Regras em `app/js/rh-regras.js`, janela em `app/js/apps/rh.js`. As vagas
 antigas com prova (F20) continuam como função desligada, acessíveis pelo RH quando a F20 for religada.
+
+### 📣 Expediente: os contratados são chamados para trabalhar (aulas seguintes)
+Os contratados ficam guardados no computador da instrutora (`rh-expediente`), com a vaga e a **área**: 📜 Cartório
+(*Escrevente do Cartório*), 🛒 Caixa do mercado (*Operador de Caixa*), 🏥 Recepção do Posto de Saúde (*Recepcionista*) ou
+🗂️ Escritório (*Auxiliar Administrativo* e qualquer outra vaga). A área sai do nome da vaga (o campo "Vaga" do RH sugere as 4).
+- **O chamado:** numa aula **seguinte** (outro dia, nunca no dia da contratação), depois de **10 minutos** de aula, enquanto o
+  contratado faz os exercícios normais **fora da Praça**, aparece por cima de tudo um **🚨 COMUNICADO URGENTE DO RH**: *"Ana,
+  você foi chamado para prestar o seu horário de trabalho!"*, falado em voz alta. "Ir trabalhar agora" abre o expediente;
+  "Daqui a pouco" adia 2 minutos.
+- **O expediente:** bater o ponto e digitar **3 ordens de serviço da área** (certidões, cupons e fechamento de caixa, fichas de
+  paciente, ofícios e atas, todos com nomes e lugares de Rondônia), em **6 minutos**, sem colar. Nota de 0 a 100 pela
+  fidelidade ao texto; **R$ 0,30 por ponto** (até R$ 30) caem no Banco dos Jogos. Um expediente por dia; acabando o tempo,
+  vale o que foi digitado.
+- **A instrutora** (RH → "👷 Funcionários e expediente"): vê os funcionários e quem já trabalhou hoje, **chama na hora** (um
+  ou todos, até dentro da Praça), muda os minutos de espera ou desliga o chamado automático, e dispensa um funcionário.
+  Uma nova seleção troca o emprego de quem for contratado de novo.
+Regras em `app/js/expediente-regras.js` (`npm run teste:expediente`), janela em `app/js/apps/expediente.js`, o comunicado
+em `app/js/sala.js`.
 
 ### 🔄 Sincronizar progresso: PC da igreja ↔ link público (pronto, desligado)
 Cada aluno ganha um **código** (`CE-7K4M-93X`), igual nos dois lugares, e o progresso dos dois lados é juntado sem
@@ -781,6 +801,8 @@ npm run teste:placar-regras   # as regras do placar dos jogos, sem tela e sem re
 npm run teste:agar-regras     # as regras do Agar da Turma, sem tela e sem rede (1 segundo): comer, dividir, soltar massa, vírus, robôs, turmas e 20 alunos jogando
 npm run teste:cobrinha        # a Cobrinha da Turma em 3 computadores: o prédio na Praça, a mesma arena para a turma, virar com o mouse, acelerar, o professor assistindo, robôs e arena fechada
 npm run teste:escape        # o Escape Room do Prof. Lúmen: o prédio na Praça, a dica de 30 s e o jogo do início ao fim
+npm run teste:turma12       # ensaio geral: instrutora + 12 alunos (Praça, conversa, incêndio, enchente, temporal, Tum-Tum, RH com 3 vagas e o expediente uma semana depois)
+npm run teste:expediente    # o chamado urgente e o expediente dos contratados, sem tela
 npm run teste:tumtum        # o Tum-Tum: o prédio na Praça, sala em turma com 2 alunos, 10 rodadas e as moedas do pódio e do banco
 npm run teste:tumtum-regras # as moedas do Tum-Tum (pódio, Banco dos Jogos, limites, partida curta) e as regras da sala do jogo, sem tela
 npm run teste:escape-regras # o gabarito, as estrelas, o pagamento e o resumo do Escape Room (fases 1 e 2), sem tela

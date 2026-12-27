@@ -3,7 +3,7 @@
 //  • o prédio vira "RH" na Praça; clicando nele, o Professor Escola explica e aparece "Entrar na seleção";
 //  • a instrutora abre a seleção; a Ana entra e vê "Aguardando a entrada de todos para iniciar a prova";
 //  • quando o Bruno entra, a contagem começa; as 5 provas aparecem na mesma ordem nos dois computadores;
-//  • a Ana faz tudo certo e o Bruno só uma parte: a Ana é contratada ("Parabéns") e o Bruno vê "Não foi dessa vez";
+//  • a Ana faz tudo certo e o Bruno só uma parte: com 3 vagas e 2 candidatos, os dois são contratados (a Ana com destaque);
 //  • a contratada recebe R$ 50 no Banco dos Jogos; sem erros nas telas.
 //   xvfb-run -a npm run teste:sala-rh      (porta 47127)
 const { _electron: electron } = require('playwright-core');
@@ -153,7 +153,7 @@ const estadoDe = (p) => p.evaluate(() => CE.api.chamar('agar:estado'));
   const rank = (await estado(A)).resultado.ranking;
   ok(rank[0].nome === 'Ana Souza' && rank[0].destaque && !rank[1].destaque && rank[1].pagamento > 0, `ranking: ${rank.map((x) => x.nome + ' ' + x.media).join(', ')}`);
   const conta = await p1.evaluate(() => CE.api.chamar('placar:banco'));
-  ok(conta.saldo >= 2000 + rank[0].pagamento && conta.extrato.some((e) => /produtividade/.test(e.motivo)), `a Ana recebe o salário por produtividade e o destaque: R$ ${conta.saldo / 100} no Banco dos Jogos`);
+  ok(conta.saldo >= 2000 + rank[0].pagamento && conta.extrato.some((e) => /RH: contratado como/.test(e.motivo)), `a Ana recebe o salário por produtividade e o destaque: R$ ${conta.saldo / 100} no Banco dos Jogos`);
   const conta2 = await p2.evaluate(() => CE.api.chamar('placar:banco'));
   ok(conta2.saldo === rank[1].pagamento, `o Bruno recebe só o salário por produtividade (R$ ${conta2.saldo / 100})`);
   ok(erros.length === 0, `nenhum erro de JavaScript nas telas${erros.length ? ': ' + erros.slice(0, 3).join(' | ') : ''}`);

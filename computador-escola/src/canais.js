@@ -4,6 +4,7 @@
 const os = require('os');
 const criarCorridas = require('../app/js/corrida-regras');
 const criarRH = require('../app/js/rh-regras');
+const criarExpediente = require('../app/js/expediente-regras');
 const criarEscape = require('../app/js/escape-regras');
 const criarGincanas = require('../app/js/gincana-regras');
 const jornalRegras = require('../app/js/jornal-regras');
@@ -103,10 +104,21 @@ function criarCanais(dados, extras = {}) {
     treino: process.env.CE_RH_TREINO != null && process.env.CE_RH_TREINO !== '' ? Number(process.env.CE_RH_TREINO) : 60000, // o tutorial de 1 minuto (só os testes encurtam)
     esperados: (turma) => [...presencas.values()].filter((p) => Date.now() - p.em < 45000 && p.usuario.papel !== 'instrutor' && (!turma || p.usuario.turma === turma)).length,
     contagem: process.env.CE_RH_CONTAGEM ? Number(process.env.CE_RH_CONTAGEM) : undefined,
-    pagou: (rank, sel) => rank.forEach((v) => {
-      placar.bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`);
-      if (v.bonus) placar.bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`);
-    }),
+    // só os contratados (os melhores, até o número de vagas) recebem; eles passam a ter expediente nas próximas aulas
+    pagou: (rank, sel) => {
+      rank.filter((v) => v.contratado).forEach((v) => {
+        placar.bancoCreditar(v, v.pagamento, `RH: contratado como ${sel.vaga} (${v.media}% de acertos)`, `rh:${sel.id}:${v.id}`);
+        if (v.bonus) placar.bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`);
+      });
+      expediente.contratar(rank.filter((v) => v.contratado), sel);
+    },
+  });
+  // O expediente dos contratados (expediente-regras.js): o comunicado urgente numa aula seguinte e o horário de trabalho
+  // (digitação da área); os contratados ficam guardados no disco do instrutor (rh-expediente).
+  const expediente = criarExpediente({
+    duracao: Number(process.env.CE_EXPEDIENTE_DURACAO) || undefined,
+    ler: () => dados.ler('rh-expediente', null), salvar: (v) => dados.salvar('rh-expediente', v),
+    pagar: (c, centavos, motivo, chave) => placar.bancoCreditar(c, centavos, motivo, chave),
   });
   // O Escape Room da Praça (cada aluno joga na sua tela): quanto mais tempo sobra no relógio, mais reais no Banco dos Jogos.
   const escape = criarEscape(undefined, {
@@ -393,6 +405,7 @@ function criarCanais(dados, extras = {}) {
         gincana: aluno ? gincanas.convite(s.usuario) : null,
         negocio: aluno ? negocio.convite(s.usuario) : null, // o professor abriu o Do Campo ao Balcão
         praca: aluno ? praca.convite(s.usuario) : null, // o instrutor chamou todos para a Praça Escola
+        expediente: aluno ? expediente.chamado(s.usuario, atividade) : null, // o RH chamou o contratado para o horário de trabalho
         ajudante: ajudante ? ajudante.nome : null, // o monitor que está vindo ajudar
       };
     },
@@ -434,6 +447,14 @@ function criarCanais(dados, extras = {}) {
     'rh:estado': (s) => { exigirSessao(s); return rh.estado(s.usuario); },
     'rh:entrar': (s) => { exigirSessao(s); return rh.entrar(s.usuario); },
     'rh:responder': (s, dados) => { exigirSessao(s); return rh.responder(s.usuario, dados); },
+    'expediente:meu': (s) => { exigirSessao(s); return expediente.meu(s.usuario); },
+    'expediente:comecar': (s) => { exigirSessao(s); return expediente.comecar(s.usuario); },
+    'expediente:salvar': (s, d) => { exigirSessao(s); return expediente.salvar(s.usuario, d || {}); },
+    'expediente:entregar': (s, d) => { exigirSessao(s); return expediente.entregar(s.usuario, d || {}); },
+    'expediente:painel': (s) => { exigirInstrutor(s); return expediente.painel(); },
+    'expediente:chamar': (s, d) => { exigirInstrutor(s); return expediente.chamar(d || {}); },
+    'expediente:configurar': (s, d) => { exigirInstrutor(s); return expediente.configurar(d || {}); },
+    'expediente:dispensar': (s, id) => { exigirInstrutor(s); return expediente.dispensar(id); },
     // ---------- Corrida de digitação (regras em app/js/corrida-regras.js) ----------
     'corrida:criar': (s, opcoes = {}) => { exigirInstrutor(s); return corridas.criar({ ...opcoes, por: s.usuario.nome }); },
     'corrida:largar': (s) => { exigirInstrutor(s); return corridas.largar(); },

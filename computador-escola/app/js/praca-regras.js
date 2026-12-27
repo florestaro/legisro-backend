@@ -332,11 +332,14 @@
     // ---------- Eventos urgentes (emergências da cidade) ----------
     // Ficam só na memória. O instrutor dispara; o perigo cresce sozinho e cada ajuda o diminui. Se o perigo zerar, a
     // turma venceu; se chegar a 100% ou o tempo acabar, desta vez a cidade sofreu (e a turma tenta de novo outro dia).
-    // Cada ajuda vale mais quando a turma é pequena: com 20 alunos na praça, cada um ajuda um pouco.
+    // Cada ajuda vale mais quando a turma é pequena: com 20 alunos na praça, cada um ajuda um pouco. A força da turma
+    // inteira (UNIDADE_TURMA) foi baixada em dez/2026: com 12 alunos o evento acabava em segundos; agora pede trabalho
+    // em equipe por um ou dois minutos. Ligar e responder a pergunta valem pouco: quem resolve é carregar a ajuda.
     // O mapa acompanha o evento: no incêndio, o fogo pula de coisa em coisa e cada balde vai num foco (o poste de luz
     // só os Bombeiros apagam); na enchente, a água sobe fileira por fileira; na chuva forte, árvores caem na rua.
     let emerg = null;
-    const unidade = () => 15 / emerg.pessoas;
+    const UNIDADE_TURMA = 8, VALE_LIGAR = 0.5, VALE_PERGUNTA = 0.25;
+    const unidade = () => UNIDADE_TURMA / emerg.pessoas;
     const LIMITE_FOGO = 18, FORCA_MAX = 3;       // a soma da força dos focos que vale 100% de perigo; o máximo de cada foco
     const ESPALHA = 12000, PRIMEIRO_PULO = 8000; // o fogo pula para outra coisa a cada 12 s (o primeiro pulo em 8 s)
     const SOCORRO = 15000;                       // os Bombeiros (193) e a Defesa Civil (199) chegam 15 s depois da ligação
@@ -1526,7 +1529,7 @@
               chamarSocorro(agora);
             } else if (emerg.tipo === 'incendio') emerg.pulaEm += 6000; // área isolada: o fogo demora mais para pular
             // No incêndio, quem apaga é o balde e os Bombeiros (que a ligação chamou): a ajuda conta, sem apagar na hora.
-            ajudar(quem(p), emerg.tipo === 'incendio' ? 0 : acao === 'ligar' ? 2 * unidade() : unidade());
+            ajudar(quem(p), emerg.tipo === 'incendio' ? 0 : (acao === 'ligar' ? VALE_LIGAR : VALE_PERGUNTA) * unidade());
           }
         } else throw new Error('Ajuda desconhecida.');
         return { certo, explica, emergencia: resumoEmergencia(usuario, agora) };

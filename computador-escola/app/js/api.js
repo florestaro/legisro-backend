@@ -35,7 +35,9 @@ window.CE = window.CE || {};
   const salaTeste = { pausada: false, mensagem: null, presencas: {} };
   let rhTeste = null; // o RH no navegador de teste (regras em rh-regras.js)
   // paga o salário do RH no Banco dos Jogos; os colegas de teste (demo-) não têm conta
-  const pagarRH = (rank, sel) => rank.forEach((v) => { if (/^demo-/.test(v.id)) return; placar().bancoCreditar(v, v.pagamento, `RH: salário por produtividade (${v.media}%)`, `rh:${sel.id}:${v.id}`); if (v.bonus) placar().bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`); });
+  const pagarRH = (rank, sel) => { rank.forEach((v) => { if (/^demo-/.test(v.id) || !v.contratado) return; placar().bancoCreditar(v, v.pagamento, `RH: contratado como ${sel.vaga} (${v.media}% de acertos)`, `rh:${sel.id}:${v.id}`); if (v.bonus) placar().bancoCreditar(v, v.bonus, 'RH: funcionário destaque', `rh:${sel.id}:${v.id}:destaque`); }); expediente().contratar(rank.filter((v) => v.contratado), sel); };
+  let expedienteTeste = null; // o expediente dos contratados (regras em expediente-regras.js)
+  const expediente = () => (expedienteTeste = expedienteTeste || CE.expedienteRegras({ ler: () => ler('rh-expediente', null), salvar: (v) => gravar('rh-expediente', v), pagar: (c, centavos, motivo, chave) => placar().bancoCreditar(c, centavos, motivo, chave) }));
   const rh = () => (rhTeste = rhTeste || CE.rhRegras(undefined, { escala: Number(window.CE_RH_ESCALA) || 1, esperados: () => 0, contagem: window.CE_RH_CONTAGEM ? Number(window.CE_RH_CONTAGEM) : undefined, pagou: pagarRH}));
   // O Escape Room (cada aluno na sua tela): no navegador, usa as mesmas regras do servidor.
   let escapeTeste = null;
@@ -163,7 +165,7 @@ window.CE = window.CE || {};
         'sala:presenca': () => {
           if (!atual) throw new Error('Ninguém entrou no sistema.');
           salaTeste.presencas[atual.id] = { usuario: atual, pc: 'Este computador', atividade: a[0] || {}, em: Date.now() };
-          return { pausada: salaTeste.pausada && atual.papel !== 'instrutor', mensagem: atual.papel !== 'instrutor' ? salaTeste.mensagem : null, corrida: atual.papel !== 'instrutor' ? corridas().convite(atual) : null, gincana: atual.papel !== 'instrutor' ? gincanas().convite(atual) : null, negocio: atual.papel !== 'instrutor' && negocioTeste ? negocioTeste.convite(atual) : null, praca: atual.papel !== 'instrutor' && pracaTeste ? pracaTeste.convite(atual) : null };
+          return { pausada: salaTeste.pausada && atual.papel !== 'instrutor', mensagem: atual.papel !== 'instrutor' ? salaTeste.mensagem : null, corrida: atual.papel !== 'instrutor' ? corridas().convite(atual) : null, gincana: atual.papel !== 'instrutor' ? gincanas().convite(atual) : null, negocio: atual.papel !== 'instrutor' && negocioTeste ? negocioTeste.convite(atual) : null, praca: atual.papel !== 'instrutor' && pracaTeste ? pracaTeste.convite(atual) : null, expediente: expediente().chamado(atual, a[0] || {}) };
         },
         'sala:turma': () => ({ pausada: salaTeste.pausada, mensagem: salaTeste.mensagem, alunos: Object.values(salaTeste.presencas).filter((x) => Date.now() - x.em < 45000).map((x) => ({ ...x, ha: Math.round((Date.now() - x.em) / 1000), ajudaHa: x.atividade.ajuda ? Math.round((Date.now() - x.atividade.ajuda) / 1000) : null })) }),
         'escola:ler': () => {
@@ -235,6 +237,14 @@ window.CE = window.CE || {};
         'rh:estado': () => rh().estado(atual),
         'rh:entrar': () => rh().entrar(atual),
         'rh:responder': () => rh().responder(atual, a[0]),
+        'expediente:meu': () => expediente().meu(atual),
+        'expediente:comecar': () => expediente().comecar(atual),
+        'expediente:salvar': () => expediente().salvar(atual, a[0] || {}),
+        'expediente:entregar': () => expediente().entregar(atual, a[0] || {}),
+        'expediente:painel': () => { soInstrutor(); return expediente().painel(); },
+        'expediente:chamar': () => { soInstrutor(); return expediente().chamar(a[0] || {}); },
+        'expediente:configurar': () => { soInstrutor(); return expediente().configurar(a[0] || {}); },
+        'expediente:dispensar': () => { soInstrutor(); return expediente().dispensar(a[0]); },
         'corrida:criar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().criar({ ...(a[0] || {}), por: atual.nome }); },
         'corrida:largar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().largar(); },
         'corrida:encerrar': () => { if (!atual || atual.papel !== 'instrutor') throw new Error('Apenas o instrutor pode fazer isso.'); return corridas().encerrar(); },
