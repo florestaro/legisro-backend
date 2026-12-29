@@ -44,7 +44,8 @@ jobs:
           mkdir -p pendrive/Computador-Escola-Pendrive
           cp implantacao/* pendrive/Computador-Escola-Pendrive/
           cp dist/Instalar-Computador-Escola.exe dist/Computador-Escola-Portatil.exe pendrive/Computador-Escola-Pendrive/
-          powershell -NoProfile -Command "Compress-Archive -Path pendrive/Computador-Escola-Pendrive -DestinationPath dist/Computador-Escola-Pendrive.zip -CompressionLevel Fastest -Force"
+          # 7-Zip (já vem no Windows do GitHub) grava os caminhos com "/", que qualquer programa de descompactar entende.
+          (cd pendrive && 7z a -tzip -mx=1 ../dist/Computador-Escola-Pendrive.zip Computador-Escola-Pendrive)
           gh release delete computador-escola --yes --cleanup-tag || true
           gh release create computador-escola \
             dist/Computador-Escola-Pendrive.zip dist/Instalar-Computador-Escola.exe dist/Computador-Escola-Portatil.exe dist/Kit-Sala-de-Aula.zip \
