@@ -3,9 +3,12 @@
 
 O que você vai precisar
 -----------------------
-- Um pen drive com:
-    • Instalar-Computador-Escola.exe   (página de downloads do projeto)
-    • esta pasta do kit (os arquivos 1, 2 e 3)
+- Um pen drive com a pasta "Computador-Escola-Pendrive" (baixe o
+  Computador-Escola-Pendrive.zip na página de downloads e extraia no pen drive).
+  Dentro dela já vêm:
+    • INSTALAR-NESTE-COMPUTADOR.bat   (instala e prepara, com dois cliques)
+    • Instalar-Computador-Escola.exe e Computador-Escola-Portatil.exe
+    • os arquivos 1, 2 e 3 do kit
     • (opcional) o arquivo .gguf da IA do Professor Virtual
 - Todos os computadores com Windows 10 ou 11 de 64 bits.
 - Um roteador Wi-Fi (ou cabo) ligando TODOS os computadores na MESMA rede.
@@ -37,15 +40,19 @@ PASSO 1 — O roteador Wi-Fi
 PASSO 2 — Em TODOS os computadores (professor e alunos)
 -------------------------------------------------------
   1. Ligue o computador no Wi-Fi da igreja.
-  2. Instale: dois cliques em Instalar-Computador-Escola.exe.
+  2. Do pen drive, dê dois cliques em  INSTALAR-NESTE-COMPUTADOR.bat.
+     Ele faz tudo de uma vez:
+       - instala o programa e cria o ícone na área de trabalho;
+       - pede permissão de administrador (clique em "Sim") e prepara a rede:
+         marca a rede como PRIVADA, libera o programa no Firewall (portas 47123 TCP
+         e 47124 UDP), impede o computador de dormir na tomada e mostra o endereço
+         do computador na rede (anote o do professor).
      Se aparecer "O Windows protegeu o computador": Mais informações >
-     Executar assim mesmo. Ele instala sozinho e cria o ícone na área de trabalho.
-  3. Clique com o BOTÃO DIREITO em 1-Preparar-Computador.bat >
-     "Executar como administrador". Ele:
-       - marca a rede como PRIVADA,
-       - libera o programa no Firewall (portas 47123 TCP e 47124 UDP),
-       - impede o computador de dormir na tomada,
-       - mostra o endereço do computador na rede (anote o do professor).
+     Executar assim mesmo.
+  Se preferir fazer à mão: dois cliques em Instalar-Computador-Escola.exe e depois
+  BOTÃO DIREITO em 1-Preparar-Computador.bat > "Executar como administrador".
+  Sem permissão para instalar? O Computador-Escola-Portatil.exe roda direto do
+  pen drive ou de uma pasta (os dados ficam na pasta "dados" ao lado dele).
 
 
 PASSO 3 — Computador do PROFESSOR
@@ -79,6 +86,21 @@ PASSO 5 — Conferir que está tudo certo (5 minutos)
   [ ] Entre com um aluno em outro computador: ele aparece na Sala ao vivo.
   [ ] Abra a Praça Escola em dois computadores: um vê o boneco do outro andando.
   [ ] Mande uma mensagem pelo Painel: ela aparece na tela do aluno.
+
+
+PASSO 6 — A Praça, o RH e o expediente (o que acontece nas aulas)
+----------------------------------------------------------------
+  • Praça Escola: com a turma dentro, o professor dispara pelo painel da Praça o
+    🔥 incêndio, a 🌊 cheia do Rio Madeira ou o ⛈️ temporal. A turma liga para o
+    número certo (193, 199, Defesa Civil), responde a pergunta e carrega a ajuda.
+  • RH (prédio da Praça): o professor abre a seleção (vaga e número de vagas, 3 se
+    não mudar). Quando todos entram, a prova começa sozinha. Os 3 melhores são
+    contratados e recebem no Banco dos Jogos; a aula termina ali.
+  • Nas aulas seguintes (outro dia), depois de 10 minutos, os contratados recebem o
+    "COMUNICADO URGENTE DO RH" e fazem o expediente (digitação da área). Para
+    chamar na hora: RH > "Funcionários e expediente" > "Chamar".
+  • Os contratados ficam guardados no computador do PROFESSOR. Faça a cópia de
+    segurança (abaixo) toda semana: ela leva junto os alunos, o banco e o RH.
 
 
 Se algo não funcionar

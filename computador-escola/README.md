@@ -826,6 +826,10 @@ No modo **sozinho** (o padrão), cada computador guarda os próprios dados. No *
 no computador do instrutor.
 
 ## Levar para outra sala (ex.: os computadores da igreja)
+O jeito mais fácil: baixe **Computador-Escola-Pendrive.zip** na página de downloads e extraia no pen drive. Ele traz tudo
+(os dois programas, o kit e o guia) e o **INSTALAR-NESTE-COMPUTADOR.bat**, que em cada computador instala o programa e prepara
+a rede de uma vez (dois cliques e "Sim" na permissão de administrador).
+
 Baixe também **Kit-Sala-de-Aula.zip** na página de downloads (pasta `implantacao/` do projeto). Ele tem:
 - `0-LEIA-PRIMEIRO.txt`: o passo a passo (roteador Wi-Fi, instalar, computador do professor, alunos e conferência final);
 - `1-Preparar-Computador.bat` (rodar como administrador em **todos** os computadores): rede como privada, Firewall

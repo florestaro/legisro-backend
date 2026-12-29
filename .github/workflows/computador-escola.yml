@@ -40,10 +40,15 @@ jobs:
         run: |
           # O kit para montar a sala (guia, preparar o Windows, salvar e restaurar os dados), num .zip só.
           powershell -NoProfile -Command "Compress-Archive -Path implantacao/* -DestinationPath dist/Kit-Sala-de-Aula.zip -Force"
+          # Tudo para o pen drive num .zip só: o instalador de dois cliques, os dois programas, o kit e o guia.
+          mkdir -p pendrive/Computador-Escola-Pendrive
+          cp implantacao/* pendrive/Computador-Escola-Pendrive/
+          cp dist/Instalar-Computador-Escola.exe dist/Computador-Escola-Portatil.exe pendrive/Computador-Escola-Pendrive/
+          powershell -NoProfile -Command "Compress-Archive -Path pendrive/Computador-Escola-Pendrive -DestinationPath dist/Computador-Escola-Pendrive.zip -CompressionLevel Fastest -Force"
           gh release delete computador-escola --yes --cleanup-tag || true
           gh release create computador-escola \
-            dist/Instalar-Computador-Escola.exe dist/Computador-Escola-Portatil.exe dist/Kit-Sala-de-Aula.zip \
+            dist/Computador-Escola-Pendrive.zip dist/Instalar-Computador-Escola.exe dist/Computador-Escola-Portatil.exe dist/Kit-Sala-de-Aula.zip \
             --target "${{ github.sha }}" --latest=false \
             --title "Computador Escola — versão mais recente" \
-            --notes "Instalar-Computador-Escola.exe: baixe, dê dois cliques e pronto (não precisa de senha de administrador; cria o ícone na área de trabalho e abre sozinho). Computador-Escola-Portatil.exe: roda direto do pen drive, sem instalar. Kit-Sala-de-Aula.zip: guia e arquivos para montar a sala em rede (Wi-Fi ou cabo) e levar os dados de um computador para outro. Precisa de Windows 10 ou 11 de 64 bits. Versão ${{ github.sha }}."
+            --notes "Computador-Escola-Pendrive.zip: TUDO para levar no pen drive (extraia e, em cada computador, dois cliques em INSTALAR-NESTE-COMPUTADOR.bat; o guia é o 0-LEIA-PRIMEIRO.txt). Instalar-Computador-Escola.exe: baixe, dê dois cliques e pronto (não precisa de senha de administrador; cria o ícone na área de trabalho e abre sozinho). Computador-Escola-Portatil.exe: roda direto do pen drive, sem instalar. Kit-Sala-de-Aula.zip: guia e arquivos para montar a sala em rede (Wi-Fi ou cabo) e levar os dados de um computador para outro. Precisa de Windows 10 ou 11 de 64 bits. Versão ${{ github.sha }}."
 
